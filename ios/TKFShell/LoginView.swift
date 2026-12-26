@@ -22,17 +22,9 @@ struct LoginView: View {
                 }
             }
             .navigationTitle("账号")
-            .task {
-                await model.restore()
-            }
-            .toolbar {
-                if model.session == nil, let onRequestGate {
-                    ToolbarItem(placement: .navigationBarTrailing) {
-                        Button("访问码") {
-                            onRequestGate()
-                        }
-                    }
-                }
+            .onAppear {
+                let clientModel = model
+                Task { await clientModel.restore() }
             }
         }
     }
@@ -40,8 +32,16 @@ struct LoginView: View {
     @ViewBuilder
     private func signedIn(_ session: AuthSession) -> some View {
         Section("已登录") {
-            LabeledContent("账号", value: session.name)
-            LabeledContent("昵称", value: session.nickname)
+            HStack {
+                Text("账号")
+                Spacer()
+                Text(session.name)
+            }
+            HStack {
+                Text("昵称")
+                Spacer()
+                Text(session.nickname)
+            }
         }
         if let message = model.message {
             Section {
@@ -95,6 +95,14 @@ struct LoginView: View {
                 Text(message)
                     .foregroundStyle(.red)
                     .accessibilityLabel("错误")
+            }
+        }
+        if let onRequestGate {
+            Section {
+                Button("更换访问码") {
+                    onRequestGate()
+                }
+                .disabled(model.busy)
             }
         }
         Section {

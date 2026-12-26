@@ -53,10 +53,8 @@ struct GateView: View {
                 }
             }
             .navigationTitle("访问验证")
-            .onChange(of: model.passed) { passed in
-                if passed {
-                    onPassed()
-                }
+            .onAppear {
+                model.onPassed = onPassed
             }
         }
     }
