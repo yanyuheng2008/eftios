@@ -3,7 +3,15 @@ import UIKit
 
 enum AppConfiguration {
     static var apiBaseURL: URL? {
-        guard let raw = Bundle.main.object(forInfoDictionaryKey: "TKFAPIBaseURL") as? String else {
+        validatedBaseURL(infoKey: "TKFAPIBaseURL")
+    }
+
+    static var assetsBaseURL: URL? {
+        validatedBaseURL(infoKey: "TKFAssetsBaseURL")
+    }
+
+    private static func validatedBaseURL(infoKey: String) -> URL? {
+        guard let raw = Bundle.main.object(forInfoDictionaryKey: infoKey) as? String else {
             return nil
         }
         let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)

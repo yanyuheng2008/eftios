@@ -22,11 +22,18 @@
 		1A0000000000000000000615 /* AuthStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000205 /* AuthStorage.swift */; };
 		1A0000000000000000000616 /* AuthURLSessionFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000206 /* AuthURLSessionFactory.swift */; };
 		1A0000000000000000000617 /* GateClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000207 /* GateClient.swift */; };
+		1A0000000000000000000618 /* AssetManifest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000208 /* AssetManifest.swift */; };
+		1A0000000000000000000619 /* AssetCacheStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000209 /* AssetCacheStore.swift */; };
+		1A000000000000000000061A /* AssetDownloader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A000000000000000000020A /* AssetDownloader.swift */; };
 		1A0000000000000000000621 /* AuthRequestTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000301 /* AuthRequestTests.swift */; };
 		1A0000000000000000000622 /* AuthResponseTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000302 /* AuthResponseTests.swift */; };
 		1A0000000000000000000623 /* AuthClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000303 /* AuthClientTests.swift */; };
 		1A0000000000000000000624 /* CookieConfigurationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000304 /* CookieConfigurationTests.swift */; };
 		1A0000000000000000000625 /* GateClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000305 /* GateClientTests.swift */; };
+		1A0000000000000000000626 /* AssetManifestTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000306 /* AssetManifestTests.swift */; };
+		1A0000000000000000000627 /* AssetCacheStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000307 /* AssetCacheStoreTests.swift */; };
+		1A0000000000000000000628 /* AssetDownloaderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000308 /* AssetDownloaderTests.swift */; };
+		1A0000000000000000000629 /* AssetManifestServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000309 /* AssetManifestServiceTests.swift */; };
 		1A0000000000000000000631 /* libGameCore.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000502 /* libGameCore.a */; };
 		1A0000000000000000000632 /* libGameCore.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000502 /* libGameCore.a */; };
 /* End PBXBuildFile section */
@@ -71,11 +78,18 @@
 		1A0000000000000000000205 /* AuthStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthStorage.swift; sourceTree = "<group>"; };
 		1A0000000000000000000206 /* AuthURLSessionFactory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthURLSessionFactory.swift; sourceTree = "<group>"; };
 		1A0000000000000000000207 /* GateClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GateClient.swift; sourceTree = "<group>"; };
+		1A0000000000000000000208 /* AssetManifest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssetManifest.swift; sourceTree = "<group>"; };
+		1A0000000000000000000209 /* AssetCacheStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssetCacheStore.swift; sourceTree = "<group>"; };
+		1A000000000000000000020A /* AssetDownloader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssetDownloader.swift; sourceTree = "<group>"; };
 		1A0000000000000000000301 /* AuthRequestTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthRequestTests.swift; sourceTree = "<group>"; };
 		1A0000000000000000000302 /* AuthResponseTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthResponseTests.swift; sourceTree = "<group>"; };
 		1A0000000000000000000303 /* AuthClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthClientTests.swift; sourceTree = "<group>"; };
 		1A0000000000000000000304 /* CookieConfigurationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CookieConfigurationTests.swift; sourceTree = "<group>"; };
 		1A0000000000000000000305 /* GateClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GateClientTests.swift; sourceTree = "<group>"; };
+		1A0000000000000000000306 /* AssetManifestTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssetManifestTests.swift; sourceTree = "<group>"; };
+		1A0000000000000000000307 /* AssetCacheStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssetCacheStoreTests.swift; sourceTree = "<group>"; };
+		1A0000000000000000000308 /* AssetDownloaderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssetDownloaderTests.swift; sourceTree = "<group>"; };
+		1A0000000000000000000309 /* AssetManifestServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssetManifestServiceTests.swift; sourceTree = "<group>"; };
 		1A0000000000000000000501 /* TKFShell.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TKFShell.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		1A0000000000000000000502 /* libGameCore.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = libGameCore.a; sourceTree = BUILT_PRODUCTS_DIR; };
 		1A0000000000000000000503 /* GameCoreTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = GameCoreTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -153,6 +167,9 @@
 				1A0000000000000000000205 /* AuthStorage.swift */,
 				1A0000000000000000000206 /* AuthURLSessionFactory.swift */,
 				1A0000000000000000000207 /* GateClient.swift */,
+				1A0000000000000000000208 /* AssetManifest.swift */,
+				1A0000000000000000000209 /* AssetCacheStore.swift */,
+				1A000000000000000000020A /* AssetDownloader.swift */,
 			);
 			path = GameCore;
 			sourceTree = "<group>";
@@ -165,6 +182,10 @@
 				1A0000000000000000000303 /* AuthClientTests.swift */,
 				1A0000000000000000000304 /* CookieConfigurationTests.swift */,
 				1A0000000000000000000305 /* GateClientTests.swift */,
+				1A0000000000000000000306 /* AssetManifestTests.swift */,
+				1A0000000000000000000307 /* AssetCacheStoreTests.swift */,
+				1A0000000000000000000308 /* AssetDownloaderTests.swift */,
+				1A0000000000000000000309 /* AssetManifestServiceTests.swift */,
 			);
 			path = GameCoreTests;
 			sourceTree = "<group>";
@@ -312,6 +333,9 @@
 				1A0000000000000000000615 /* AuthStorage.swift in Sources */,
 				1A0000000000000000000616 /* AuthURLSessionFactory.swift in Sources */,
 				1A0000000000000000000617 /* GateClient.swift in Sources */,
+				1A0000000000000000000618 /* AssetManifest.swift in Sources */,
+				1A0000000000000000000619 /* AssetCacheStore.swift in Sources */,
+				1A000000000000000000061A /* AssetDownloader.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -324,6 +348,10 @@
 				1A0000000000000000000623 /* AuthClientTests.swift in Sources */,
 				1A0000000000000000000624 /* CookieConfigurationTests.swift in Sources */,
 				1A0000000000000000000625 /* GateClientTests.swift in Sources */,
+				1A0000000000000000000626 /* AssetManifestTests.swift in Sources */,
+				1A0000000000000000000627 /* AssetCacheStoreTests.swift in Sources */,
+				1A0000000000000000000628 /* AssetDownloaderTests.swift in Sources */,
+				1A0000000000000000000629 /* AssetManifestServiceTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -403,6 +431,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "TKF Shell";
 				INFOPLIST_KEY_TKFAPIBaseURL = "$(TKF_API_BASE_URL)";
+				INFOPLIST_KEY_TKFAssetsBaseURL = "$(TKF_ASSETS_BASE_URL)";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
@@ -416,6 +445,7 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 6.0;
 				TKF_API_BASE_URL = "https://tkf.windyc.cymru/__api/";
+				TKF_ASSETS_BASE_URL = "https://tkf.windyc.cymru/assets/";
 			};
 			name = Debug;
 		};
@@ -428,6 +458,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "TKF Shell";
 				INFOPLIST_KEY_TKFAPIBaseURL = "$(TKF_API_BASE_URL)";
+				INFOPLIST_KEY_TKFAssetsBaseURL = "$(TKF_ASSETS_BASE_URL)";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
@@ -441,6 +472,7 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 6.0;
 				TKF_API_BASE_URL = "https://tkf.windyc.cymru/__api/";
+				TKF_ASSETS_BASE_URL = "https://tkf.windyc.cymru/assets/";
 			};
 			name = Release;
 		};
