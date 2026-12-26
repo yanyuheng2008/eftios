@@ -1,5 +1,6 @@
 import Foundation
 import UIKit
+import GameCore
 
 enum AppConfiguration {
     static var apiBaseURL: URL? {
