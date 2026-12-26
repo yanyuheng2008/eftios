@@ -29,6 +29,14 @@
 		37E43D633F39367AEF213293 /* TKFShellApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A3FB24D049C3057DCD67837 /* TKFShellApp.swift */; };
 		01951D8B57A34C919EDC8DC0 /* GameCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7BB28103336FE6E10F448DE6 /* GameCore.framework */; };
 		2B156BA01DD271F2DE980C87 /* GameCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7BB28103336FE6E10F448DE6 /* GameCore.framework */; };
+		AF9545E03AC046F97FD820E8 /* AssetManifest.swift in Sources */ = {isa = PBXBuildFile; fileRef = EEFDEF5C3224B1B5F6D754EE /* AssetManifest.swift */; };
+		BFA4EA3A0927ACED0BA90DCB /* AssetCacheStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52C080ED03059CFA021A6C26 /* AssetCacheStore.swift */; };
+		28FD9B5F98F3A344D72A788D /* AssetFileDownloader.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCF4056DBF9F1DCDF8DE3D8D /* AssetFileDownloader.swift */; };
+		8E4B7FDB9E1AE58499A003FA /* AssetLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68554163B25DEF6EFFD49D13 /* AssetLibrary.swift */; };
+		FBCC752902E999AC72134984 /* AssetTestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = F15FB05677C23CE53EBFB75A /* AssetTestSupport.swift */; };
+		D08DEF99F504B9649B3B3A91 /* AssetManifestTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7FB8869486525C765CCEC30 /* AssetManifestTests.swift */; };
+		7205565AB97C47CB0277331E /* AssetCacheStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB6AF20C7A452F137638875F /* AssetCacheStoreTests.swift */; };
+		674DBACCF18559EF3C0FB95F /* AssetLibraryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81159E7871736CA12E9218E7 /* AssetLibraryTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -72,6 +80,14 @@
 		7BB28103336FE6E10F448DE6 /* GameCore.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = GameCore.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		8BEFD367C4AB92E0F59B0B1F /* TKFShell.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TKFShell.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		DD6483CE0600A95B1D24B10E /* GameCoreTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = GameCoreTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		EEFDEF5C3224B1B5F6D754EE /* AssetManifest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssetManifest.swift; sourceTree = "<group>"; };
+		52C080ED03059CFA021A6C26 /* AssetCacheStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssetCacheStore.swift; sourceTree = "<group>"; };
+		FCF4056DBF9F1DCDF8DE3D8D /* AssetFileDownloader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssetFileDownloader.swift; sourceTree = "<group>"; };
+		68554163B25DEF6EFFD49D13 /* AssetLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssetLibrary.swift; sourceTree = "<group>"; };
+		F15FB05677C23CE53EBFB75A /* AssetTestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssetTestSupport.swift; sourceTree = "<group>"; };
+		A7FB8869486525C765CCEC30 /* AssetManifestTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssetManifestTests.swift; sourceTree = "<group>"; };
+		FB6AF20C7A452F137638875F /* AssetCacheStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssetCacheStoreTests.swift; sourceTree = "<group>"; };
+		81159E7871736CA12E9218E7 /* AssetLibraryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssetLibraryTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -125,6 +141,10 @@
 				6F78C8B0D01B2DB714F847B6 /* GateService.swift */,
 				E2977720ECAD7F8B20B6DAB9 /* AuthAPIClient.swift */,
 				00D6DD35F7F0AAEB3C08A887 /* AuthService.swift */,
+				EEFDEF5C3224B1B5F6D754EE /* AssetManifest.swift */,
+				52C080ED03059CFA021A6C26 /* AssetCacheStore.swift */,
+				FCF4056DBF9F1DCDF8DE3D8D /* AssetFileDownloader.swift */,
+				68554163B25DEF6EFFD49D13 /* AssetLibrary.swift */,
 			);
 			path = GameCore;
 			sourceTree = "<group>";
@@ -137,6 +157,10 @@
 				9535FE046D10C1C6507D0CFA /* AuthAPIClientTests.swift */,
 				91FB8469008251664BE74A82 /* AuthServiceTests.swift */,
 				331379D0B4BBC97A2CC22B2D /* AuthValidationTests.swift */,
+				F15FB05677C23CE53EBFB75A /* AssetTestSupport.swift */,
+				A7FB8869486525C765CCEC30 /* AssetManifestTests.swift */,
+				FB6AF20C7A452F137638875F /* AssetCacheStoreTests.swift */,
+				81159E7871736CA12E9218E7 /* AssetLibraryTests.swift */,
 			);
 			path = GameCoreTests;
 			sourceTree = "<group>";
@@ -266,6 +290,10 @@
 				DD6CE52A2CD487FF4D071F9B /* GateService.swift in Sources */,
 				04F59C473F3251A37DC4A6DE /* AuthAPIClient.swift in Sources */,
 				D15F49FFD5A3E5A0449043C1 /* AuthService.swift in Sources */,
+				AF9545E03AC046F97FD820E8 /* AssetManifest.swift in Sources */,
+				BFA4EA3A0927ACED0BA90DCB /* AssetCacheStore.swift in Sources */,
+				28FD9B5F98F3A344D72A788D /* AssetFileDownloader.swift in Sources */,
+				8E4B7FDB9E1AE58499A003FA /* AssetLibrary.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -293,6 +321,10 @@
 				A92C69E73760F75F78EF659E /* AuthAPIClientTests.swift in Sources */,
 				A3D91AA5C7F22E942C0FD947 /* AuthServiceTests.swift in Sources */,
 				9ED601D471624790780B3E48 /* AuthValidationTests.swift in Sources */,
+				FBCC752902E999AC72134984 /* AssetTestSupport.swift in Sources */,
+				D08DEF99F504B9649B3B3A91 /* AssetManifestTests.swift in Sources */,
+				7205565AB97C47CB0277331E /* AssetCacheStoreTests.swift in Sources */,
+				674DBACCF18559EF3C0FB95F /* AssetLibraryTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

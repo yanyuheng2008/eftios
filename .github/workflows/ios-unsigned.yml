@@ -85,3 +85,41 @@ jobs:
             CODE_SIGN_IDENTITY="" \
             DEVELOPMENT_TEAM="" \
             test
+
+      - name: Build unsigned device app (arm64)
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project ios/TKFShell.xcodeproj \
+            -scheme TKFShell \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -sdk iphoneos \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            build
+
+      - name: Package unsigned IPA for TrollStore
+        run: |
+          set -euo pipefail
+          APP="build/DerivedData/Build/Products/Release-iphoneos/TKFShell.app"
+          test -d "$APP"
+          test -f "$APP/TKFShell"
+          lipo -archs "$APP/TKFShell" | grep -q arm64
+          codesign --force --sign - --timestamp=none "$APP"
+          rm -rf build/ipa
+          mkdir -p build/ipa/Payload
+          cp -R "$APP" build/ipa/Payload/
+          (cd build/ipa && zip -qry ../TKFShell-unsigned.ipa Payload)
+          ls -lh build/TKFShell-unsigned.ipa
+          shasum -a 256 build/TKFShell-unsigned.ipa
+
+      - name: Upload unsigned IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TKFShell-unsigned-ipa
+          path: build/TKFShell-unsigned.ipa
+          if-no-files-found: error
