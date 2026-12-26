@@ -1,0 +1,20 @@
+=maps/woods
+cover_pc.bin	2640506	ArT_lyMj
+cover_pc.json	194478	2WsHuRI4
+cover_pc_inst.bin	2022284	HM1vwQYK
+door_pc.bin	22924	aGKOCK7z
+door_pc.json	1888	r1UXq-MG
+door_pc_ball.bin	976	mwNTh_HZ
+door_pc_inst.bin	2964	baQ5h2NR
+isles.json	857	kgGJPwv_
+lights.json	13774	OqWXI85K
+loot.json	775052	USZlNH8W
+manifest.json	1167	He0HD4R7
+nav.bin	58562464	bE8YQkZH
+pick.json	57380	x-Xx3aDr
+shot_pc.bin	22347217	NHK1HK8A
+shot_pc.json	202683	s1Xy-1lL
+shot_pc_ball.bin	667628	s34rhVec
+shot_pc_inst.bin	2029580	cd3XRQqF
+spawns.json	14830	59eMvLnF
+surface.json	2045716	Qom2qqqf

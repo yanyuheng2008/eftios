@@ -1,0 +1,140 @@
+/* 战局背包的整排页签和各页（raidTabs.js / healthView.js / raidMapView.js）。PC 布局的尺寸是 1920×1080 参考画布像素，手机布局是真实像素 × --ui。 */
+#overlay.kit [data-pane=health]{display:none!important}
+#overlay.kit .kit-shell[data-tab=health] [data-pane=health]{display:block!important}
+#overlay.kit .kit-shell[data-tab=health] :is([data-pane=gear],.pc-raid-health){display:none!important}
+#overlay.kit .kit-shell.paged>.kit-content{visibility:hidden}
+/* 整页：PC 盖住三栏（后面仍是糊掉的战场），手机放在顶栏下面 */
+#overlay.kit.pc-raid.raid-paged>.pc-raid-stage{visibility:hidden}
+#overlay.kit.raid-paged .pc-raid-menu{display:none}
+.raid-page{position:absolute;inset:0;overflow:hidden;color:#c5c3b2;font-family:Bender,'Microsoft YaHei',sans-serif}
+#overlay.pc-raid>.raid-page{inset:var(--safe-t,0px) var(--safe-r,0px) var(--safe-b,0px) var(--safe-l,0px);z-index:3}
+.raid-page .pc-stage{background:none}
+#overlay.kit .m-raid-stage>.raid-page.m-page{--ui:var(--page-ui,1);position:relative;inset:auto;grid-row:2;grid-column:1;margin-top:4px;background:#0000007f;min-width:0;min-height:0}
+#overlay.kit .m-raid-stage.paged>.kit-content{grid-row:2;grid-column:1}
+.raid-page [data-pc-node="Map Panel"],.raid-page [data-pc-node=MapBlock]{overflow:visible}
+
+/* 手机页签条：原版 tab 底、轮廓、遮罩 */
+#overlay.kit.pc-raid .raid-tabs{display:none}
+.raid-tabs{display:flex;flex:0 1 auto;min-width:0;align-self:stretch;align-items:flex-end;gap:2px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;touch-action:pan-x}
+.raid-tabs::-webkit-scrollbar{display:none}
+#overlay.kit .m-raid-stage .raid-tabs button{position:relative;flex:none;height:var(--btn);min-height:0;min-width:0;margin:0;padding:0 min(calc(15px * var(--ui)),1.9vw) 0 min(calc(9px * var(--ui)),1.2vw);border:0;border-radius:0;color:#c5c3b2;
+  font:var(--hf)/1 Bender,'Microsoft YaHei',sans-serif;letter-spacing:0;text-shadow:none;white-space:nowrap;background:var(--pc-tab-fill) 0 0/80px 100% repeat-x;-webkit-mask-box-image:var(--pc-tab-mask) 0 36 0 13 / 0 18px 0 7px stretch}
+#overlay.kit .m-raid-stage .raid-tabs button[aria-selected=true]{color:#000;background-image:var(--pc-tab-on-fill)}
+#overlay.kit[data-tabs] .m-raid-stage .kit-header .kit-tab{display:none!important}
+#overlay.kit .m-raid-stage .kit-header .kit-close{margin-left:0}
+#overlay.kit .m-raid-stage .kit-header>.kit-stats{flex:1 1 0;min-width:0;overflow:hidden;justify-content:flex-end}
+/* 窄屏把界面调大时，顶栏的字和边距按屏宽封顶，六个页签 + 切换 + 整理 + 返回一行放得下 */
+#overlay.kit .m-raid-stage{--hf:min(calc(14px * var(--ui)),2.9vw)}
+#overlay.kit[data-tabs] .m-raid-stage .kit-header :is(.kit-sort,.kit-close){font-size:var(--hf);padding:0 min(calc(10px * var(--ui)),1.4vw)}
+/* 不在装备页时，装备 / 随身切换和整理都用不上 */
+#overlay.kit .m-raid-stage[data-tab]:not([data-tab=gear]) .kit-header :is(.kit-toggle,.kit-stats){display:none!important}
+#overlay.kit .m-raid-stage[data-tab]:not([data-tab=gear]) .kit-header .kit-close{margin-left:auto}
+#overlay.kit .m-raid-stage.paged .kit-header .kit-sort,#overlay.kit .m-raid-stage[data-tab=health] .kit-header .kit-sort{display:none!important}
+#overlay.kit[data-mode=loot] .m-raid-stage:not(.m-three) .kit-header .kit-toggle{min-width:0;padding:0 min(calc(9px * var(--ui)),1.1vw);-webkit-mask-box-image:none;font-size:var(--hf)}
+#overlay.kit[data-mode=loot] .m-raid-stage:not(.m-three) .kit-header .kit-toggle::after{display:none}
+#overlay.kit[data-mode=loot] .m-raid-stage:not(.m-three) .kit-header .kit-stats{display:none!important}
+#overlay.kit[data-mode=loot] .m-raid-stage:not(.m-three) .kit-header .kit-toggle[data-cmd=gear]{margin-left:auto}
+
+/* 健康页：两种布局共用 */
+.hv-glow{opacity:0;transition:opacity .333s}
+.can-heal .hv-glow,.drop-ok .hv-glow{opacity:1}
+[data-heal-part]{cursor:pointer;touch-action:manipulation}
+.no-heal{opacity:.42}
+.hv-fill{transition:width .25s linear}
+.hv-work{position:absolute;pointer-events:none;background:#d7e4ea;width:0}
+.hv-dead{filter:brightness(0)}
+.hv-fx{position:relative;display:inline-flex;align-items:center;pointer-events:auto;cursor:help}
+.hv-fx img{display:block}
+.hv-tip{position:fixed;z-index:60;max-width:240px;padding:6px 9px;display:grid;gap:3px;background:#0b0d0ef2;box-shadow:0 0 0 1px #4f5658;color:#c5c3b2;font:12px/1.35 Bender,'Microsoft YaHei',sans-serif;pointer-events:none}
+.hv-tip[hidden],.hv-tip [hidden]{display:none}
+.hv-tip strong{font-size:13px;color:#e6e4d6}.hv-tip em{font-style:normal;color:#9fc5d8}
+/* PC：Health Panel 原样；命中区比 19 高的血条大一圈，盖住标题和图标 */
+#overlay.kit .pc-raid-stage [data-pane=health]{background:none;overflow:visible}
+.pc-raid-stage .hv-part{pointer-events:auto}
+.pc-raid-stage .hv-part::before{content:'';position:absolute;inset:-24px -10px -26px}
+.pc-raid-stage .hv-part.drop-ok::after,.pc-raid-stage .hv-part.drop-bad::after{content:'';position:absolute;inset:-24px -4px -4px;box-shadow:0 0 0 1px #9fb58a}
+.pc-raid-stage .hv-part.drop-bad::after{box-shadow:0 0 0 1px #a5463c}
+.pc-raid-stage .hv-fill{background-blend-mode:multiply;right:auto}
+.pc-raid-stage .hv-icons{display:flex;flex-wrap:wrap;height:auto!important}
+.pc-raid-stage .hv-fx{width:24px;height:22px;justify-content:center}
+.pc-raid-stage .hv-work{left:0;bottom:-4px;height:3px}
+[data-pane=health] .low [data-pc-node=Current]>.pc-text{color:#d6684f!important}
+/* 头两行挤在一起时，条上的数字要压在颜色上面 */
+.pc-raid-stage .hv-part [data-pc-node=Value]{z-index:1}
+/* 手机：卡片分列两边，人形在中间 */
+#overlay.kit .m-raid-stage[data-tab=health] [data-pane=health]{grid-column:1;grid-row:1;display:grid!important;grid-template-rows:auto minmax(0,1fr) auto;padding:calc(5px * var(--ui)) calc(5px * var(--ui)) var(--pb);gap:calc(4px * var(--ui));overflow:auto}
+#overlay.kit .m-raid-stage[data-tab=health] [data-pane=pack]{display:flex!important;grid-column:2!important;grid-row:1}
+#overlay.kit .m-raid-stage[data-tab=health] :is([data-pane=other],[data-pane=box]){display:none!important}
+.hv-stats{display:flex;justify-content:center;gap:calc(16px * var(--ui));align-items:baseline}
+.hv-stat{display:inline-flex;align-items:baseline;gap:3px;font:calc(17px * var(--ui))/1 Bender,'Microsoft YaHei',sans-serif;color:#dfe5d2}
+.hv-stat i{align-self:center;width:calc(17px * var(--ui));height:calc(17px * var(--ui));background:center/contain no-repeat}
+.hv-stat b{font-weight:400}.hv-stat small{font-size:.65em;color:#8f9692}
+.hv-stat.hv-hp b{color:#a5cf43}.hv-stat.hv-water b{color:#6fb7dd}.hv-stat.hv-power b{color:#d8d6a4}.hv-stat.low b{color:#e0664e}
+/* 人形和卡片的位置由 healthView.js 的 arrange() 按栏的大小算：卡片贴在对应部位旁边，细线连到部位上 */
+.hv-field{position:relative;min-height:calc(196px * var(--ui))}
+.hv-figure{position:absolute;pointer-events:none}
+.hv-figure::before{content:'';position:absolute;inset:0;background:var(--hv-man) center/100% 100% no-repeat;opacity:.34}
+.hv-figure::after{content:'';position:absolute;left:34.57%;top:10.68%;width:54.69%;height:79.3%;background:var(--hv-bones) center/100% 100% no-repeat;filter:brightness(1.9)}
+.hv-limb{position:absolute;opacity:0;background:#ff2a1c center/100% 100% no-repeat;background-blend-mode:multiply;-webkit-mask:center/100% 100% no-repeat;mask:center/100% 100% no-repeat;transition:opacity .25s;z-index:1}
+.hv-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;stroke:#d5dde08c;stroke-width:1;fill:#d5dde0b0}
+.hv-card{position:absolute;box-sizing:border-box;min-height:calc(44px * var(--ui));padding:calc(3px * var(--ui)) calc(5px * var(--ui));background:#0c0f10c4;box-shadow:inset 0 0 0 1px #3c4244;border-radius:0}
+.hv-head{display:flex;align-items:center;gap:4px;font:calc(12px * var(--ui))/1.25 Bender,'Microsoft YaHei',sans-serif;color:#adb8be}
+.hv-head b{margin-left:auto;font-weight:400;color:#f1efe2}
+.hv-broken{width:9px;height:9px;background:center/contain no-repeat}
+.hv-broken[hidden]{display:none}
+.hv-bar{position:relative;height:calc(6px * var(--ui));margin-top:2px;background:#000;box-shadow:0 0 0 1px #34393a}
+.hv-bar .hv-fill{display:block;height:100%}
+.hv-bar .hv-work{left:0;bottom:-3px;height:2px}
+.m-health .hv-icons{display:flex;flex-wrap:wrap;gap:0 3px;min-height:0}
+.m-health .hv-fx{font:calc(10px * var(--ui))/1 Bender,'Microsoft YaHei',sans-serif;color:#d98f7d}
+.m-health .hv-fx img{width:calc(20px * var(--ui));height:calc(18px * var(--ui));object-fit:contain}
+.m-health .hv-fx.good{color:#9fc5d8}.m-health .hv-fx i{font-style:normal}
+.hv-card.destroyed{background:#1d0c0ad0}
+.hv-card.can-heal{box-shadow:inset 0 0 0 1px #a9c47c,0 0 8px #a9c47c66}
+.hv-card.drop-ok{background:#2c3a1ee0;box-shadow:inset 0 0 0 2px #b9d889}.hv-card.drop-bad{box-shadow:inset 0 0 0 2px #a5463c}
+.hv-hint{margin:0;text-align:center;font:calc(11px * var(--ui))/1.2 Bender,'Microsoft YaHei',sans-serif;color:#8f9692}
+.hv-hint.busy{color:#dfe5d2}
+.hv-hint .hv-cancel{margin-left:8px;pointer-events:auto;cursor:pointer;background:#552322;color:white;border:1px solid #e3ae99;padding:4px 10px;font:inherit}
+.hv-hint .hv-cancel[hidden]{display:none}
+.hv-pc-hint{position:absolute;left:0;right:0;bottom:206px;font-size:14px;pointer-events:none}
+
+/* 地图页 */
+.rm-wrap{position:absolute;inset:0;overflow:hidden;pointer-events:auto;background:#151716}
+.raid-page [data-pc-node=ZoomScroll]{z-index:2}
+
+/* 战局里不能向商人上交东西 */
+.raid-page .pc-quest-hand{display:none!important}
+
+/* 手机的技能 / 任务 / 总览页（mobileRaidPages.js） */
+.raid-page.m-page{display:grid;grid-template-rows:auto minmax(0,1fr)}
+.raid-page.m-page:has(>.rm-wrap){display:block}
+.mp-head{display:flex;flex-wrap:wrap;align-items:center;gap:calc(5px * var(--ui));padding:calc(4px * var(--ui)) calc(6px * var(--ui));border-bottom:1px solid #c6d3d33d;font:calc(13px * var(--ui))/1.2 Bender,'Microsoft YaHei',sans-serif}
+.mp-head>strong{font-weight:400;color:#e6e4d6}.mp-head>small{color:#8f9692;font-size:calc(11px * var(--ui))}
+#overlay.kit .raid-page .mp-chip{height:calc(34px * var(--ui));min-width:calc(48px * var(--ui));min-height:0;margin:0;padding:0 calc(10px * var(--ui));border:0;border-radius:0;letter-spacing:0;background:#1a1e20;box-shadow:inset 0 0 0 1px #4f5658;color:#c7d3d9;font:calc(13px * var(--ui))/1 Bender,'Microsoft YaHei',sans-serif}
+#overlay.kit .raid-page .mp-chip[aria-pressed=true]{background:#c5c3b2;color:#101212}
+.mp-level{flex:1 1 calc(130px * var(--ui));min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:1px 8px;align-items:center;max-width:calc(320px * var(--ui));margin:0 auto}
+.mp-level b{grid-row:1 / 3;font:400 calc(18px * var(--ui))/1 Bender,'Microsoft YaHei',sans-serif;color:#e6e4d6;white-space:nowrap}
+.mp-level small{color:#8f9692;font-size:calc(10px * var(--ui));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mp-bar{display:block;position:relative;height:calc(5px * var(--ui));background:#000;box-shadow:0 0 0 1px #34393a}.mp-bar i{display:block;height:100%;background:#8d98a0}
+.mp-body{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:calc(5px * var(--ui)) calc(5px * var(--ui)) var(--pb);scrollbar-width:thin;scrollbar-color:#7e888c #000}
+.mp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(230px * var(--ui)),1fr));gap:calc(4px * var(--ui))}
+.mp-list{display:grid;gap:calc(4px * var(--ui))}
+#overlay.kit .raid-page .mp-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:calc(2px * var(--ui)) calc(8px * var(--ui));width:100%;min-width:0;min-height:calc(46px * var(--ui));height:auto;margin:0;padding:calc(3px * var(--ui)) calc(8px * var(--ui)) calc(3px * var(--ui)) calc(3px * var(--ui));
+  border:0;border-radius:0;text-align:left;letter-spacing:0;background:#0c0f10c4;box-shadow:inset 0 0 0 1px #3c4244;color:#c5c3b2;font:calc(13px * var(--ui))/1.25 Bender,'Microsoft YaHei',sans-serif;align-self:start}
+#overlay.kit .raid-page div.mp-row{padding-left:calc(8px * var(--ui))!important;grid-template-columns:minmax(0,1fr) auto!important}
+.mp-icon{width:calc(40px * var(--ui));height:calc(40px * var(--ui));object-fit:cover}
+.mp-mid{display:grid;gap:calc(3px * var(--ui));min-width:0}.mp-mid strong{font-weight:400;color:#e6e4d6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mp-row small{color:#8f9692;font-size:calc(11px * var(--ui));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mp-lv{font:400 calc(20px * var(--ui))/1 Bender,sans-serif;color:#e6e4d6}
+.mp-more{grid-column:1 / -1;display:grid;gap:2px;padding:4px 4px 5px;font-size:calc(12px * var(--ui));color:#a9afa6;white-space:normal}.mp-more .off{opacity:.55}
+.mp-right{display:grid;gap:2px;width:calc(76px * var(--ui));text-align:center}.mp-right .ready{color:#9fc05a}
+.mp-task[aria-expanded=true]{box-shadow:inset 0 0 0 1px #c5c3b2!important}
+.mp-detail{font-size:calc(13px * var(--ui))!important;padding:4px 10px 12px!important;background:#0b0c0cd0}
+.mp-empty{margin:20px auto;color:#8f9692}
+.mp-board{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:calc(3px * var(--ui));margin-bottom:calc(6px * var(--ui))}
+@media (max-width:640px){.mp-board{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.mp-board span{display:grid;justify-items:center;gap:2px;padding:calc(5px * var(--ui)) 2px;background:#0c0f10c4;box-shadow:inset 0 0 0 1px #3c4244}
+.mp-board b{font:400 calc(15px * var(--ui))/1 Bender,'Microsoft YaHei',sans-serif;color:#e6e4d6;white-space:nowrap}.mp-board small{font-size:calc(11px * var(--ui));color:#8f9692}
+.mp-cols{columns:2;column-gap:calc(6px * var(--ui))}
+.mp-cols h3{break-after:avoid;margin:0 0 2px;padding:4px 6px;background:#0c0f10c4;font:calc(13px * var(--ui))/1.2 Bender,'Microsoft YaHei',sans-serif;color:#e6e4d6}
+.mp-cols p{display:flex;justify-content:space-between;gap:8px;margin:0;padding:calc(3px * var(--ui)) 6px;border-bottom:1px solid #ffffff1c;font-size:calc(12px * var(--ui));break-inside:avoid}.mp-cols b{font-weight:400;color:#e6e4d6;text-align:right}

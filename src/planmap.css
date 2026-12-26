@@ -1,0 +1,31 @@
+/* 平面地图和雷达 (planmap.js / raidMapView.js)。--pm = 手机上按钮放大倍数; 战局背包里 kit.css 会重置按钮样式, 所以选择器带上 #overlay */
+.pm{position:relative;overflow:hidden;background:#12150f;touch-action:none;user-select:none;-webkit-user-select:none;--pm:1}
+.rm-wrap.pm{position:absolute;inset:0;pointer-events:auto}
+.rm-wrap.m,.pm-phone .rm-wrap{--pm:var(--ui,1)}
+.rm-wrap.pm.lobby{bottom:34px}   /* 底下是大厅任务栏 */
+.pm-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}.pm-canvas:active{cursor:grabbing}
+.pm-legend,.pm-floors,.pm-keys,.pm-maps{position:absolute;z-index:1;display:flex;gap:calc(5px*var(--pm,1))}
+.pm-legend{left:calc(10px*var(--pm,1));bottom:calc(10px*var(--pm,1) + var(--pb,0px));flex-wrap:wrap;max-width:60%}
+.pm-floors{left:calc(10px*var(--pm,1));top:50%;transform:translateY(-50%);flex-direction:column}
+.pm-maps{left:10px;top:10px}
+.pm-keys{right:calc(8px*var(--pm,1));top:50%;transform:translateY(-50%);flex-direction:column}
+:is(#overlay.show,#overlay.kit,body) :is(.pm-legend,.pm-floors,.pm-keys,.pm-maps,.pm-head) button{display:flex;align-items:center;justify-content:center;gap:calc(6px*var(--pm,1));min-width:0;min-height:0;width:auto;height:calc(32px*var(--pm,1));margin:0;padding:0 calc(10px*var(--pm,1));border:1px solid #6e6f63aa;border-radius:3px;background:#12150fd9;box-shadow:none;color:#a5a496;font:600 calc(13px*var(--pm,1))/1 Bender,'Microsoft YaHei','PingFang SC',sans-serif;letter-spacing:0;text-transform:none;cursor:pointer;white-space:nowrap}
+:is(#overlay.show,#overlay.kit,body) .pm-floors button{min-width:calc(62px*var(--pm,1));position:relative}
+:is(#overlay.show,#overlay.kit,body) .pm-keys button{width:calc(38px*var(--pm,1));height:calc(38px*var(--pm,1));padding:0;font-size:calc(18px*var(--pm,1));color:#e9e7da}
+:is(#overlay.show,#overlay.kit,body) .pm-legend button[aria-pressed=true]{color:#f3f1e4;border-color:#b9b7a2;background:#2c2f26e6}
+:is(#overlay.show,#overlay.kit,body) :is(.pm-floors,.pm-maps,.pm-head) button[aria-pressed=true]{background:#d9d4bd;color:#1b1d17;border-color:#f0ecd8}
+.pm-floors button.me:after{content:'';position:absolute;right:calc(-5px*var(--pm,1));top:calc(-5px*var(--pm,1));width:calc(10px*var(--pm,1));height:calc(10px*var(--pm,1));border-radius:50%;background:#fff;border:2px solid #12150f;box-sizing:border-box}
+.pm-dot{width:calc(10px*var(--pm,1));height:calc(10px*var(--pm,1));border-radius:50%;background:#55ff77;flex:none}.pm-dot.quest{background:#ffd65c;border-radius:2px;transform:rotate(45deg) scale(.85)}.pm-dot.name{background:#e9e7da;border-radius:1px;height:calc(4px*var(--pm,1))}.pm-dot.mark{background:#5cc8ff}
+.pm-legend button[aria-pressed=false] .pm-dot{opacity:.3}
+.pm-none{position:absolute;inset:0;display:grid;place-items:center;margin:0;color:#8f9294;font-size:16px}
+.pm-phone{position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr);background:#0b0d0a;padding:var(--safe-t,0) var(--safe-r,0) var(--safe-b,0) var(--safe-l,0)}
+.pm-phone .rm-wrap.pm{position:relative;inset:auto}
+.pm-head{display:flex;justify-content:space-between;gap:8px;padding:6px}.pm-head .pm-maps{position:static}
+/* 雷达 */
+#minimap{overflow:visible;contain:layout style}
+.rd-clip{position:absolute;inset:0;border-radius:50%;overflow:hidden;background:#12150f;opacity:var(--rd-map,1)}
+.rd-base{position:absolute;left:50%;top:50%;margin:calc(var(--rd-d,132px)*-.85) 0 0 calc(var(--rd-d,132px)*-.85);will-change:transform}
+.rd-clip:after{content:'';position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 14px #000a,inset 0 0 0 1px #0008}
+.rd-top{position:absolute;inset:0;width:100%;height:100%}
+.rd-floor{position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);padding:1px 7px;border-radius:3px;background:#12150fe6;border:1px solid #b9b7a288;color:#f3f1e4;font:600 11px/1.35 Bender,'Microsoft YaHei','PingFang SC',sans-serif;white-space:nowrap;pointer-events:none}
+.rd-floor[hidden]{display:none}

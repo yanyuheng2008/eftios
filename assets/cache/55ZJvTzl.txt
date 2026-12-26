@@ -1,0 +1,22 @@
+=maps/icebreaker
+cover_pc.bin	1615478	akNUobT_
+cover_pc.json	436945	XEB4-1ND
+cover_pc_inst.bin	4549512	sogCv0MO
+door_pc.bin	37028	LFhjO_zH
+door_pc.json	4073	kQ6zE0Ct
+door_pc_ball.bin	2352	PLqjllMm
+door_pc_inst.bin	7144	s9s0wXeC
+isles.json	74	SPXkaGsl
+lights.json	169104	HYHJRwqH
+loot.json	74230	47pQv90_
+manifest.json	1196	PMnKMvIh
+mechanisms.json	1481070	1SeA0rFP
+nav.bin	698376	AzWTBTwB
+pick.json	19496	xoDoZrct
+shot_pc.bin	4807677	p-jY9aS8
+shot_pc.json	500519	ppjmydBC
+shot_pc_ball.bin	1722700	Q6CAf-BR
+shot_pc_inst.bin	5237008	600DCABh
+spawns.json	6042	ABcgd51G
+surface.json	503633	wNfRzW6f
+switches.json	1481070	1SeA0rFP

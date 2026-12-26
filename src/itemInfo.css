@@ -1,0 +1,63 @@
+/* 物品详情窗: 数值照离线端 ItemInfoWindowTemplate, 全部乘 --u (1080 高画布的缩放) */
+#item-info{position:fixed;inset:0;z-index:45;pointer-events:none}
+#item-info[hidden],.iw [hidden]{display:none!important}
+.iw{--u:1;position:absolute;pointer-events:auto;display:flex;flex-direction:column;width:min(calc(800px*var(--u)),calc(100vw - 12px));min-height:min(calc(500px*var(--u)),calc(100dvh - 8px));max-height:calc(100dvh - 8px);box-sizing:border-box;
+  background:#000;border:2px solid #000;box-shadow:0 0 0 1px #3c4043,0 6px 30px #000c;color:#fff;font:400 calc(11px*var(--u))/1.25 Bender,"Microsoft YaHei","PingFang SC",sans-serif;user-select:none;-webkit-user-select:none;outline:0}
+.iw button{font:inherit;color:inherit;letter-spacing:0;min-width:0;min-height:0;margin:0;border-radius:0;text-shadow:none;cursor:pointer}
+.iw-cap{flex:none;display:flex;align-items:center;gap:calc(4px*var(--u));height:calc(20px*var(--u));padding-left:calc(6px*var(--u));background:#54585c4d;cursor:move;touch-action:none}
+.iw-cap .iw-ico{width:calc(17px*var(--u));height:calc(17px*var(--u))}
+.iw-cap strong{flex:1;font-weight:400;font-size:calc(14px*var(--u));line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iw .iw-close{position:relative;flex:none;width:calc(26px*var(--u));height:calc(16px*var(--u));margin-right:calc(2px*var(--u));padding:0;border:0;background:url(../assets/frontend/iteminfo/close_window_x.png) center/calc(9px*var(--u)) calc(11px*var(--u)) no-repeat,url(../assets/frontend/iteminfo/close_button.png) center/contain no-repeat}
+.iw .iw-close::after{content:'';position:absolute;inset:-14px -10px -14px -14px}   /* 手指点得中 */
+.iw .iw-close:hover{filter:brightness(1.5)}
+.iw-view{position:relative;flex:1 1 calc(300px*var(--u));min-height:calc(180px*var(--u));background:#0b0c0d url(../assets/frontend/iteminfo/info_window_back.png) center/100% 100% no-repeat;cursor:grab;touch-action:none;overflow:hidden}
+.iw-view:active{cursor:grabbing}
+.iw-view canvas{position:absolute;inset:0;width:100%;height:100%}
+.iw-pic{position:absolute;inset:14% 25%;display:grid;place-items:center}.iw-pic img{max-width:100%;max-height:100%;object-fit:contain}
+.iw-corner{position:absolute;pointer-events:none}.iw-corner.bl{left:2px;bottom:2px;width:calc(124px*var(--u));height:calc(122px*var(--u));background:url(../assets/frontend/iteminfo/bottom_left_corner.png) 0 0/100% 100%}
+.iw-corner.tr{right:2px;top:2px;width:calc(77px*var(--u));height:calc(75px*var(--u));background:url(../assets/frontend/iteminfo/top_right_corner.png) 0 0/100% 100%}
+.iw-type{position:absolute;left:calc(10px*var(--u));top:calc(5px*var(--u));color:#767d80;pointer-events:none}
+.iw-mass{position:absolute;right:calc(10px*var(--u));top:calc(5px*var(--u));padding-left:calc(20px*var(--u));font-weight:700;font-size:calc(14px*var(--u));line-height:calc(16px*var(--u));color:#c8cdcf;background:url(../assets/frontend/iteminfo/mass.png) 0 50%/auto calc(16px*var(--u)) no-repeat;pointer-events:none}
+.iw-spin{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px;background:url(../assets/frontend/iteminfo/spinner_big.png) center/contain;animation:iw-spin 1s linear infinite}
+@keyframes iw-spin{to{transform:rotate(360deg)}}
+.iw-side{flex:0 1 auto;display:flex;flex-direction:column;min-height:0}
+.iw-btns{flex:none;display:grid;grid-template-columns:repeat(4,calc(175px*var(--u)));gap:calc(5px*var(--u));justify-content:center;padding:calc(10px*var(--u));margin-top:calc(3px*var(--u));background:#54585c4d}
+.iw .iw-btns button{height:calc(18px*var(--u));padding:0 calc(12px*var(--u));border:0;background:#2b2e2e;box-shadow:inset 0 0 0 1px #474b4d;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:calc(11px*var(--u))}
+.iw .iw-btns button:hover:not(:disabled){background:#c9d2d6;color:#000}.iw .iw-btns button:disabled{opacity:.4;cursor:default}.iw .iw-btns button.red{background:#470d0d}
+.iw-body{flex:0 1 auto;min-height:calc(60px*var(--u));overflow:hidden auto;overscroll-behavior:contain;padding:calc(10px*var(--u)) calc(18px*var(--u)) calc(16px*var(--u)) calc(17px*var(--u));display:grid;gap:calc(6px*var(--u));align-content:start;scrollbar-width:thin;scrollbar-color:#b0b8bd #000;touch-action:pan-y}
+.iw-bars{display:grid;gap:calc(4px*var(--u))}
+.iw-bar{position:relative;display:flex;align-items:center;gap:calc(4px*var(--u));height:calc(23px*var(--u));padding:0 calc(6px*var(--u)) 0 calc(3px*var(--u));box-sizing:border-box;border:1px solid #54595e;background:#0b0c0c;font-weight:700}
+.iw-bar>*{position:relative}.iw-bar u{position:absolute;top:1px;bottom:1px;text-decoration:none}
+.iw-bar u.full{background:linear-gradient(90deg,#1b1c1d,#595c5e)}.iw-bar u.plus{background:url(../assets/frontend/iteminfo/sub.png),#2f6d92}.iw-bar u.minus{background:url(../assets/frontend/iteminfo/sub.png),#a32c2c}.iw-bar u.worn{background:url(../assets/frontend/iteminfo/sub.png),#6d2f2f}
+.iw-bar span,.iw-bar b{text-shadow:0 1px 1px #000}.iw-bar b{margin-left:auto}
+.iw-ico{flex:none;width:calc(18px*var(--u));height:calc(18px*var(--u));background:center/contain no-repeat}
+.iw-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(4px*var(--u)) calc(12.7px*var(--u))}
+.iw .iw-cell{display:flex;align-items:center;gap:calc(4px*var(--u));min-height:calc(23px*var(--u));padding:calc(2px*var(--u)) calc(5px*var(--u)) calc(2px*var(--u)) calc(4px*var(--u));box-sizing:border-box;border:0;background:#121212;font-weight:700;text-align:left}
+.iw .iw-cell span{flex:none;max-width:62%}.iw .iw-cell b{margin-left:auto;text-align:right}.iw .iw-cell.wide{grid-column:1/-1}
+.iw .iw-cell.plus b,.iw .iw-cell.wide.plus span{color:#54c1ff}.iw .iw-cell.minus b,.iw .iw-cell.wide.minus span{color:#f04a4a}
+.iw-arrow{width:calc(18px*var(--u));height:calc(18px*var(--u));background:url(../assets/frontend/iteminfo/arrow_down_tiny.png) center/calc(14px*var(--u)) auto no-repeat,url(../assets/frontend/iteminfo/dropdown_button_background.png) center/contain no-repeat}
+.iw [aria-expanded=true] .iw-arrow{transform:scaleY(-1)}
+.iw-mates{grid-column:1/-1;margin:0;padding:calc(5px*var(--u)) calc(8px*var(--u));background:#121212;color:#c8cdcf;line-height:1.5}
+.iw-slots{display:grid;grid-template-columns:repeat(auto-fill,calc(64px*var(--u)));gap:calc(3px*var(--u));justify-content:center;padding:calc(10px*var(--u)) calc(15px*var(--u));background:#121212}
+.iw .iw-slot{position:relative;width:calc(64px*var(--u));height:calc(64px*var(--u));padding:0;box-sizing:border-box;border:1px solid #54595e;background:#1b1d1e;overflow:hidden;text-align:right}
+.iw .iw-slot span:not(.kit-pic){position:absolute;right:2px;top:1px;left:2px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:calc(10px*var(--u));line-height:1.2;text-shadow:0 1px 1px #000,0 0 2px #000}
+.iw .iw-slot.empty{background:#0d0e0e;border-color:#34383a;color:#8a9194}.iw .iw-slot.need{border-color:#8f2222}
+.iw .iw-slot.drop-ok{background:#0f610f;border-color:#4f9a4f}.iw .iw-slot.drop-bad{background:#6d0f0f;border-color:#c33}   /* 拖插板 / 头盔附件过来 (kit.js) */
+.iw .iw-slot button:hover,.iw button.iw-slot:hover{background:#33383a}
+.iw .iw-slot .kit-pic{position:absolute;inset:14% 4% 4%;display:grid;place-items:center;transform:none}.iw .iw-slot .kit-pic img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:contain;transform:none}   /* 不能让图片撑开外框: 弹匣这种竖长的图会顶到格子外面, 只露一截 */
+.iw-glyph{position:absolute;inset:26% 16% 12%;background:center/contain no-repeat;opacity:.45}
+.iw .iw-slot>.iw-ico{position:absolute;left:50%;top:50%;width:calc(28px*var(--u));height:calc(34px*var(--u));transform:translate(-50%,-50%)}.iw .iw-slot>b{position:absolute;left:0;right:0;bottom:2px;text-align:center}
+.iw-text{margin:0;padding-top:calc(4px*var(--u));font-size:calc(13px*var(--u));line-height:1.5;white-space:pre-line;color:#dfe3e4}
+.iw-grip{position:absolute;right:-2px;bottom:-2px;width:18px;height:18px;cursor:nwse-resize;touch-action:none}
+/* 触屏: 离线端的 800 宽、预览 300 高在平板上几乎盖满屏幕 (用户 2026-12-22), 收窄、压低, 留出旁边的仓库 */
+.iw.iw-touch:not(.full){width:min(calc(620px*var(--u)),calc(100vw - 12px));min-height:0;max-height:82dvh}
+.iw.iw-touch:not(.full) .iw-view{flex-basis:calc(190px*var(--u));min-height:calc(120px*var(--u))}
+.iw.iw-touch:not(.full) .iw-btns{grid-template-columns:repeat(4,minmax(0,1fr));padding:calc(7px*var(--u)) calc(17px*var(--u))}
+/* 手机: 只开一个, 四周留边; 横屏左边模型右边文字 */
+.iw.full{inset:max(10px,4vh) max(8px,8vw);width:auto;height:auto;min-height:0;max-height:none}
+.iw.full .iw-cap{cursor:default}.iw.full .iw-grip{display:none}.iw.full .iw-btns{grid-template-columns:repeat(auto-fit,minmax(calc(80px*var(--u)),1fr));padding:calc(6px*var(--u))}
+.iw.full .iw-btns button{height:calc(30px*var(--u));text-align:center;padding:0 4px}.iw.full .iw-view{flex:0 0 34%}.iw.full .iw-side{flex:1}.iw.full .iw-body{flex:1}
+.iw.full.iw-split{display:grid;grid-template:auto minmax(0,1fr)/42% 58%}.iw.full.iw-split .iw-cap{grid-column:1/-1;height:calc(24px*var(--u))}.iw.full.iw-split .iw-view{min-height:0}
+.iw.full .iw-body{padding:calc(8px*var(--u)) calc(10px*var(--u))}.iw.full .iw-slots{padding:calc(6px*var(--u))}
+@media (pointer:coarse){.iw:not(.full) .iw-btns button{height:calc(28px*var(--u))}.iw .iw-cap{height:calc(26px*var(--u))}.iw .iw-close{width:calc(32px*var(--u));height:calc(20px*var(--u))}}
+@media (prefers-reduced-motion:reduce){.iw-spin{animation-duration:3s}}

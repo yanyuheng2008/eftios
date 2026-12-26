@@ -1,0 +1,36 @@
+/* 手势和语音菜单 (commsView.js)。底图、字号、颜色照离线端 BattleUIGesturesMenu; 离线端没有整屏压暗, 这里也没有 */
+#comms{position:fixed;inset:0;z-index:30;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-family:Bender,system-ui,'PingFang SC','Microsoft YaHei',sans-serif;color:#cbcbc1}
+#comms .cm-stage{position:absolute;left:50%;top:50%;width:0;height:0}
+#comms button{position:absolute;min-width:0;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:none;color:inherit;font:inherit;letter-spacing:0;text-shadow:none;box-shadow:none;cursor:pointer;-webkit-appearance:none;appearance:none;touch-action:manipulation}
+#comms [hidden]{display:none!important}
+#comms button:disabled{cursor:default;opacity:.45}
+#comms .cm-hand{left:calc(var(--x)*var(--g)*1px);top:calc(var(--y)*var(--g)*-1px);width:calc(82*var(--g)*1px);height:calc(94*var(--g)*1px);transform:translateX(-50%);background:url(../assets/frontend/raid/comms/small_group_back.png) center/100% 100% no-repeat;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+#comms .cm-hand i{position:absolute;left:12%;right:12%;top:15%;height:45%;background:center/contain no-repeat}
+#comms .cm-hand span{position:absolute;left:0;right:0;top:63%;font-size:max(11px,calc(12px*var(--g)));line-height:1.3;color:#d6e3e9;white-space:nowrap}
+#comms .cm-hex{left:calc(var(--x)*var(--hx)*1px);top:calc(var(--y)*var(--hy)*-1px);width:calc(157*var(--h)*1px);height:calc(170*var(--h)*1px);transform:translate(-50%,-50%);background:url(../assets/frontend/raid/comms/group_back.png) center/100% 100% no-repeat;font-size:max(14px,calc(23px*var(--h)))}
+#comms .cm-hex::before{content:"";position:absolute;inset:14% -6%;opacity:0;background:url(../assets/frontend/raid/comms/group_selected.png) center/contain no-repeat}
+#comms .cm-hex span{position:relative}#comms .cm-hex .long{font-size:.84em}
+#comms .cm-line{background:#1a1d1f;color:#d6e3e9;white-space:nowrap;overflow:hidden}
+#comms .cm-note{position:absolute;margin:0;transform:translate(-50%,-50%);padding:3px 10px;background:#000c;color:#d6e3e9;font-size:14px;line-height:1.4;white-space:nowrap}
+#comms .cm-out{transform:translate(-50%,-50%);background:#000c;color:#d6e3e9;white-space:nowrap}
+#comms .cm-out kbd{margin-left:10px;padding:0 5px;background:#c9d2d3;color:#323232;font:12px/1.3 Bender,sans-serif}
+#comms :is(.cm-hex.sel,.cm-hex:active:enabled)::before{opacity:1}
+#comms .cm-hand:active:enabled{background-image:url(../assets/frontend/raid/comms/small_group_back_selected.png)}
+#comms :is(.cm-line,.cm-out):active{background:#b1bcc0;color:#000}
+#comms button:focus-visible{outline:2px solid #cbcbc1;outline-offset:-2px}
+/* 键鼠: 原版坐标 */
+#comms.mouse{--g:var(--s);--h:var(--s);--hx:var(--s);--hy:var(--s)}
+#comms.mouse .cm-line{left:calc(var(--x)*var(--s)*1px);top:calc(var(--y)*var(--s)*-1px);transform:translateY(-50%);width:calc(120px*var(--s));height:max(16px,calc(16px*var(--s)));font-size:max(12px,calc(12px*var(--s)));line-height:1.3}
+#comms.mouse .cm-line.left{transform:translate(-100%,-50%)}
+#comms.mouse .cm-note{left:0;top:calc(128px*var(--s))}
+#comms.mouse .cm-out{left:0;top:calc(300px*var(--s));padding:2px 12px;font-size:14px;line-height:1.5}
+@media(hover:hover){#comms.mouse .cm-hex:hover:enabled::before{opacity:1}#comms.mouse .cm-hand:hover:enabled{background-image:url(../assets/frontend/raid/comms/small_group_back_selected.png)}#comms.mouse :is(.cm-line,.cm-out):hover{background:#b1bcc0;color:#000}}
+/* 触屏: 两边各三个分组, 点开后句子换到中间。这时手上的输入停着, 底下的按键收起来, 免得叠在一起看不清 */
+body.comms-touch #hud :is(.btn,#stick,#ammo,#minimap,#exfil,#wmenu,#prompt,#feed){visibility:hidden}
+#comms.touch{--g:calc(var(--s)*.9);--h:calc(var(--s)*.68);--hx:calc(300*var(--s));--hy:calc(118*var(--s))}
+#comms.touch .cm-hand{margin-top:calc(-18px*var(--s))}
+#comms.touch.open .cm-hand,#comms.touch.open .cm-note{visibility:hidden}
+#comms.touch .cm-list{position:absolute;left:0;top:calc(-14px*var(--s));transform:translate(-50%,-50%);width:calc(420px*var(--s));display:grid;grid-template-columns:repeat(3,1fr);gap:calc(6px*var(--s))}
+#comms.touch .cm-line{position:static;height:max(44px,calc(46px*var(--s)));padding:0 6px;font-size:max(14px,calc(15px*var(--s)))}
+#comms.touch .cm-note{left:0;top:calc(110px*var(--s))}
+#comms.touch .cm-out{left:0;top:calc(168px*var(--s));width:calc(150px*var(--s));height:44px;font-size:max(14px,calc(15px*var(--s)))}

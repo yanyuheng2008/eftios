@@ -1,0 +1,275 @@
+/* 藏身处界面（hideoutView.js）。尺寸照 PC 版预制体（1920×1080 参考画布）：底栏 BottomAreasPanel 高 100 / 底边上方 30 / 黑 47%，
+   AreaPanelTemplate 198×72（图标 65×72 + 名字 20 号 + 状态 14 号），间距 50；AreaScreenSubstrate 宽 950、右 20、下 150，标题栏 115。
+   主菜单的 .front button 通用样式优先级更高, 会给每个按钮硬塞底框和内边距, 所以这里的规则都写在 #hideout-screen 下。
+   颜色取原版 TMP：名字 #edebd6、状态 #e3f1f8、正文 #c5c3b2。字体 Bender（frontend.css 已注册）。 */
+#hideout-screen{z-index:40;display:none;padding:0;overflow:hidden;color:#e7e5d4;font-family:'Bender',system-ui,'PingFang SC','Microsoft YaHei',sans-serif;
+  background:radial-gradient(ellipse at 50% 38%,#2a2c27 0%,#141513 55%,#070807 100%)}
+#hideout-screen.show{display:block}
+/* 叠在 3D 藏身处（hideoutScene.js 的画布容器，z-index 更低）上：透明背景，只有界面元素接收指针 */
+#hideout-screen.ho-overlay{background:transparent;pointer-events:none}
+#hideout-screen.ho-overlay .ho-stage{pointer-events:none;background:transparent}   /* .pc-stage 通用样式（pcTrader.css）自带不透明底色 #080a09，会盖住 3D 画面 */
+#hideout-screen.ho-overlay .ho-stage>*{pointer-events:auto}
+#hideout-screen.ho-overlay .ho-top{pointer-events:none}
+#hideout-screen.ho-overlay .ho-top>*{pointer-events:auto}
+#hideout-screen .ho-stage{position:absolute;left:0;top:0;transform-origin:0 0;width:1920px;height:1080px}
+#hideout-screen .ho-btn{all:unset;box-sizing:border-box;cursor:pointer;min-width:0;font:inherit;color:#e7e5d4;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  height:42px;padding:0 20px;background:linear-gradient(#3b3d37,#22231f);border:1px solid #5c5f55;font-size:20px;white-space:nowrap}
+#hideout-screen .ho-btn:hover{border-color:#c5c3b2;background:linear-gradient(#4a4c44,#2b2c27)}
+#hideout-screen .ho-btn[aria-disabled=true]{opacity:.45;cursor:default}
+#hideout-screen .ho-top{position:absolute;left:0;right:0;top:0;height:93px}
+#hideout-screen .ho-title{position:absolute;left:0;top:0;width:182px;height:93px;display:flex;align-items:center;gap:14px;padding-left:15px;font-size:26px;color:#edebd6;
+  text-shadow:0 0 18px rgba(255,240,200,.35)}
+#hideout-screen .ho-title-icon{width:63px;height:73px;object-fit:contain}
+#hideout-screen .ho-back{position:absolute;right:25px;top:15px;min-width:200px}
+#hideout-screen .ho-gen{all:unset;position:absolute;left:0;top:232px;width:93px;height:98px;cursor:pointer}
+#hideout-screen .ho-gen-bg{position:absolute;inset:0;width:100%;height:100%}
+#hideout-screen .ho-gen-icon{position:absolute;left:21.5px;top:23px;width:50px;height:52px;filter:grayscale(1) brightness(.75)}
+#hideout-screen .ho-gen.on .ho-gen-icon{filter:none;filter:drop-shadow(0 0 6px #f2c84b) sepia(1) saturate(4) hue-rotate(5deg)}
+#hideout-screen .ho-gen-label{position:absolute;left:100px;top:266px;font-size:16px;color:#c5c3b2;white-space:nowrap}
+/* 详情的展示区要留给实物，尤其是横屏手机上武器架的左上角。 */
+#hideout-screen .ho-detail-view>.ho-gen{left:222px;top:0}
+#hideout-screen .ho-detail-view>.ho-gen-label{left:322px;top:34px}
+
+/* 俯视图标与镜头投影共用屏幕坐标，不能随底栏的 1920 参考画布二次缩放。 */
+#hideout-screen .ho-camera{position:absolute;top:15px;left:50%;transform:translateX(-50%);width:250px;letter-spacing:.08em}
+#hideout-screen .ho-map{position:absolute;inset:0;overflow:hidden;pointer-events:auto;touch-action:none;user-select:none;cursor:grab;
+  background:radial-gradient(ellipse at 50% 47%,transparent 42%,#03040266 76%,#030402e6)}
+#hideout-screen .ho-map:active{cursor:grabbing}
+#hideout-screen .ho-map-line{display:none;position:absolute;height:1px;background:#d6ceb1b3;transform-origin:left;box-shadow:0 0 2px #000;pointer-events:none}
+#hideout-screen .ho-map-line:before{content:'';display:block;width:4px;height:4px;transform:translate(-2px,-2px);background:#f2e8cf;border-radius:50%}
+#hideout-screen .ho-marker{position:absolute;padding:0;background:none;border:0;width:var(--dot);height:var(--dot);transform:translate(-50%,-50%);display:grid;place-items:center;color:#dfdecd;touch-action:none}
+#hideout-screen .ho-marker>*{position:absolute;pointer-events:none;object-fit:contain}
+#hideout-screen .ho-marker .ho-map-bg{width:100%;height:100%;filter:drop-shadow(0px 2px 4px #000)}
+#hideout-screen .ho-marker .ho-map-icon{width:65%;height:65%;filter:brightness(1.7) drop-shadow(0px 1px 1px #000)}
+#hideout-screen .ho-marker:not(.built):not(.st-ready) .ho-map-icon{opacity:.79}
+#hideout-screen .ho-marker:is(.st-ready,.st-install,.done) .ho-map-bg{filter:drop-shadow(0 0 4px #bdc348) drop-shadow(0 1px 3px #000)}
+#hideout-screen .ho-map-status,#hideout-screen .ho-marker>b{right:-1px;top:0;width:36%;height:36%;color:#e7e5d4;text-align:center;background:#26271ef5;border:1px solid #afae90;font:600 calc(var(--dot) * .27)/1.2 'Bender',sans-serif}
+#hideout-screen .ho-marker:is(.st-ready,.st-install,.done) .ho-map-status{background:#565825;color:#effd80}
+#hideout-screen .ho-map-name{display:none;top:100%;padding:2px 6px;font-size:clamp(11px,1.5vh,14px);line-height:1.35;letter-spacing:.04em;color:#f1efda;white-space:nowrap;text-shadow:0 1px 2px #000;background:#0b0d0ad1}
+#hideout-screen .ho-map-name.ho-map-label{display:block}
+#hideout-screen .ho-map-name small{display:none}
+#hideout-screen .ho-marker:is(:hover,:focus-visible){z-index:2;background:none;outline:none}
+#hideout-screen .ho-marker:is(:hover,:focus-visible) .ho-map-bg{filter:brightness(1.6) drop-shadow(0 0 5px #f9eaba)}
+#hideout-screen .ho-marker:is(:hover,:focus-visible) .ho-map-name{display:block;background:#141510f5;border:1px solid #b9b195;padding:5px 12px;font-size:15px;text-align:center}
+#hideout-screen .ho-marker:is(:hover,:focus-visible) small{display:block;color:#cebe99;font-size:12px}
+#hideout-screen .ho-zoom{position:absolute;right:max(2.4vw,var(--safe-r,0px));top:50%;transform:translateY(-50%);display:grid;gap:2px}
+#hideout-screen .ho-zoom button{padding:0;width:clamp(35px,5.4vh,47px);height:clamp(33px,5.4vh,47px);font-size:23px;background:#11140fc9;border-color:#9f9d8780}
+#hideout-screen #ho-fit{font-size:13px}
+#hideout-screen.ho-overlay .ho-stage>.ho-gen-label{pointer-events:none;text-shadow:1px 1px 2px #000}
+@media (max-height:550px){
+  #hideout-screen .ho-camera{height:66px;font-size:30px}
+  #hideout-screen .ho-back{height:66px;font-size:30px}
+  #hideout-screen .ho-gen-label{font-size:24px}
+}
+
+#hideout-screen .ho-board{position:absolute;left:300px;top:140px;width:560px;max-height:640px;overflow:auto;background:rgba(0,0,0,.42);border:1px solid #3c3e38;padding:18px 22px}
+#hideout-screen .ho-board-title{font-size:24px;color:#edebd6}
+#hideout-screen .ho-board-note{font-size:14px;color:#8d8b7e;margin:4px 0 12px}
+#hideout-screen .ho-board-row{display:grid;grid-template-columns:40px 140px 1fr;align-items:center;gap:10px;padding:6px 0;border-top:1px solid #2f312c;cursor:pointer;font-size:16px}
+#hideout-screen .ho-board-row img{width:34px;height:36px;object-fit:contain}
+#hideout-screen .ho-board-row b{color:#edebd6;font-weight:400}
+#hideout-screen .ho-board-row span{color:#c5c3b2}
+#hideout-screen .ho-board-empty{font-size:16px;color:#8d8b7e}
+
+#hideout-screen .ho-bar{position:absolute;left:0;right:0;bottom:30px;height:100px;background:rgba(0,0,0,.471)}
+#hideout-screen .ho-bar-shadow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#hideout-screen .ho-arrow{all:unset;position:absolute;top:23px;width:100px;height:54px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+#hideout-screen .ho-arrow img{max-width:100%;max-height:100%;object-fit:contain}
+#hideout-screen .ho-arrow:hover,#hideout-screen .ho-close:hover{background:none;border:0;filter:brightness(1.5)}
+#hideout-screen .ho-arrow.left{left:0}#hideout-screen .ho-arrow.right{right:0}
+#hideout-screen .ho-bar-view{position:absolute;left:100px;right:100px;top:0;bottom:0;overflow:auto hidden;scrollbar-width:none;touch-action:pan-x}
+#hideout-screen .ho-bar-view::-webkit-scrollbar{display:none}
+#hideout-screen .ho-bar-view *{touch-action:pan-x}
+#hideout-screen .ho-bar-content{width:max-content;padding-top:14px;display:flex;gap:50px}
+#hideout-screen .ho-area{all:unset;box-sizing:border-box;width:198px;height:72px;display:flex;gap:10px;cursor:pointer}
+#hideout-screen .ho-icon{position:relative;width:65px;height:72px;flex:none}
+#hideout-screen .ho-hex{position:absolute;inset:0;width:100%;height:100%}
+#hideout-screen .ho-glyph{position:absolute;left:5%;top:5%;width:90%;height:90%;object-fit:contain}
+#hideout-screen .ho-area.unbuilt .ho-glyph{opacity:.55}
+#hideout-screen .ho-area.selected .ho-hex,#hideout-screen .ho-area:hover .ho-hex{filter:brightness(1.6)}
+#hideout-screen .ho-level{position:absolute;right:-6px;bottom:-2px;font-size:18px;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000}
+#hideout-screen .ho-lock{position:absolute;right:-6px;top:-4px;width:20px;height:24px}
+#hideout-screen .ho-ready{position:absolute;right:-14px;top:-6px;width:30px;height:24px;object-fit:contain}
+#hideout-screen .ho-st-produce{position:absolute;left:-6px;top:-6px;width:24px;height:24px}
+#hideout-screen .ho-done{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:screen;opacity:.8}
+#hideout-screen .ho-nofuel{position:absolute;left:-4px;bottom:-2px;width:16px;height:21px}
+#hideout-screen .ho-labels{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;min-width:0}
+#hideout-screen .ho-name{font-size:20px;color:#edebd6;text-shadow:0 0 2px #000,0 0 2px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hideout-screen .ho-status{font-size:14px;color:#e3f1f8;background:rgba(0,0,0,.588);padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:123px}
+#hideout-screen .ho-area.st-ready .ho-status{color:#c6e86d}#hideout-screen .ho-area.st-install .ho-status{color:#f2c84b}#hideout-screen .ho-area.st-locked .ho-status{color:#8d8b7e}
+
+#hideout-screen .ho-sub{position:absolute;right:20px;bottom:150px;width:950px;max-height:860px;display:flex;flex-direction:column;background:rgba(13,14,12,.94);border:2px solid #4d4f47;box-shadow:0 0 30px #000}
+#hideout-screen .ho-cap{position:relative;height:115px;flex:none;display:flex;align-items:center;gap:30px;padding:0 15px;border-bottom:1px solid #3a3c36;background:linear-gradient(#22231f,#121311)}
+#hideout-screen .ho-cap .ho-icon{width:65px;height:72px}
+#hideout-screen .ho-cap-labels{display:flex;flex-direction:column;gap:5px}
+#hideout-screen .ho-cap-name{font-size:32px;line-height:35px;color:#edebd6}
+#hideout-screen .ho-cap-status{display:flex;gap:18px;font-size:18px;align-items:center}
+#hideout-screen .ho-detail{display:inline-flex;align-items:center;gap:8px;color:#c5c3b2}
+#hideout-screen .ho-detail img{width:25px;height:30px;object-fit:contain}
+#hideout-screen .ho-detail.bad{color:#e06666}
+#hideout-screen .ho-state{color:#e3f1f8;height:36px;padding:0 12px;display:inline-flex;align-items:center;background:rgba(0,0,0,.333)}#hideout-screen .ho-state.st-ready{color:#c6e86d}#hideout-screen .ho-state.st-install{color:#f2c84b}#hideout-screen .ho-state.st-locked,#hideout-screen .ho-state.st-items{color:#e0a366}
+#hideout-screen .ho-close{all:unset;position:absolute;right:2px;top:2px;width:40px;height:30px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+#hideout-screen .ho-close img{width:14px;height:14px}
+#hideout-screen .ho-tabs{display:flex;gap:2px;padding:8px 15px 0;flex:none}
+#hideout-screen .ho-tab{height:34px;font-size:17px;background:#1b1c19;border-color:#3a3c36}
+#hideout-screen .ho-tab.on{background:linear-gradient(#55574f,#33342f);border-color:#9f9d8f;color:#fff}
+#hideout-screen .ho-body{flex:1;overflow:auto;padding:10px 20px 14px;min-height:120px}
+#hideout-screen .ho-desc{font-size:18px;color:#c5c3b2;font-style:italic;line-height:1.35;margin:4px 0 10px}
+#hideout-screen .ho-h{font-size:18px;color:#edebd6;font-weight:400;margin:14px 0 8px;letter-spacing:.5px;border-bottom:1px solid #33352f;padding-bottom:4px}
+#hideout-screen .ho-muted{color:#8d8b7e;font-size:15px}
+#hideout-screen .ho-reqs{display:flex;flex-wrap:wrap;gap:10px}
+#hideout-screen .ho-reqs.other{flex-direction:column;gap:6px;margin-bottom:10px}
+#hideout-screen .ho-req{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:16px}
+#hideout-screen .ho-req.area,#hideout-screen .ho-req.trader,#hideout-screen .ho-req.skill{flex-direction:row;gap:10px}
+#hideout-screen .ho-req-icon{width:30px;height:32px;object-fit:contain}
+#hideout-screen .ho-req-ll{font-size:14px;border:1px solid #9f9d8f;padding:1px 4px;color:#edebd6}
+#hideout-screen .ho-ok{width:21px;height:16px;object-fit:contain}
+#hideout-screen .ho-req.bad .ho-amount,#hideout-screen .ho-req.bad>span{color:#e06666}
+#hideout-screen .ho-req.ok .ho-amount{color:#c6e86d}
+#hideout-screen .ho-amount{font-size:16px}
+#hideout-screen .ho-sub-mark,#hideout-screen .ho-fir{position:absolute;font-size:11px;padding:0 3px;background:#5a4b20;color:#f2d98b;right:-2px;top:-6px}
+#hideout-screen .ho-fir{left:2px;right:auto;top:2px;background:rgba(0,0,0,.6);color:#c6e86d}
+#hideout-screen .ho-cell{position:relative;width:64px;height:64px;flex:none;background:#1a1b18 center/contain no-repeat;border:1px solid #4d4f47;overflow:hidden}
+#hideout-screen .ho-cell.small{width:52px;height:52px}
+#hideout-screen .ho-cell.lack{border-color:#8a3b3b}
+#hideout-screen .ho-cell-name{position:absolute;left:2px;right:2px;top:2px;font-size:10px;line-height:11px;color:#c5c3b2;text-shadow:0 0 2px #000;overflow:hidden;max-height:22px}
+#hideout-screen .ho-cell.has-icon .ho-cell-name{max-height:11px;white-space:nowrap;text-overflow:ellipsis}
+#hideout-screen .ho-cell-n{position:absolute;right:2px;bottom:1px;font-size:12px;color:#fff;text-shadow:0 0 2px #000,0 0 2px #000}
+#hideout-screen .ho-bonuses{display:flex;flex-direction:column;gap:4px}
+#hideout-screen .ho-bonus{display:flex;align-items:center;gap:10px;height:37px;font-size:16px;color:#c5c3b2}
+#hideout-screen .ho-bonus img{width:30px;height:30px;object-fit:contain}
+#hideout-screen .ho-bonus b{color:#c6e86d;font-weight:400}
+#hideout-screen .ho-bonus.neg b{color:#e06666}
+#hideout-screen .ho-bonus.off{opacity:.55}
+#hideout-screen .ho-bonus em{font-style:normal;color:#e0a366;font-size:14px}
+#hideout-screen .ho-time{display:flex;align-items:center;gap:10px;font-size:20px;margin-top:14px}
+#hideout-screen .ho-time img{width:24px;height:24px}
+#hideout-screen .ho-time b{font-weight:400;color:#edebd6}
+#hideout-screen .ho-progress{height:6px;background:#2a2b27;border:1px solid #3a3c36;margin-top:6px;flex:1;min-width:120px}
+#hideout-screen .ho-progress i{display:block;height:100%;background:#9fc25a}
+#hideout-screen .ho-bottom{flex:none;height:60px;display:flex;align-items:center;justify-content:center;gap:20px;border-top:1px solid #33352f}
+#hideout-screen #ho-action{min-width:200px}
+#hideout-screen .ho-slots{display:flex;flex-wrap:wrap;gap:10px}
+#hideout-screen .ho-slot{width:112px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px;background:#161714;border:1px solid #33352f;font-size:13px}
+#hideout-screen .ho-slot-empty{height:64px;display:flex;align-items:center;color:#6f6d62}
+#hideout-screen .ho-res{width:96px;height:5px;background:#2a2b27}#hideout-screen .ho-res i{display:block;height:100%;background:#d8b04a}
+#hideout-screen .ho-res-n{font-size:12px;color:#c5c3b2}
+#hideout-screen .ho-mini{height:30px;padding:0 10px;font-size:15px}
+#hideout-screen .ho-mini.start{border-color:#7f9a48}
+#hideout-screen .ho-farm{display:flex;align-items:center;gap:20px;margin-top:10px;font-size:16px}
+#hideout-screen .ho-prods{display:flex;flex-direction:column;gap:6px}
+#hideout-screen .ho-produce{display:flex;align-items:center;gap:10px;padding:6px;background:#141512;border:1px solid #2c2e29;flex-wrap:wrap}
+#hideout-screen .ho-produce.locked{opacity:.5}
+#hideout-screen .ho-produce.running{border-color:#7f9a48}
+#hideout-screen .ho-prod-in{display:flex;gap:4px;flex-wrap:wrap;max-width:360px}
+#hideout-screen .ho-arrow-r{font-size:22px;color:#8d8b7e}
+#hideout-screen .ho-prod-info{display:flex;flex-direction:column;gap:2px;min-width:180px;flex:1}
+#hideout-screen .ho-prod-name{font-size:16px;color:#edebd6}
+#hideout-screen .ho-prod-time{font-size:15px;color:#c5c3b2}
+#hideout-screen .ho-prod-info em{font-style:normal;font-size:13px;color:#e0a366}
+#hideout-screen .ho-prod-in .ho-cell[data-tpl]{cursor:pointer;touch-action:pan-y}
+#hideout-screen .ho-prod-in .ho-cell:is(.inspecting,:focus-visible){outline:2px solid #b6c97b;outline-offset:1px}
+#hideout-screen .ho-produce .ho-source{flex:1 0 100%;margin:0;box-sizing:border-box}
+#hideout-screen .ho-recipe-help{margin:4px 0 8px}
+@media (pointer:coarse),(max-height:550px){
+  #hideout-screen .ho-prod-in .ho-cell.small{width:60px;height:60px}
+  #hideout-screen .ho-prod-info em,#hideout-screen .ho-prod-time,#hideout-screen .ho-recipe-help{font-size:18px}
+}
+@media (max-height:550px){
+  #hideout-screen .ho-sub{width:830px;max-height:calc((100% - 266px) / 1.55);bottom:172px;transform:scale(1.55);transform-origin:bottom right}
+  #hideout-screen .ho-cap{height:78px;gap:14px}
+  #hideout-screen .ho-cap .ho-icon{width:53px;height:56px}
+  #hideout-screen .ho-cap-labels{gap:1px}
+  #hideout-screen .ho-cap-name{font-size:26px;line-height:28px}
+  #hideout-screen .ho-close{width:60px;height:60px}
+  #hideout-screen .ho-close img{width:23px;height:23px}
+  #hideout-screen .ho-tab,#hideout-screen .ho-mini{height:42px;font-size:19px}
+  #hideout-screen .ho-desc,#hideout-screen .ho-req,#hideout-screen .ho-bonus,#hideout-screen .ho-h,#hideout-screen .ho-prod-name{font-size:20px}
+  #hideout-screen .ho-body{touch-action:pan-y}
+  #hideout-screen .ho-bar{bottom:10px;transform-origin:left bottom;transform:scale(1.4);width:71.4286%}
+  #hideout-screen .ho-name{font-size:23px}
+  #hideout-screen .ho-status{font-size:18px}
+}
+@media (pointer:coarse) and (min-height:551px){
+  #hideout-screen .ho-close{width:58px;height:58px}
+  #hideout-screen .ho-close img{width:21px;height:21px}
+  #hideout-screen .ho-tab,#hideout-screen .ho-mini{height:44px;font-size:18px}
+  #hideout-screen .ho-sub{max-height:calc(100% - 254px)}
+}
+#hideout-screen .ho-qitem{font-size:14px;line-height:1.35;padding:3px 5px;border:1px solid #5a4b20;color:#f2d98b;overflow-wrap:anywhere}
+#hideout-screen .ho-qitem.lack{border-color:#87593a;color:#f6b487;background:#38241a}
+#hideout-screen .ho-prod-info .ho-external{color:#c2bda9}
+/* 触屏: 画布在手机上缩到三分之一, 小按钮放大并外扩点按范围 */
+@media(pointer:coarse){#hideout-screen .ho-tab,#hideout-screen .ho-mini,#hideout-screen #ho-action{position:relative}
+#hideout-screen .ho-tab::after,#hideout-screen .ho-mini::after,#hideout-screen .ho-close::after,#hideout-screen #ho-action::after{content:'';position:absolute;inset:-12px -4px}}
+@media(pointer:coarse) and (max-height:520px){#hideout-screen .ho-back,#hideout-screen #ho-action{height:64px;font-size:26px}#hideout-screen .ho-tab{height:56px;font-size:23px}#hideout-screen .ho-mini{height:52px;font-size:21px}#hideout-screen .ho-bottom{height:88px}#hideout-screen .ho-close{width:80px;height:66px}#hideout-screen .ho-close img{width:22px;height:22px}}
+
+/* 模块操作。仓库列表按小页滚动，不把仓库里成百件物品都装入 DOM 或请求图标。 */
+#hideout-screen .ho-req[data-tpl]{cursor:pointer}
+#hideout-screen .ho-req.inspecting,#hideout-screen .ho-req[data-tpl]:focus-visible{outline:2px solid #b6c97b;outline-offset:3px}
+#hideout-screen .ho-source{font-size:17px;color:#d8ccaa;background:#1e211c;padding:9px 13px;line-height:1.45;border-left:3px solid #807557;margin:12px 0 0;white-space:pre-line}
+#hideout-screen .ho-use-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:8px 0}
+#hideout-screen .ho-use-row .ho-muted{margin:4px;white-space:pre-line;line-height:1.6;color:#bbb9aa}
+#hideout-screen .ho-use-act{min-height:42px;min-width:46px;border-color:#696c5e;font-size:18px}
+#hideout-screen .ho-use-act::after{content:none}
+#hideout-screen .ho-use-act.active{color:#c4ce94;border-color:#96a15e;background:#313728}
+#hideout-screen .ho-use-act.armed{background:#69331e;color:#fff3d5;border-color:#d0a176}
+#hideout-screen .ho-use-act:focus-visible,#hideout-screen .ho-use-search:focus-visible{outline:2px solid #e7e5d4;outline-offset:1px}
+#hideout-screen .ho-use-icon{display:grid;place-items:center;overflow:hidden;color:#d2cfb8;line-height:1.1;font-size:13px;text-align:center;background:no-repeat center/contain;width:66px;height:54px;flex:none}
+#hideout-screen .ho-use-icon.has-icon span{visibility:hidden}
+#hideout-screen .ho-use-filter{padding-top:10px;justify-content:space-between;border-top:1px solid #403f37;font-size:18px}
+#hideout-screen .ho-use-search{flex:1;min-width:130px;max-width:450px;font:inherit;color:#e0dcc9;background:#0b0c0b;border:1px solid #68695a;padding:8px 14px}
+#hideout-screen .ho-use-list{display:flex;align-items:center;gap:10px}
+#hideout-screen .ho-use-list .ho-btn{font-size:30px}
+#hideout-screen .ho-use-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#hideout-screen .ho-use-pick{display:flex;justify-content:flex-start;height:66px;padding:4px 13px 4px 6px;background:#1d1e1a;border-color:#444539;gap:12px}
+#hideout-screen .ho-use-label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:18px}
+#hideout-screen .ho-use-label small{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;color:#b1af9d}
+#hideout-screen .ho-use-verb{color:#b6c97b;font-size:16px}
+#hideout-screen .ho-use-group{width:126px;color:#cdcab5;font-size:17px}
+#hideout-screen .ho-use-slot{padding:0;width:54px;height:54px;background:#151612;color:#9d9c8c}
+#hideout-screen .ho-use-stand{display:grid;gap:6px;grid-template-columns:repeat(4,minmax(0,1fr))}
+#hideout-screen .ho-use-stand .ho-btn{height:72px;justify-content:space-between;padding:5px 15px;font-size:17px}
+#hideout-screen .ho-use-grid{display:grid;flex:none;outline:1px solid #414238;background-color:#171812;
+  background-image:linear-gradient(to right,#414238 1px,transparent 1px),linear-gradient(to bottom,#414238 1px,transparent 1px);background-size:var(--unit) var(--unit)}
+#hideout-screen .ho-use-grid .ho-btn{min-width:0;min-height:0;width:100%;height:100%;padding:0;border-color:#736b53;background:#3d4032;overflow:hidden;position:relative}
+#hideout-screen .ho-use-grid .ho-btn:hover{background:#5c5f49}
+#hideout-screen .ho-use-slot .ho-use-icon,#hideout-screen .ho-use-grid .ho-use-icon{width:100%;height:100%}
+#hideout-screen .ho-use-grid .vertical{position:absolute;transform:rotate(90deg);width:var(--vertical-w);height:var(--vertical-h)}
+#hideout-screen .ho-use-repair{background:#181914;padding:10px 13px;margin:12px 0;border:1px solid #494b40}
+#hideout-screen .ho-use-repair summary{cursor:pointer;color:#d4ccb4;font-size:18px;line-height:2}
+@media(pointer:coarse){
+  #hideout-screen .ho-use-act{min-height:54px;min-width:58px;font-size:21px}
+  #hideout-screen .ho-use-pick{height:80px}
+  #hideout-screen .ho-use-label,#hideout-screen .ho-use-repair summary,#hideout-screen .ho-use-filter{font-size:22px}
+  #hideout-screen .ho-use-label small,#hideout-screen .ho-use-verb,#hideout-screen .ho-use-row .ho-muted,#hideout-screen .ho-source{font-size:19px}
+}
+/* 训练画面独立于被缩放的 PC 面板。缩放环的命中窗口来自离线 QTE 配置。 */
+#hideout-screen .ho-activity{position:absolute;inset:0;z-index:35;pointer-events:auto;display:grid;place-items:center;background:#070907e8;touch-action:none;color:#edebd6}
+#hideout-screen .ho-activity .ho-exit-activity{position:absolute;z-index:3;right:max(14px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));height:42px;min-height:40px;font-size:16px;padding:0 18px;background:#1c1e18ed}
+#hideout-screen .ho-activity-head{position:absolute;z-index:2;top:max(10px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));display:flex;align-items:center;gap:1em;min-height:42px;font-size:clamp(16px,2.5vw,24px);text-shadow:0 1px 4px #000;pointer-events:none}
+#hideout-screen .ho-activity-head b{font-weight:400;color:#c1d78d}
+#hideout-screen .ho-work-pad{position:relative;display:grid;place-items:center;border-radius:50%;border:1px solid #6e7461;background:#10130e;width:min(72vh,64vw,540px);height:min(72vh,64vw,540px);padding:0;overflow:hidden}
+#hideout-screen .ho-work-pad i{position:absolute;box-sizing:border-box;border-radius:50%;border:4px solid #c5c3b2;width:100%;height:100%;pointer-events:none}
+#hideout-screen .ho-work-pad .ho-rim{will-change:transform}
+#hideout-screen .ho-work-pad .ho-band{border-color:#7d9a4d85}
+#hideout-screen .ho-work-pad.hit .ho-rim{border-color:#bdef75}
+#hideout-screen .ho-work-pad span{z-index:1;font-size:clamp(15px,2vw,22px);color:#fffce4;text-shadow:0 1px 5px #000}
+#hideout-screen.ho-training .ho-stage,#hideout-screen.ho-training .ho-map{visibility:hidden}
+#hideout-screen .ho-range{background:linear-gradient(to bottom,#050704ba,transparent 18%,transparent 76%,#040602d9)}
+#hideout-screen .ho-range-field{position:absolute;inset:0;cursor:crosshair;touch-action:none}
+#hideout-screen .ho-range-controls{position:absolute;bottom:max(10px,env(safe-area-inset-bottom));display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:8px;padding:0 12px;box-sizing:border-box;max-width:calc(100% - env(safe-area-inset-left) - env(safe-area-inset-right))}
+#hideout-screen .ho-range-controls .ho-btn{font-size:16px;min-height:40px;height:42px;min-width:76px;background:#20231dd9}
+#hideout-screen .ho-range-controls [data-use=firemode]{width:108px;color:#e1e9be;border-color:#96a15e}
+#hideout-screen .ho-range-controls [data-use=firemode]::after{content:'⇄';position:static;color:#c1d78d}
+#hideout-screen .ho-range-controls .ho-btn.active{background:#3b4b29;color:#d3ed90}
+#hideout-screen .ho-range-clock{font-size:18px;font-weight:700;color:#fff2c1;min-width:42px}
+#hideout-screen .ho-range-feedback{position:absolute;bottom:calc(100% + 7px);white-space:nowrap;padding:4px 12px;font-size:16px;color:#eeecd9;background:#070904ae;pointer-events:none}
+#hideout-screen .ho-impact{position:absolute;box-sizing:border-box;width:10px;height:10px;pointer-events:none;transform:translate(-50%,-50%);border-radius:50%;background:#49150980;border:1px solid #ebb48c;box-shadow:0 0 5px #000}
+#hideout-screen .ho-impact.hit{background:#12200080;border:2px solid #bfea84;width:13px;height:13px}
+@media(max-width:600px){
+  #hideout-screen .ho-range-controls{gap:4px;padding:0 4px}
+  #hideout-screen .ho-range-controls .ho-btn{padding:0 8px;font-size:14px;min-width:52px}
+  #hideout-screen .ho-range-controls [data-use=firemode]{width:82px;gap:4px}
+  #hideout-screen .ho-activity-head{font-size:14px;gap:6px;max-width:calc(100% - 132px)}
+}

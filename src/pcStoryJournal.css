@@ -1,0 +1,61 @@
+/* Keep the character screen's source rects, masks, tab artwork and status layers. */
+.pc-task-types .pc-text,.pc-story .pc-text{white-space:nowrap}
+.pc-task-types .pc-text{left:50%;right:auto;transform:translateX(-50%);min-width:max-content;overflow:visible}
+.pc-task-types .pc-action[aria-pressed=false]:hover .pc-text{filter:brightness(1.25)}
+.pc-quest-scrollbar{pointer-events:auto;touch-action:none;cursor:default}
+.pc-quest-cell .pc-item-label{font:12px/1.2 Bender,'Microsoft YaHei',sans-serif;color:#dddbd1;text-shadow:0 1px 2px #000}
+.pc-quest-cell:has([data-icon-state=missing]) .pc-item-label{white-space:normal;overflow-wrap:anywhere;max-height:3.6em}
+.pc-story{color:#c5c3b2;font-size:18px}
+.pc-story h2{font:inherit;color:inherit;line-height:inherit;letter-spacing:inherit;margin:0}
+.pc-story .pc-story-detail,.pc-story [data-pc-node=TaskListContainer]{pointer-events:auto}
+.pc-story .pc-story-detail{overflow-x:hidden;box-sizing:border-box}
+.pc-story .pc-story-rail .pc-grid-scroll{display:flex;flex-direction:column;gap:2px;padding:2px 0;box-sizing:border-box;overflow-x:hidden;scrollbar-width:none}
+.pc-story .pc-story-rail .pc-grid-scroll::-webkit-scrollbar{display:none}
+#overlay .pc-stage .pc-story-rail button,#overlay.kit .mp-journal .pc-story-rail button{
+  display:flex;flex-direction:column;flex:none;align-items:center;justify-content:center;gap:5px;
+  box-sizing:border-box;margin:0;min-width:0;min-height:0;width:100%;height:90px;padding:0 2px;
+  background:#181b1c99;border:1px solid #5c626455;color:#a8b1b5;letter-spacing:0;
+  font:inherit;text-align:center;cursor:pointer;touch-action:pan-y;pointer-events:auto
+}
+#overlay .pc-stage .pc-story-rail .pc-story-extra{position:absolute;bottom:3px;left:11px;width:calc(100% - 22px);height:calc(var(--extra-height) - 4px)}
+.pc-story-index{font-size:1.3em;font-variant-numeric:tabular-nums}
+.pc-story-name{font-size:.83em;line-height:1.2;overflow-wrap:anywhere}
+.pc-story [data-state=active] .pc-story-index,.pc-story li[aria-current=step]{color:#e4ac61}
+.pc-story [data-state=done] .pc-story-index,.pc-story li[data-done=true]{color:#94c2d6}
+#overlay .pc-stage .pc-story-rail button[aria-pressed=true],#overlay.kit .mp-journal .pc-story-rail button[aria-pressed=true]{
+  background:#64686269;border-color:#b8b6a4;color:#edead6
+}
+#overlay .pc-story-rail button:focus-visible,.pc-story-detail:focus-visible{outline:2px solid #e1deca;outline-offset:-2px}
+@media (hover:hover){#overlay .pc-stage .pc-story-rail button:hover{background-color:#777e7c47;color:#edead6}}
+.pc-story ol{display:grid;gap:var(--task-gap);list-style:none;margin:var(--task-gap) 0 0;padding:0}
+.pc-story li{display:flex;align-items:flex-start;gap:.7em;padding:.4em 0;line-height:1.45}
+.pc-story li>div{min-width:0;overflow-wrap:anywhere}
+.pc-story .pc-story-empty{margin:.7em 0;padding:.15em 0 .15em 1em;border-left:2px solid #b59a69;line-height:1.55;white-space:normal;overflow-wrap:anywhere}
+.pc-story .pc-story-empty strong{display:block;font-weight:400;color:#e4ac61;margin-bottom:.3em}
+.pc-story .pc-story-empty p{color:#d6d0bd;margin:0}
+.pc-story-check{flex:none;margin-top:.14em;width:1.2em;height:1.2em;background:url('../assets/frontend/character/pc-ui/sprites/resources.assets_5558.png') center/contain no-repeat}
+.pc-story li[data-done=true] .pc-story-check:after{content:"";display:block;width:100%;height:100%;background:url('../assets/frontend/character/pc-ui/sprites/sharedassets44.assets_699.png') center/70% no-repeat}
+@media (max-height:520px){
+  .pc-stage .pc-story{font-size:28px}
+  .pc-stage .pc-story-index{font-size:1em}
+  .pc-stage .pc-story-name{font-size:18px;text-wrap:balance}
+  .pc-stage .pc-story [data-pc-node=StatusName] .pc-text{font-size:21px!important}
+  .pc-stage .pc-story :is([data-pc-node=StoryTitle],[data-pc-node=MainTasksCaption]) .pc-text{font-size:22px!important;overflow:visible}
+}
+/* Phone raid inventory is unscaled. Its rail and objectives scroll independently. */
+.mp-body.mp-journal{position:relative;overflow:hidden;padding:0}
+.mp-journal .pc-story{position:absolute;inset:0;display:grid;grid-template-columns:6.8em minmax(0,1fr);font-size:calc(14px * var(--ui));--task-gap:.35em}
+.mp-journal .pc-story-rail{position:relative;min-height:0;border-right:1px solid #41453c}
+.mp-journal .pc-story-rail .pc-grid-scroll{bottom:4.25em}
+#overlay.kit .mp-journal .pc-story-rail button{height:4em;gap:0}
+#overlay.kit .mp-journal .pc-story-rail .pc-story-extra{position:absolute;bottom:0}
+.mp-journal .pc-story-detail{position:relative;min-height:0;padding:1em 1.2em}
+.mp-journal .pc-story-kicker{display:flex;justify-content:space-between;color:#aeac9f}
+.mp-journal .pc-story h2{font-size:1.4em;margin:.2em 0 .65em;color:#edead6}
+.pc-story .pc-chapter-controls{margin-top:.5em;font-size:.93em;color:#d6d0bd}
+.pc-story .pc-chapter-controls p{margin:.25em 0}
+.pc-story .pc-chapter-controls [role=alert]{color:#edb48f}
+.pc-story .pc-chapter-controls div{display:flex;flex-wrap:wrap;gap:.4em}
+#overlay .pc-stage .pc-story .pc-chapter-controls button{display:block;width:auto;min-height:2.6em;padding:.5em .85em;font:inherit;background:#d5c89f;border:1px solid #e7dbb6;color:#151818;cursor:pointer;touch-action:manipulation}
+#overlay .pc-stage .pc-story .pc-chapter-controls button:hover{background:#eee1bb}
+.pc-story .pc-chapter-controls button:focus-visible{outline:2px solid white}

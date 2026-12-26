@@ -1,0 +1,541 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		1A0000000000000000000601 /* TKFShellApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000101 /* TKFShellApp.swift */; };
+		1A0000000000000000000602 /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000102 /* LoginView.swift */; };
+		1A0000000000000000000603 /* LoginViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000103 /* LoginViewModel.swift */; };
+		1A0000000000000000000604 /* URLSessionAuthTransport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000104 /* URLSessionAuthTransport.swift */; };
+		1A0000000000000000000605 /* AppConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000105 /* AppConfiguration.swift */; };
+		1A0000000000000000000606 /* GateViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000106 /* GateViewModel.swift */; };
+		1A0000000000000000000607 /* GateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000107 /* GateView.swift */; };
+		1A0000000000000000000608 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000108 /* RootView.swift */; };
+		1A0000000000000000000611 /* AuthModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000201 /* AuthModels.swift */; };
+		1A0000000000000000000612 /* AuthRequest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000202 /* AuthRequest.swift */; };
+		1A0000000000000000000613 /* AuthResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000203 /* AuthResponse.swift */; };
+		1A0000000000000000000614 /* AuthClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000204 /* AuthClient.swift */; };
+		1A0000000000000000000615 /* AuthStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000205 /* AuthStorage.swift */; };
+		1A0000000000000000000616 /* AuthURLSessionFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000206 /* AuthURLSessionFactory.swift */; };
+		1A0000000000000000000617 /* GateClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000207 /* GateClient.swift */; };
+		1A0000000000000000000621 /* AuthRequestTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000301 /* AuthRequestTests.swift */; };
+		1A0000000000000000000622 /* AuthResponseTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000302 /* AuthResponseTests.swift */; };
+		1A0000000000000000000623 /* AuthClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000303 /* AuthClientTests.swift */; };
+		1A0000000000000000000624 /* CookieConfigurationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000304 /* CookieConfigurationTests.swift */; };
+		1A0000000000000000000625 /* GateClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000305 /* GateClientTests.swift */; };
+		1A0000000000000000000631 /* libGameCore.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000502 /* libGameCore.a */; };
+		1A0000000000000000000632 /* libGameCore.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000502 /* libGameCore.a */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		1A0000000000000000000902 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 1A0000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 1A0000000000000000000702;
+			remoteInfo = GameCore;
+		};
+		1A0000000000000000000904 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 1A0000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 1A0000000000000000000701;
+			remoteInfo = TKFShell;
+		};
+		1A0000000000000000000906 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 1A0000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 1A0000000000000000000702;
+			remoteInfo = GameCore;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		1A0000000000000000000101 /* TKFShellApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TKFShellApp.swift; sourceTree = "<group>"; };
+		1A0000000000000000000102 /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
+		1A0000000000000000000103 /* LoginViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginViewModel.swift; sourceTree = "<group>"; };
+		1A0000000000000000000104 /* URLSessionAuthTransport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = URLSessionAuthTransport.swift; sourceTree = "<group>"; };
+		1A0000000000000000000105 /* AppConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppConfiguration.swift; sourceTree = "<group>"; };
+		1A0000000000000000000106 /* GateViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GateViewModel.swift; sourceTree = "<group>"; };
+		1A0000000000000000000107 /* GateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GateView.swift; sourceTree = "<group>"; };
+		1A0000000000000000000108 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		1A0000000000000000000201 /* AuthModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthModels.swift; sourceTree = "<group>"; };
+		1A0000000000000000000202 /* AuthRequest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthRequest.swift; sourceTree = "<group>"; };
+		1A0000000000000000000203 /* AuthResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthResponse.swift; sourceTree = "<group>"; };
+		1A0000000000000000000204 /* AuthClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthClient.swift; sourceTree = "<group>"; };
+		1A0000000000000000000205 /* AuthStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthStorage.swift; sourceTree = "<group>"; };
+		1A0000000000000000000206 /* AuthURLSessionFactory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthURLSessionFactory.swift; sourceTree = "<group>"; };
+		1A0000000000000000000207 /* GateClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GateClient.swift; sourceTree = "<group>"; };
+		1A0000000000000000000301 /* AuthRequestTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthRequestTests.swift; sourceTree = "<group>"; };
+		1A0000000000000000000302 /* AuthResponseTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthResponseTests.swift; sourceTree = "<group>"; };
+		1A0000000000000000000303 /* AuthClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthClientTests.swift; sourceTree = "<group>"; };
+		1A0000000000000000000304 /* CookieConfigurationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CookieConfigurationTests.swift; sourceTree = "<group>"; };
+		1A0000000000000000000305 /* GateClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GateClientTests.swift; sourceTree = "<group>"; };
+		1A0000000000000000000501 /* TKFShell.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TKFShell.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		1A0000000000000000000502 /* libGameCore.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = libGameCore.a; sourceTree = BUILT_PRODUCTS_DIR; };
+		1A0000000000000000000503 /* GameCoreTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = GameCoreTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		1A0000000000000000000802 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1A0000000000000000000631 /* libGameCore.a in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1A0000000000000000000812 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1A0000000000000000000822 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1A0000000000000000000632 /* libGameCore.a in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		1A0000000000000000000002 = {
+			isa = PBXGroup;
+			children = (
+				1A0000000000000000000011 /* TKFShell */,
+				1A0000000000000000000012 /* GameCore */,
+				1A0000000000000000000013 /* GameCoreTests */,
+				1A0000000000000000000003 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		1A0000000000000000000003 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				1A0000000000000000000501 /* TKFShell.app */,
+				1A0000000000000000000502 /* libGameCore.a */,
+				1A0000000000000000000503 /* GameCoreTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		1A0000000000000000000011 /* TKFShell */ = {
+			isa = PBXGroup;
+			children = (
+				1A0000000000000000000101 /* TKFShellApp.swift */,
+				1A0000000000000000000102 /* LoginView.swift */,
+				1A0000000000000000000103 /* LoginViewModel.swift */,
+				1A0000000000000000000104 /* URLSessionAuthTransport.swift */,
+				1A0000000000000000000105 /* AppConfiguration.swift */,
+				1A0000000000000000000106 /* GateViewModel.swift */,
+				1A0000000000000000000107 /* GateView.swift */,
+				1A0000000000000000000108 /* RootView.swift */,
+			);
+			path = TKFShell;
+			sourceTree = "<group>";
+		};
+		1A0000000000000000000012 /* GameCore */ = {
+			isa = PBXGroup;
+			children = (
+				1A0000000000000000000201 /* AuthModels.swift */,
+				1A0000000000000000000202 /* AuthRequest.swift */,
+				1A0000000000000000000203 /* AuthResponse.swift */,
+				1A0000000000000000000204 /* AuthClient.swift */,
+				1A0000000000000000000205 /* AuthStorage.swift */,
+				1A0000000000000000000206 /* AuthURLSessionFactory.swift */,
+				1A0000000000000000000207 /* GateClient.swift */,
+			);
+			path = GameCore;
+			sourceTree = "<group>";
+		};
+		1A0000000000000000000013 /* GameCoreTests */ = {
+			isa = PBXGroup;
+			children = (
+				1A0000000000000000000301 /* AuthRequestTests.swift */,
+				1A0000000000000000000302 /* AuthResponseTests.swift */,
+				1A0000000000000000000303 /* AuthClientTests.swift */,
+				1A0000000000000000000304 /* CookieConfigurationTests.swift */,
+				1A0000000000000000000305 /* GateClientTests.swift */,
+			);
+			path = GameCoreTests;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		1A0000000000000000000701 /* TKFShell */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1A0000000000000000000A02 /* Build configuration list for PBXNativeTarget "TKFShell" */;
+			buildPhases = (
+				1A0000000000000000000801 /* Sources */,
+				1A0000000000000000000802 /* Frameworks */,
+				1A0000000000000000000803 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				1A0000000000000000000901 /* PBXTargetDependency */,
+			);
+			name = TKFShell;
+			productName = TKFShell;
+			productReference = 1A0000000000000000000501 /* TKFShell.app */;
+			productType = "com.apple.product-type.application";
+		};
+		1A0000000000000000000702 /* GameCore */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1A0000000000000000000A03 /* Build configuration list for PBXNativeTarget "GameCore" */;
+			buildPhases = (
+				1A0000000000000000000811 /* Sources */,
+				1A0000000000000000000812 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = GameCore;
+			productName = GameCore;
+			productReference = 1A0000000000000000000502 /* libGameCore.a */;
+			productType = "com.apple.product-type.library.static";
+		};
+		1A0000000000000000000703 /* GameCoreTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1A0000000000000000000A04 /* Build configuration list for PBXNativeTarget "GameCoreTests" */;
+			buildPhases = (
+				1A0000000000000000000821 /* Sources */,
+				1A0000000000000000000822 /* Frameworks */,
+				1A0000000000000000000823 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				1A0000000000000000000903 /* PBXTargetDependency */,
+				1A0000000000000000000905 /* PBXTargetDependency */,
+			);
+			name = GameCoreTests;
+			productName = GameCoreTests;
+			productReference = 1A0000000000000000000503 /* GameCoreTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		1A0000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					1A0000000000000000000701 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+					1A0000000000000000000702 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+					1A0000000000000000000703 = {
+						CreatedOnToolsVersion = 16.0;
+						TestTargetID = 1A0000000000000000000701;
+					};
+				};
+			};
+			buildConfigurationList = 1A0000000000000000000A01 /* Build configuration list for PBXProject "TKFShell" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = zh-Hans;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+				"zh-Hans",
+			);
+			mainGroup = 1A0000000000000000000002;
+			productRefGroup = 1A0000000000000000000003 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				1A0000000000000000000701 /* TKFShell */,
+				1A0000000000000000000702 /* GameCore */,
+				1A0000000000000000000703 /* GameCoreTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		1A0000000000000000000803 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1A0000000000000000000823 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		1A0000000000000000000801 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1A0000000000000000000601 /* TKFShellApp.swift in Sources */,
+				1A0000000000000000000602 /* LoginView.swift in Sources */,
+				1A0000000000000000000603 /* LoginViewModel.swift in Sources */,
+				1A0000000000000000000604 /* URLSessionAuthTransport.swift in Sources */,
+				1A0000000000000000000605 /* AppConfiguration.swift in Sources */,
+				1A0000000000000000000606 /* GateViewModel.swift in Sources */,
+				1A0000000000000000000607 /* GateView.swift in Sources */,
+				1A0000000000000000000608 /* RootView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1A0000000000000000000811 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1A0000000000000000000611 /* AuthModels.swift in Sources */,
+				1A0000000000000000000612 /* AuthRequest.swift in Sources */,
+				1A0000000000000000000613 /* AuthResponse.swift in Sources */,
+				1A0000000000000000000614 /* AuthClient.swift in Sources */,
+				1A0000000000000000000615 /* AuthStorage.swift in Sources */,
+				1A0000000000000000000616 /* AuthURLSessionFactory.swift in Sources */,
+				1A0000000000000000000617 /* GateClient.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1A0000000000000000000821 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1A0000000000000000000621 /* AuthRequestTests.swift in Sources */,
+				1A0000000000000000000622 /* AuthResponseTests.swift in Sources */,
+				1A0000000000000000000623 /* AuthClientTests.swift in Sources */,
+				1A0000000000000000000624 /* CookieConfigurationTests.swift in Sources */,
+				1A0000000000000000000625 /* GateClientTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		1A0000000000000000000901 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 1A0000000000000000000702 /* GameCore */;
+			targetProxy = 1A0000000000000000000902 /* PBXContainerItemProxy */;
+		};
+		1A0000000000000000000903 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 1A0000000000000000000701 /* TKFShell */;
+			targetProxy = 1A0000000000000000000904 /* PBXContainerItemProxy */;
+		};
+		1A0000000000000000000905 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 1A0000000000000000000702 /* GameCore */;
+			targetProxy = 1A0000000000000000000906 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		1A0000000000000000000B01 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		1A0000000000000000000B02 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		1A0000000000000000000B03 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "TKF Shell";
+				INFOPLIST_KEY_TKFAPIBaseURL = "$(TKF_API_BASE_URL)";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.tkfshell;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 6.0;
+				TKF_API_BASE_URL = "https://tkf.windyc.cymru/__api/";
+			};
+			name = Debug;
+		};
+		1A0000000000000000000B04 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "TKF Shell";
+				INFOPLIST_KEY_TKFAPIBaseURL = "$(TKF_API_BASE_URL)";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.tkfshell;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 6.0;
+				TKF_API_BASE_URL = "https://tkf.windyc.cymru/__api/";
+			};
+			name = Release;
+		};
+		1A0000000000000000000B05 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				DEFINES_MODULE = YES;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		1A0000000000000000000B06 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				DEFINES_MODULE = YES;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		1A0000000000000000000B07 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.tkfshell.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/TKFShell.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/TKFShell";
+			};
+			name = Debug;
+		};
+		1A0000000000000000000B08 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.tkfshell.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/TKFShell.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/TKFShell";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		1A0000000000000000000A01 /* Build configuration list for PBXProject "TKFShell" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1A0000000000000000000B01 /* Debug */,
+				1A0000000000000000000B02 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		1A0000000000000000000A02 /* Build configuration list for PBXNativeTarget "TKFShell" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1A0000000000000000000B03 /* Debug */,
+				1A0000000000000000000B04 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		1A0000000000000000000A03 /* Build configuration list for PBXNativeTarget "GameCore" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1A0000000000000000000B05 /* Debug */,
+				1A0000000000000000000B06 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		1A0000000000000000000A04 /* Build configuration list for PBXNativeTarget "GameCoreTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1A0000000000000000000B07 /* Debug */,
+				1A0000000000000000000B08 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 1A0000000000000000000001 /* Project object */;
+}

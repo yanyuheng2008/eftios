@@ -1,0 +1,168 @@
+/* 登录和设置的纹理来自本机 Frontend 包；构建时和 JS 一起同步。 */
+[hidden] {display:none!important}
+:root{--sand:#d8c5a0;--paper:#eeeae0;--silver:#babbb2;--edge:rgba(206,199,178,.22);/* 系统安全边距 + 设置里的「UI 边距」(settings.js applyEdges) */--safe-l:max(0px,calc(env(safe-area-inset-left,0px) + var(--edge-mx,0px)));--safe-r:max(0px,calc(env(safe-area-inset-right,0px) + var(--edge-mx,0px)));--safe-b:max(0px,calc(env(safe-area-inset-bottom,0px) + var(--edge-my,0px)));--safe-t:max(0px,calc(env(safe-area-inset-top,0px) + var(--edge-my,0px)))}
+#edge-frame{position:fixed;inset:var(--safe-t) var(--safe-r) var(--safe-b) var(--safe-l);z-index:9999;border:2px dashed #62e3cd;pointer-events:none}
+.ico{width:1.25em;height:1.25em;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linejoin:round;stroke-linecap:round;flex:none;pointer-events:none}
+.front{--edge-x:clamp(18px,4vw,82px);--edge-y:clamp(9px,4vh,46px);--control:clamp(36px,6.5vh,54px);font-size:clamp(14px,1.8vh,19px);color:var(--paper);isolation:isolate}
+.front button,#battle-settings{display:inline-flex;gap:.65em;align-items:center;justify-content:center;min-width:0;min-height:var(--control);font:inherit;letter-spacing:.09em;color:inherit;cursor:pointer;margin:0;padding:.45em 1em;border:1px solid var(--edge);background-color:#171a19cb;touch-action:manipulation}
+.front button:focus-visible,.front select:focus-visible,.front input:focus-visible{outline:2px solid var(--sand);outline-offset:2px}
+.front button:active{transform:translateY(1px)}
+.front .flat{border:0;background:none;padding:.5em .7em;color:#d5d5cd;text-shadow:0 1px 4px #000}
+.front .primary{background:linear-gradient(110deg,#bba982,#e0d2b0 60%,#c9b891);box-shadow:inset 0 0 0 1px #f5eacf50,0 3px 18px #0004;color:#191b17;font-weight:650;border-color:#decba1}
+@media(hover:hover){.front .flat:hover{color:white;background:#e2d6b413}.front button:not(.primary,.flat):hover{border-color:#d8c5a0}.front .primary:hover{filter:brightness(1.13)}}
+#entry,.lobby,#loading{padding:calc(var(--safe-t) + var(--edge-y)) calc(var(--safe-r) + var(--edge-x)) calc(var(--safe-b) + var(--edge-y)) calc(var(--safe-l) + var(--edge-x));background:#0c100f url('../assets/frontend/pine.jpg') center/cover no-repeat}
+#entry::before,.lobby::before,#loading::before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 40%,#0000 14%,#04070545 66%,#000a 100%),linear-gradient(#070a0990,transparent 26%,transparent 50%,#080a0ae0)}
+#entry.show,.lobby.show{display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);justify-items:stretch}
+.entry-top,.entry-bottom,.lobby-head,.lobby-foot,.lobby-profile,.entry-actions,.local-tag{display:flex;align-items:center;justify-content:space-between}
+.entry-top,.entry-bottom{color:#d8dbd4}
+.local-tag{gap:.8em;letter-spacing:.25em;font-size:.86em;text-shadow:0 1px 4px #000}
+.local-tag i{width:7px;height:7px;background:#b6cc88;box-shadow:0 0 9px #adcb7375}
+#edit-name{padding-right:0;letter-spacing:.08em}#edit-name .ico:last-child{opacity:.6;width:.9em}
+.entry-center{display:flex;flex-direction:column;align-items:center;justify-content:center;align-self:stretch;min-height:0;transform:translateY(-1.5vh)}
+.brand{width:min(66vw,76vh,720px);max-height:36vh;object-fit:contain;display:block;filter:drop-shadow(0 8px 18px #0007);pointer-events:none}
+.edition{color:#c8c1ad;font:600 clamp(10px,1.9vh,20px)/1.2 'Arial',sans-serif;letter-spacing:.57em;padding-left:.57em;display:flex;align-items:center;gap:1.25em;margin-top:-1.8vh;text-shadow:0 1px 9px #000}
+.edition .web-label{display:none}
+@media(pointer:fine){
+  .edition .mobile-label{display:none}.edition .web-label{display:inline}
+  #play:after{content:'Enter 开始  ·  支持键鼠和触控';position:absolute;top:calc(100% + 17px);left:0;width:100%;font:400 clamp(11px,1.5vh,14px)/1.5 system-ui,sans-serif;letter-spacing:.12em;color:#ddd9ca;text-shadow:0 1px 4px #080a09}
+}
+@media(max-height:480px){#play:after{display:none}}
+.edition:before,.edition:after{content:'';height:1px;width:min(8vw,12vh);background:linear-gradient(90deg,transparent,#bdad88b0)}.edition:after{transform:scaleX(-1)}
+#play{margin-top:clamp(21px,9.3vh,108px);padding:.55em 1.2em;width:clamp(210px,36vh,356px);min-height:clamp(42px,7.2vh,68px);position:relative;font-size:clamp(17px,2.55vh,26px);letter-spacing:.36em;box-shadow:0 0 0 3px #0e100dc0,0 0 0 4px #b3a27a80,0 4px 28px #0007}
+#play span{margin-left:.36em}#play .ico{position:absolute;right:.8em;width:.9em;opacity:.75;stroke-width:2.4}
+.entry-actions{gap:1.5em;margin-left:-.7em}.version{font:12px/1.4 'Consolas',monospace;letter-spacing:.12em;color:#aeaFA3}
+#loading,.lobby{background-image:url('../assets/frontend/factory.jpg')}
+.loading-wrap{display:flex;align-items:center;flex-direction:column;gap:2vh}.loading-wrap .brand{width:min(38vw,48vh)}#loadtext{color:#e0d4bc;letter-spacing:.13em}
+#loading .bar{width:min(40vw,360px);height:3px}.loading-wrap .bar b{transition:width .2s}
+/* 进局部署 (deploy.js): 照 PC 版「正在部署至地点」一比一排版 (参考图 2000×1141, 位置按百分比);
+   素材来自 PC 客户端 resources.assets (tools/export_eft_ui.py), 西文 / 数字用原版界面字体 Bender */
+@font-face{font-family:'Bender';src:url('../assets/frontend/eft/Bender.otf') format('opentype');font-weight:400}
+@font-face{font-family:'Bender';src:url('../assets/frontend/eft/Bender-Bold.otf') format('opentype');font-weight:700}
+#deploy{z-index:45;display:none;background:#070a08;overflow:hidden;color:#e8e6dd;font-family:'Bender',system-ui,'PingFang SC','Microsoft YaHei',sans-serif;padding:0}
+#deploy.show{display:block}
+#deploy>*{position:absolute}
+#deploy .dp-bg{inset:-6%;background:url('../assets/frontend/pine.jpg') 30% 30%/cover no-repeat;filter:blur(24px) brightness(.5) saturate(.7) sepia(.25) hue-rotate(40deg);transform:scale(1.08)}
+#deploy .dp-veil{inset:0;pointer-events:none;background:radial-gradient(ellipse 40% 48% at 24% 38%,#7d8f6a38,transparent 72%),radial-gradient(ellipse 85% 80% at 45% 45%,transparent 30%,#030504d8 100%),linear-gradient(#0000 82%,#020302e0)}
+#deploy .dp-title{left:0;right:0;top:2.1%;text-align:center;font-size:clamp(20px,3.9vh,46px);line-height:1.2;letter-spacing:.06em;color:#eceae2;text-shadow:0 2px 8px #000a}
+#deploy .dp-title small{display:block;font-size:clamp(10px,1.5vh,17px);letter-spacing:.04em;color:#b5b6ad;margin-top:.15em}
+#deploy #deploy-char{left:var(--safe-l);top:16.5%;width:calc(55% - var(--safe-l));object-fit:contain;object-position:left bottom;height:83.5%;z-index:1;opacity:0;transition:opacity .45s}
+#deploy #deploy-char.ready{opacity:1}
+#deploy .dp-name{left:calc(var(--safe-l) + 1.2%);top:calc(var(--safe-t) + 3.4%);z-index:2;display:flex;align-items:center;gap:clamp(5px,.75vw,15px);font-size:clamp(10px,1.45vh,16px);color:#d8d8cf}
+#deploy .dp-eye{width:clamp(14px,2.1vh,24px);height:clamp(14px,2.1vh,24px);fill:none;stroke:#bfc0b8;stroke-width:1.7;margin-right:clamp(4px,1vw,22px)}
+#deploy #dp-rank{width:clamp(22px,3.6vh,42px);height:auto;filter:drop-shadow(0 1px 2px #000)}
+#deploy #dp-level{font-weight:400;margin-left:-.25em;margin-right:clamp(4px,1vw,20px)}
+#deploy .dp-avatar{width:clamp(18px,3vh,36px);height:clamp(18px,3vh,36px);object-fit:cover;filter:grayscale(.85) brightness(.9);border:1px solid #ffffff22;margin-right:clamp(6px,1.4vw,28px)}
+#deploy .dp-crown{width:clamp(11px,1.6vh,18px);height:auto}
+#deploy #dp-nick{color:#c6a54a;margin-left:-.1em}
+#deploy #dp-place{left:56.3%;top:15.2%;font-size:clamp(14px,2.3vh,27px);color:#dedcd3;letter-spacing:.04em}
+#deploy #dp-shot{left:55.4%;top:18.8%;width:40%;height:37.4%;background:#0b0d0c center/cover no-repeat;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent),linear-gradient(transparent,#000 7%,#000 92%,transparent);-webkit-mask-composite:source-in;
+  mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent),linear-gradient(transparent,#000 7%,#000 92%,transparent);mask-composite:intersect}
+#deploy #dp-shot.in{animation:dpfade .6s ease-out}
+@keyframes dpfade{from{opacity:.15}to{opacity:1}}
+#deploy .dp-card{left:56.1%;top:58.4%;width:38.4%}
+#deploy .dp-card b{display:block;font-size:clamp(11px,1.6vh,18px);color:#f1efe7;letter-spacing:.03em}
+#deploy .dp-card p{margin:.35em 0 0;font-size:clamp(9px,1.24vh,14px);line-height:1.25;color:#c4c2b8;max-height:3.9em;overflow:hidden}
+#deploy #dp-dots{display:flex;justify-content:flex-end;gap:clamp(5px,1.05vh,12px);margin:.7em 1.5% 0 0}
+#deploy #dp-dots i{width:clamp(8px,1.2vh,14px);height:clamp(8px,1.2vh,14px);background:#4f514d;border:1px solid #6a6c67;cursor:pointer}
+#deploy #dp-dots i.on{background:#e9e9e2;border-color:#fff}
+#deploy .dp-logo{left:37.5%;top:70.5%;width:30%;opacity:.42;filter:grayscale(1) brightness(.62);pointer-events:none}
+#deploy #deploy-status{left:0;right:0;top:80.4%;z-index:2;text-align:center;font-size:clamp(13px,2.15vh,25px);letter-spacing:.02em;color:#eeece5;text-shadow:0 1px 6px #000}
+#deploy .dp-spin{left:50.75%;top:84.8%;width:clamp(18px,3.1vh,36px);margin-left:calc(clamp(18px,3.1vh,36px) / -2);z-index:2;animation:dpspin 1s linear infinite;opacity:.9}
+@keyframes dpspin{to{transform:rotate(360deg)}}
+/* 选择地点 (locsel.js): 照 PC 版 MenuUIScene「Matchmaker Location Selection」一比一; 位置由 JS 按 RectTransform 摆, 这里是字号 / 颜色 (原版 TMP 数值)。
+   画布虚拟高 1080 按屏高缩放 (--k), 小屏时字号设下限, 保证手机上能读。高亮 / 选中态: 原版 Button.png 九宫格底 + EFT_UI_Buttons_Mask 软遮罩, 深色字。 */
+#locsel{z-index:40;background:#0a0c0b;overflow:hidden;padding:0;color:#e7e5d4;font-family:'Bender',system-ui,'PingFang SC','Microsoft YaHei',sans-serif;display:none}
+#locsel.show{display:block}
+#locsel .ls-root{position:absolute;left:0;top:0;height:1080px;transform-origin:0 0;--k:1}
+#locsel .ls-bg{position:absolute;inset:0;background:radial-gradient(ellipse 70% 60% at 45% 45%,#0000 30%,#000c 100%),linear-gradient(#0a0d0cd8,#0a0d0cd8),url('../assets/frontend/factory.jpg') center/cover no-repeat}
+#locsel button{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#locsel i{display:block;font-style:normal}
+#locsel .ls-cap{position:absolute;left:50%;top:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:5px;padding-top:15px;text-transform:uppercase;white-space:nowrap;line-height:1.2;pointer-events:none}
+#locsel .ls-cap b{font-weight:400;font-size:max(42px,calc(15px / var(--k)));color:rgb(255,252,230)}
+#locsel .ls-cap small{font-size:max(18px,calc(9px / var(--k)));color:rgb(197,195,178)}
+#locsel .ls-mapimg{background:url('../assets/frontend/eft/loc/region_map_external.png') 0 0/100% 100% no-repeat}
+#locsel .ls-loc>i{background:center/100% 100% no-repeat;pointer-events:none}
+#locsel .ls-shadow{background-image:url('../assets/frontend/eft/loc/location_name_shadow.png')!important}
+#locsel .ls-plate{background-image:url('../assets/frontend/eft/loc/location_button_background.png')!important}
+#locsel .ls-avail{background-image:url('../assets/frontend/eft/loc/icon_available.png')!important}
+#locsel .barred .ls-avail{background-image:url('../assets/frontend/eft/loc/icon_lock_small.png')!important;background-size:17px 19px}
+#locsel .ls-lock{background-image:url('../assets/frontend/eft/loc/icon_lock_small.png')!important}
+#locsel .ls-info{position:absolute;transform:translate(-50%,-50%);padding:1px 3px 0;border-style:solid;border-width:1px 3px;border-image:url('../assets/frontend/eft/loc/info_background.png') 1 3 fill/1px 3px stretch;font-size:max(11px,calc(6px / var(--k)));line-height:1.1;color:rgb(182,193,199);white-space:nowrap;pointer-events:none}
+/* 地点文字和圆点优先于相邻按钮扩大的触控区，不移动原始坐标。 */
+#locsel .ls-mapimg{isolation:isolate}
+#locsel .ls-loc{pointer-events:none}
+#locsel button.ls-tg{pointer-events:auto}
+#locsel .ls-tg{position:absolute;left:1.5px;top:calc(50% - 14.305px);height:28.61px;display:flex;align-items:center;padding:0 12px;white-space:nowrap;font-size:max(26px,calc(9px / var(--k)));text-transform:uppercase;color:rgb(195,197,187);text-shadow:0 2px 2px #000c}
+#locsel .ls-tg b{position:relative;font-weight:400}
+#locsel .ls-tg>i{position:absolute;inset:0 -16px;border-style:solid;border-width:0 9px;border-image:url('../assets/frontend/eft/loc/Button.png') 0 9 fill/0 9px stretch;-webkit-mask-box-image:url('../assets/frontend/eft/loc/EFT_UI_Buttons_Mask.png') 18 124 23 124 fill/18px 124px 23px 124px stretch;opacity:0;transition:opacity .12s}
+#locsel .ls-tg>i::after{content:'';position:absolute;inset:1.6px;background:url('../assets/frontend/eft/loc/WhiteNoiseDithering.png');opacity:.051}
+#locsel button.ls-tg::after{content:'';position:absolute;z-index:-1;left:-14px;right:0;top:50%;height:max(100%,calc(32px / var(--k)));transform:translateY(-50%)}
+#locsel .ls-loc.on .ls-tg>i{opacity:1}#locsel .ls-loc.on .ls-tg{color:#0e0f0d;text-shadow:none}
+#locsel .ls-loc.locked .ls-tg{color:rgb(195,197,187,.55)}
+#locsel .ls-banner{background:center/contain no-repeat}
+#locsel .ls-nameshadow{position:absolute;background:url('../assets/frontend/eft/loc/location_name_shadow.png') center/100% 100% no-repeat}
+#locsel .ls-name{position:absolute;left:0;top:50%;transform:translateY(-50%);font-weight:400;font-size:max(36px,calc(12px / var(--k)));line-height:1.1;color:rgb(197,195,178);white-space:nowrap}
+#locsel .ls-desc{box-sizing:border-box;display:flex;flex-direction:column;gap:20px;padding:10px 45px 0}
+#locsel .ls-text{margin:0;font-size:max(14px,calc(9px / var(--k)));line-height:1.25;color:rgb(166,164,150);white-space:pre-line}
+/* 小屏长介绍不能遮住准备键。保留原字高，先利用横向留白，超长时只滚动正文。 */
+@media(max-height:480px){
+  #locsel .ls-desc{padding:8px 12px 0;gap:12px}
+  #locsel .ls-text{flex:none;max-height:420px;overflow-y:auto;touch-action:pan-y;line-height:1.15}
+}
+@media(max-height:360px){
+  #locsel .ls-panel{transform:translateY(-78px)}
+  #locsel .ls-text{max-height:498px}
+}
+#locsel .ls-icons{display:flex;gap:30px;align-items:center}
+#locsel .ls-stat{display:flex;gap:5px;align-items:center;font-size:max(18px,calc(9px / var(--k)));color:rgb(182,193,199);white-space:nowrap}
+#locsel .ls-phase{background:rgba(0,0,0,.8);z-index:3}#locsel .ls-phase[hidden],#locsel .ls-ph[hidden]{display:none}
+#locsel .ls-phase small{position:absolute;left:15px;top:10px;font-size:max(11px,calc(8px / var(--k)));line-height:1.1;color:rgb(182,193,199)}
+#locsel .ls-ph{position:absolute;bottom:8px;height:46px;display:flex;align-items:center;gap:10px;white-space:nowrap}
+#locsel .ls-ph i{width:22px;height:22px;background:url('../assets/frontend/eft/loc/checkbox.png') center/100% 100% no-repeat}
+#locsel .ls-ph.on i{background:url('../assets/frontend/eft/loc/check_square.png') center/19px 19px no-repeat,url('../assets/frontend/eft/loc/checkbox.png') center/100% 100% no-repeat}
+#locsel .ls-ph b{font-weight:400;font-size:36px;line-height:1;color:rgb(195,197,178)}
+#locsel .ls-stack{position:absolute;left:50%;bottom:56px;transform:translateX(-50%);display:flex;flex-direction:column;gap:2px;align-items:center}
+#locsel .ls-btn{position:relative;display:flex;align-items:center;justify-content:center;min-width:250px;padding:8px 20px;font-size:max(36px,calc(12px / var(--k)));line-height:46px;color:rgb(231,229,212);text-shadow:0 2px 2px #000c;white-space:nowrap}
+#locsel .ls-btn>i{position:absolute;inset:0;border-style:solid;border-width:0 9px;border-image:url('../assets/frontend/eft/loc/Button.png') 0 9 fill/0 9px stretch;-webkit-mask-box-image:url('../assets/frontend/eft/loc/EFT_UI_Buttons_Mask.png') 18 124 23 124 fill/18px 124px 23px 124px stretch;opacity:0}
+#locsel .ls-btn span{position:relative}
+#locsel .ls-btn:active>i{opacity:1}#locsel .ls-btn:active{color:#0e0f0d;text-shadow:none}
+#locsel .ls-btn:disabled{opacity:.35;cursor:default}
+#locsel .ls-btn[hidden]{display:none}
+#locsel .ls-mapbtn,#locsel .ls-ready{position:absolute;bottom:56px;transform:translateX(-50%)}
+#locsel .ls-mapbtn{left:calc(50% - 300px)}#locsel .ls-ready{left:calc(50% + 300px)}
+#locsel .ls-paper{position:absolute;inset:0;z-index:5;background:#050606f0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5vh;padding:calc(var(--safe-t) + 2vh) 0 calc(var(--safe-b) + 2vh)}
+#locsel .ls-paper img{min-height:0;flex:1;max-width:96vw;object-fit:contain}
+#locsel .ls-paper-keys{display:flex;gap:1.2em;justify-content:center}#locsel .ls-paper-tab[aria-pressed=false]{opacity:.55}
+#locsel .ls-paper .ls-btn{min-width:0;font-size:clamp(14px,3.4vh,36px);line-height:1.3;padding:.2em 1.6em}
+@media(hover:hover){#locsel .ls-btn:active:not(:hover)>i{opacity:0}#locsel .ls-btn:active:not(:hover){color:rgb(231,229,212);text-shadow:0 2px 2px #000c}#locsel .ls-loc:not(.locked) .ls-tg:hover>i,#locsel .ls-btn:not(:disabled):hover>i{opacity:1}#locsel .ls-loc:not(.locked) .ls-tg:hover,#locsel .ls-btn:not(:disabled):hover{color:#0e0f0d;text-shadow:none}}
+#deploy .dp-ver{z-index:2;text-shadow:0 1px 4px #000;left:calc(var(--safe-l) + .45%);bottom:2.3%;font:clamp(9px,1.32vh,15px)/1 'Bender',Consolas,monospace;letter-spacing:.05em;color:#a3a39b}
+.lobby::before{background:linear-gradient(90deg,#090c0cde,#07090968 65%,#070909a0),linear-gradient(#0005,#0000,#050807b5)}
+.lobby-head,.lobby-foot{margin-inline:-.7em}.lobby-head{border-bottom:1px solid var(--edge);padding-bottom:1vh}.lobby-profile{gap:1.4em}.lobby-foot{color:var(--silver);font-size:.9em}
+.lobby-stage{display:flex;justify-content:space-between;align-items:center;gap:5vw;width:min(100%,1130px);margin:auto}
+.lobby-actions{display:flex;flex-direction:column;gap:clamp(7px,1.6vh,18px);width:min(38vw,390px)}
+.lobby h2,.front h2{font-size:clamp(22px,4vh,42px);font-weight:600;line-height:1.15;letter-spacing:.14em;margin:0;display:flex;align-items:center;gap:.55em}
+.lobby-actions h2{font-size:clamp(22px,4.5vh,50px)}.lobby .balance{font:clamp(15px,2.5vh,28px) 'Consolas',monospace;color:var(--sand);margin-bottom:1.2vh}
+.lobby-actions>button{justify-content:space-between;min-height:clamp(39px,7vh,62px);text-align:left}.lobby-actions .ico{width:1em}.lobby-manage{display:grid;grid-template-columns:1fr .7fr;gap:10px}
+.lobby-map{width:min(42vw,540px);align-self:center}#switch-map{width:100%;height:clamp(90px,32vh,308px);border-color:#cfc0a063;align-items:flex-start;flex-direction:column;justify-content:flex-end;gap:.5em;text-align:left;background:linear-gradient(0deg,#080a0aea,transparent 78%),var(--map) center/cover no-repeat,#171919d9;padding:1.2em}
+#switch-map[data-map="customs"]{--map:url('../assets/frontend/customs.png')}
+#switch-map[data-map="interchange"]{--map:url('../assets/frontend/interchange.png')}
+#switch-map span{display:flex;gap:.5em;align-items:center;font-size:1.1em}#switch-map small{color:var(--sand);padding-left:2.3em}#switch-map .ico{color:var(--sand)}
+.record{display:flex;justify-content:space-between;color:#b2b1a9;padding:1.1em 0 .1em;font-size:.85em}.record b{padding-left:.2em;color:var(--paper);font:1.2em monospace}
+#wipe{color:#b29b8d}
+/* 设置层 */
+#notice,#layout-editor{position:fixed;inset:0;z-index:65;display:grid;place-items:center;padding:calc(var(--safe-t) + var(--edge-y)) calc(var(--safe-r) + var(--edge-x)) calc(var(--safe-b) + var(--edge-y)) calc(var(--safe-l) + var(--edge-x));background:#050808e8}
+#notice article{background:#141715f5;border:1px solid #cbb8925c;padding:clamp(18px,4vw,45px);max-width:580px;line-height:1.8;max-height:92vh;overflow:auto;touch-action:pan-y}
+#notice article p{color:#cdcac2;text-align:left}#notice article button{min-width:120px;float:right}
+#layout-editor{z-index:70;background:linear-gradient(#0d1212a0,#0b0e0edd),url('../assets/frontend/factory.jpg') center/cover no-repeat}
+#layout-board{position:absolute;inset:var(--safe-t) var(--safe-r) var(--safe-b) var(--safe-l);overflow:hidden}
+#layout-board .layout-part{position:absolute;transform:translate(-50%,-50%);color:#efe6cf;touch-action:none;cursor:grab;letter-spacing:0;font-size:12px;padding:0;background:#22251dd1;border:1px dashed #e9d6ad96}
+#layout-board .round{border-radius:50%}#layout-board .dragging{color:#000;background:#ccb987c9;z-index:3}
+@media(max-height:540px){
+ .front{--edge-y:9px;--edge-x:3.6vw;--control:36px;font-size:14px}
+ #play{margin-top:7.5vh}.version{font-size:10px}.lobby-actions{gap:7px}.lobby-actions .balance{margin:0}.lobby .lobby-head{padding:0}.record{padding-top:.5em}
+ .lobby-stage{justify-content:space-around;gap:2vw}.lobby-actions{width:min(40vw,335px)}.lobby-map{width:min(38vw,400px)}.lobby-actions>button{min-height:36px}.lobby-actions h2{font-size:20px}
+}
+@media(max-width:620px){.front{font-size:13px}.entry-actions{gap:.45em}.version{letter-spacing:0;font-size:10px}.lobby-actions>button{padding:.45em .6em}}
+@media(orientation:portrait){.lobby-stage{flex-direction:column;justify-content:center}.lobby-map,.lobby-actions{width:min(88vw,400px)}#switch-map{height:24vh}.brand{width:84vw}.edition{margin-top:0}.front{--edge-x:4vw}}
+

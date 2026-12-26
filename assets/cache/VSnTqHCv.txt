@@ -1,0 +1,23 @@
+=maps/factory4_night
+cover_pc.bin	1516237	fiqjFcDe
+cover_pc.json	141279	R7_E4nsH
+cover_pc_inst.bin	1491120	ml7lMoCf
+door_pc.bin	25090	pXSWXP5D
+door_pc.json	3958	Wk3MSKtL
+door_pc_ball.bin	2176	501wCQaX
+door_pc_inst.bin	6612	zlVSRmsA
+isles.json	99	p7Bp7dkI
+lamps.gi.bin	5965892	kTgaZF31
+lighting.json	1405	7mz85d4y
+lights.json	77815	fYDH7vs_
+loot.json	307919	PT5CZcyJ
+manifest.json	1207	5Oy_USS6
+nav.bin	1302144	d8CzW6Ti
+pick.json	28820	vAGSRfeu
+shot_pc.bin	10396364	9b2hfzUr
+shot_pc.json	181989	6QHRs869
+shot_pc_ball.bin	618476	uDPTdsN6
+shot_pc_inst.bin	1880164	8E7HrR_C
+sky.jpg	72935	hD_gp3PO
+spawns.json	4915	WpIHzz_v
+surface.json	749583	NKKEveTg

@@ -1,0 +1,158 @@
+/* 仓库 / 装备页: 离线端 InventoryScreen 的 SimpleStashPanel 等 (pcStashLayout.js)。装备槽、容器行、菜单的样式和战局背包同一份 (pcRaid.css 的 .pc-raid-stage)。
+   数值都是 1920×1080 画布像素, 逐项对照见 analysis/stash_offline/REPORT.md */
+#overlay.kit .pc-stash-stage .kit-pane{background:none}
+#overlay.kit .pc-stash-stage [data-pane=other]{background:#0000007f}
+#overlay.kit .pc-stash-stage [data-pane=pack]>.kit-scroll{scrollbar-gutter:auto}
+#overlay.kit .pc-stash-stage .kit-scroll{scrollbar-width:auto;scrollbar-color:auto}   /* 用下面那组: 10 宽黑底, 3 宽浅灰把手 */
+#overlay.kit .pc-stash-stage .kit-scroll::-webkit-scrollbar{width:10px;height:10px}
+#overlay.kit .pc-stash-stage .kit-scroll::-webkit-scrollbar-track{background:#000}
+#overlay.kit .pc-stash-stage .kit-scroll::-webkit-scrollbar-thumb{background:#b6c1c7;background-clip:content-box;border:solid transparent;border-width:2px 3.5px 2px 3.5px;min-height:24px}
+@supports not selector(::-webkit-scrollbar){#overlay.kit .pc-stash-stage .kit-scroll{scrollbar-width:thin;scrollbar-color:#b6c1c7 #000}}
+#overlay.kit .pc-stash-stage .pc-raid-health{overflow:hidden}
+/* Keep enough room for all three panes, including the 10-column stash. */
+@media (pointer:coarse) and (max-height:540px), (pointer:coarse) and (max-width:540px){
+  #overlay.kit.pc-stash{--pc-canvas-scale:1.11}
+  #overlay.kit .pc-stash-stage [data-pane=pack]>.kit-scroll{padding-top:calc(var(--gear-top) + 20px)}
+}
+@media (pointer:coarse) and (max-height:540px) and (min-aspect-ratio:19/10){
+  #overlay.kit.pc-stash{--pc-canvas-scale:1.16}
+}
+/* 仓库栏: 格子铺满, 分类和工具在左边 36 */
+#overlay.kit .pc-stash-stage .stash-body{position:absolute;inset:0;display:block}
+#overlay.kit .pc-stash-stage .stash-body>.kit-scroll{position:absolute;inset:0;padding:0;scrollbar-gutter:auto}
+#overlay.kit .pc-stash-stage .kit-board:not(.parted){box-shadow:none}
+#overlay.kit .pc-stash-stage .stash-rail{position:absolute;left:-36px;top:0;bottom:0;width:36px;padding:0;display:block}
+#overlay.kit .pc-stash-stage .stash-rail .kit-filters{display:flex;flex-direction:column;gap:2px;width:32px;max-height:none;overflow:visible;padding:0;margin:0;background:none;border:0}
+#overlay.kit .pc-stash-stage .stash-rail .kit-filters button{width:32px;height:32px;flex:none;margin:0;padding:0;border:0;background:url(../assets/frontend/iteminfo/button_itemtype_idle.png) center/100% 100% no-repeat}
+#overlay.kit .pc-stash-stage .stash-rail .kit-filters button[aria-pressed=true]{width:36px;background:url(../assets/frontend/iteminfo/button_itemtype_selected_idle.png) center/100% 100% no-repeat;box-shadow:none}
+#overlay.kit .pc-stash-stage .stash-rail .kit-filters button i{width:30px;height:30px;background-size:contain;background-position:center;background-repeat:no-repeat}
+#overlay.kit .pc-stash-stage .stash-rail .kit-filters button[data-filter=keys] i{width:22px;height:25px}
+#overlay.kit .pc-stash-stage .stash-tools{position:absolute;left:0;bottom:0;width:32px;display:grid;gap:2px;margin:0;padding:0;border:0}
+#overlay.kit .pc-stash-stage .stash-tools button{width:32px;height:32px;padding:0;border:0;background:var(--ico) 1px 0/26px 26px no-repeat,url(../assets/frontend/iteminfo/button_itemtype_idle.png) center/100% 100% no-repeat;background-position:center,center;opacity:.8}
+#overlay.kit .pc-stash-stage .stash-tools button svg{display:none}
+#overlay.kit .pc-stash-stage .stash-tools button[aria-pressed=true]{opacity:1;background:var(--ico) center/26px 26px no-repeat,url(../assets/frontend/iteminfo/button_itemtype_selected_idle.png) center/100% 100% no-repeat;border:0}
+#overlay.kit .pc-stash-stage .stash-tools [data-cmd=stash-priority]{--ico:url(../assets/frontend/iteminfo/icon_autoselect.png)}
+#overlay.kit .pc-stash-stage .stash-tools [data-cmd=pin-mode]{--ico:url(../assets/frontend/iteminfo/Pin_Mode_Icon.png)}
+#overlay.kit .pc-stash-stage .stash-tools [data-cmd=lock-mode]{--ico:url(../assets/frontend/iteminfo/Lock_Mode_Icon.png)}
+#overlay.kit .pc-stash-stage .stash-tools [data-cmd=sort-stash]{--ico:url(../assets/frontend/iteminfo/icon_sort_big.png);opacity:1}
+@media(hover:hover){#overlay.kit .pc-stash-stage .stash-rail button:not(:disabled):not([aria-pressed=true]):hover{filter:brightness(1.6);opacity:1}}
+/* 上面三个页签 120×20 (ToggleEFT): 仓库 / 搜索 / 整理台 */
+#overlay.kit[data-mode=stash] .pc-stash-stage [data-pane=other]>.kit-bar{position:absolute;left:0;right:0;bottom:calc(100% + 2px);height:20px;min-height:0;padding:0;border:0;background:none;display:flex;align-items:flex-end;pointer-events:auto}
+#overlay.kit .pc-stash-stage .stash-heading{flex:none;gap:5px;height:100%}
+#overlay.kit .pc-stash-stage .stash-heading>*,#overlay.kit[data-mode=stash] .pc-stash-stage .stash-heading>button{box-sizing:border-box;flex:none;width:112px;height:100%;min-height:0;margin:0;padding:0 4px 0 26px;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:6px;
+  border:1px solid #2d3132;border-radius:1px;color:#b4b49a;font:400 12px/1 Bender,'Microsoft YaHei',sans-serif;letter-spacing:0;text-align:left;white-space:nowrap;
+  background:var(--ico) 3px 50%/20px 20px no-repeat,url(../assets/frontend/iteminfo/ToggleButton_Normal_Stripes.png),linear-gradient(#1c1f20,#0b0d0e)}
+#overlay.kit .pc-stash-stage .stash-heading>.stash-label{--ico:url(../assets/frontend/iteminfo/StashHeaderIcons_On.png);color:#000;border-color:#b9bcbd;background:var(--ico) 3px 50%/20px 20px no-repeat,url(../assets/frontend/iteminfo/ToggleButton_Selected_Stripes.png),linear-gradient(#c9cbcc,#84888a)}
+#overlay.kit .pc-stash-stage .stash-heading>.stash-label strong{font:400 12px/1 Bender,'Microsoft YaHei',sans-serif;color:#000;letter-spacing:0}
+#overlay.kit .pc-stash-stage .stash-heading>.stash-label small{font:400 11px/1 Bender,'Microsoft YaHei',sans-serif;color:#1d2021}
+#overlay.kit .pc-stash-stage [data-pane=other][data-mark=lock] .stash-label strong{color:#7a2a00}#overlay.kit .pc-stash-stage [data-pane=other][data-mark=pin] .stash-label strong{color:#4d3900}
+#overlay.kit .pc-stash-stage .stash-heading>[data-cmd=stash-search]{--ico:url(../assets/frontend/iteminfo/SearchButtonIcons_Off.png)}
+#overlay.kit .pc-stash-stage .stash-heading>[data-cmd=toggle-table]{--ico:url(../assets/frontend/iteminfo/SortingTableButtonIcons_Off.png)}
+#overlay.kit[data-mode=stash] .pc-stash-stage .stash-heading>button[aria-pressed=true]{--ico:url(../assets/frontend/iteminfo/SortingTableButtonIcons_On.png);color:#000;border-color:#b9bcbd;background:var(--ico) 3px 50%/20px 20px no-repeat,url(../assets/frontend/iteminfo/ToggleButton_Selected_Stripes.png),linear-gradient(#c9cbcc,#84888a)}
+@media(hover:hover){#overlay.kit .pc-stash-stage .stash-heading>button:not([aria-pressed=true]):hover{filter:brightness(1.35)}}
+/* 右上现金: DisplayMoneyPanel, 18 号, 卢布偏黄 */
+.pc-stash-money{position:absolute;right:0;bottom:calc(100% + 6px);display:flex;gap:15px;height:20px;align-items:center;font:400 18px/1 Bender,'Microsoft YaHei',sans-serif;color:#b6c1c7;pointer-events:none;white-space:nowrap;transform-origin:100% 50%}
+.pc-stash-money span{display:flex;align-items:center;gap:3px}.pc-stash-money [data-cash=rouble]{color:#c5c3b2}
+.pc-stash-money i{width:20px;height:20px;background:center/contain no-repeat}
+.pc-stash-money .cash-rouble{background-image:url(../assets/frontend/iteminfo/icon_info_money_roubles.png)}.pc-stash-money .cash-euro{background-image:url(../assets/frontend/iteminfo/icon_info_money_euros.png)}.pc-stash-money .cash-dollar{background-image:url(../assets/frontend/iteminfo/icon_info_money_dollars.png)}
+/* 搜索条占满页签那一行, 范围开关压在格子上沿 */
+#overlay.kit .pc-stash-stage .stash-find:not([hidden]){position:relative;z-index:3;flex:1;height:26px;gap:4px;background:#0b0d0e}
+#overlay.kit .pc-stash-stage .stash-find input{height:26px;font-size:15px}#overlay.kit[data-mode=stash] .pc-stash-stage .stash-find button{min-height:0;height:26px;font-size:13px}
+#overlay.kit .pc-stash-stage:has(.stash-find:not([hidden])) .pc-stash-money{display:none}
+#overlay.kit .pc-stash-stage .stash-scopes:not([hidden]){position:absolute;left:0;right:0;top:0;height:30px;z-index:3;padding:2px 0;background:#101314}
+#overlay.kit .pc-stash-stage .stash-scopes button{min-height:0;height:26px}
+#overlay.kit .pc-stash-stage .stash-scopes:not([hidden])~.stash-body{top:32px}
+#overlay.kit .pc-stash-stage .result-pane{position:absolute;inset:0}
+/* 物品格 (grid_layout): 名字右上 11 号, 数字右下 11 号, 都是描边细体; 字号由 pcStashLayout.fit() 按画布缩放给 */
+#overlay.kit .kit-item,#overlay.kit .kit-slot{--tint:transparent}
+.pc-stash-stage :is(.kit-item,.kit-slot) .kit-name,.pc-stash-stage :is(.kit-item,.kit-slot)>b{font-family:Bender,'Microsoft YaHei',sans-serif;font-weight:400;color:#fff;text-shadow:0 0 1px #000,0 1px 1px #000,1px 0 1px #000,-1px 0 1px #000,0 -1px 1px #000}
+.pc-stash-stage :is(.kit-item,.kit-slot) .kit-name,.pc-stash-stage .kit-item.single .kit-name{font-size:var(--cap,11px);top:1px;right:2px;line-height:1.2}
+.pc-stash-stage :is(.kit-item,.kit-slot)>b{font-size:var(--val,11px);right:3px;bottom:2px;line-height:1.15}
+.kit-mark{position:absolute;z-index:1;pointer-events:none;background:center/contain no-repeat}
+.kit-mark.class{left:2px;bottom:2px;width:20px;height:19px}
+.kit-mark.part{left:3px;bottom:3px;width:14px;height:12px;background-size:10px 10px,100% 100%}
+.kit-mark.found{right:3px;bottom:3px;width:13px;height:12px;opacity:.71;background-image:url(../assets/frontend/iteminfo/icon_foundinraid_small.png)}
+.kit-mark.found.up{bottom:calc(var(--val,16px)*1.15 + 3px)}
+#overlay.kit .kit-item[data-mark=pin]::after,#overlay.kit .kit-item[data-mark=lock]::after{content:'';position:absolute;inset:0;pointer-events:none;opacity:.1;background:url(../assets/frontend/iteminfo/PinLock_PinBackground.png)}
+#overlay.kit .kit-item[data-mark=lock]::before{content:'';position:absolute;z-index:2;left:50%;top:50%;width:25px;height:25px;margin:-12.5px;background:url(../assets/frontend/iteminfo/PinLock_LockIcon.png)}
+#overlay.kit .kit-item[data-mark]>.stash-badge{display:none}
+/* 浮在上面的箱子小窗 (GridWindow) 和整理台 */
+#overlay.kit .pc-stash-stage:is(.using-box,.using-table) [data-pane=gear]{display:block}
+#overlay.kit .pc-stash-stage [data-pane=box],#overlay.kit .pc-stash-stage [data-pane=table]:not([hidden]){display:flex;flex-direction:column;z-index:6;background:#000}
+#overlay.kit .pc-stash-stage :is([data-pane=box],[data-pane=table]){box-shadow:0 0 0 1px #575c61,0 0 24px 6px #000c}
+#overlay.kit .pc-stash-stage :is([data-pane=box]>.box-bar,[data-pane=table]>.table-bar){height:30px;padding:0 4px 0 8px;background:#54585c4d;border:0;cursor:move;touch-action:none}
+#overlay.kit .kit-shell.pc-stash-stage [data-pane=box] .box-bar button{min-height:0;height:24px}
+#overlay.kit .pc-stash-stage :is([data-pane=box],[data-pane=table])>.kit-scroll{position:relative;inset:auto;flex:1;min-height:0;padding:10px}
+/* 整理台 (SortingTableWindow): 标题条 20, 图标 19, 右边「全部出售」和叉; 里面 442 = 7 格, 滚动条 10 */
+#overlay.kit[data-mode=stash] .pc-stash-stage [data-pane=table]>.table-bar{flex:none;position:static;display:flex;align-items:center;gap:3px;height:22px;min-height:0;padding:0 2px 0 24px;border:0;background:url(../assets/frontend/iteminfo/SortingTableButtonIcons_Off.png) 2px 50%/19px 19px no-repeat,#54585c4d;cursor:move;touch-action:none}
+#overlay.kit .pc-stash-stage .table-bar .stash-label{flex:1;flex-direction:row;align-items:baseline;gap:8px;padding:0}#overlay.kit .pc-stash-stage .table-bar .stash-label strong{font:400 14px/1 Bender,'Microsoft YaHei',sans-serif;letter-spacing:0;color:#fff}#overlay.kit .pc-stash-stage .table-bar .stash-label small{font:400 12px/1 Bender,'Microsoft YaHei',sans-serif;color:#8f979b}
+#overlay.kit[data-mode=stash] .pc-stash-stage .table-bar button{flex:none;height:18px;min-height:0;padding:0 10px;border:1px solid #474b4d;border-radius:2px;background:#2b2e2e;color:#e7e5d4;font:400 13px/1 Bender,'Microsoft YaHei',sans-serif;letter-spacing:0}
+#overlay.kit[data-mode=stash] .pc-stash-stage .table-bar [data-cmd=close-table]{position:relative;width:27px;height:17px;padding:0;border:0;font-size:0;background:url(../assets/frontend/iteminfo/close_window_x.png) center/9px 11px no-repeat,url(../assets/frontend/iteminfo/close_button.png) center/100% 100% no-repeat}
+#overlay.kit[data-mode=stash] .pc-stash-stage .table-bar button:disabled{opacity:.4}
+#overlay.kit .pc-stash-stage [data-pane=table]>.kit-scroll{padding:5px 0 5px 5px;overflow:hidden scroll}
+#overlay.kit[data-mode=stash] .pc-stash-stage.by-touch [data-pane=table]>.table-bar{height:44px;padding-left:28px}#overlay.kit[data-mode=stash] .pc-stash-stage.by-touch .table-bar button{height:36px;font-size:17px;padding:0 14px}#overlay.kit[data-mode=stash] .pc-stash-stage.by-touch .table-bar [data-cmd=close-table]{width:50px;height:34px;background-size:16px auto,100% 100%}#overlay.kit .pc-stash-stage.by-touch .table-bar .stash-label strong{font-size:18px}
+/* 拖着一堆东西时另一指点一下: 拆着放 */
+.kit-ghost>.kit-cut{position:absolute;left:0;right:0;bottom:100%;font:700 13px/1.4 Bender,'Microsoft YaHei',sans-serif;color:#54c1ff;text-align:center;text-shadow:0 1px 2px #000,0 0 3px #000;white-space:nowrap}
+
+/* 悬停提示 (ItemTooltip): 黑底 14 号 */
+.kit-tip{position:fixed;z-index:85;pointer-events:none;max-width:420px;padding:2px 6px 5px;background:#000;border:1px solid #525959;box-shadow:0 0 0 1px #000;color:#a6b0b5;font:400 14px/1.15 Bender,'Microsoft YaHei',sans-serif}
+/* 菜单在拖动、改枪时收起 */
+#overlay.kit.pc-stash:has(.kit-shell.dragging) .pc-raid-menu,#overlay.kit.pc-stash:has(>.wb) .pc-raid-menu,#overlay.kit.pc-stash:has(.wbm) .pc-raid-menu{display:none}
+/* 触屏: 同样的位置, 按钮长高, 手指点得中 */
+#overlay.kit[data-mode=stash] .pc-stash-stage.by-touch [data-pane=other]>.kit-bar{height:34px}
+#overlay.kit .pc-stash-stage.by-touch .stash-heading>*,#overlay.kit[data-mode=stash] .pc-stash-stage.by-touch .stash-heading>button{font-size:16px;padding-left:28px;width:112px}
+#overlay.kit .pc-stash-stage.by-touch .stash-heading>.stash-label{width:128px}#overlay.kit .pc-stash-stage.by-touch .stash-heading>.stash-label strong{font-size:16px}#overlay.kit .pc-stash-stage.by-touch .stash-heading>.stash-label small{font-size:12px}
+.by-touch .pc-stash-money{font-size:16px;gap:10px;height:34px;bottom:calc(100% + 2px)}
+#overlay.kit .pc-stash-stage.by-touch .stash-find:not([hidden]),#overlay.kit .pc-stash-stage.by-touch .stash-find input,#overlay.kit[data-mode=stash] .pc-stash-stage.by-touch .stash-find button{height:36px;font-size:18px}
+#overlay.kit .pc-stash-stage.by-touch .stash-scopes:not([hidden]){height:44px}#overlay.kit .pc-stash-stage.by-touch .stash-scopes button{height:40px;font-size:16px}#overlay.kit .pc-stash-stage.by-touch .stash-scopes:not([hidden])~.stash-body{top:46px}
+#overlay.kit .pc-stash-stage.by-touch .stash-rail .kit-filters{gap:0}#overlay.kit .pc-stash-stage.by-touch .stash-rail .kit-filters button{width:36px;height:38px}
+#overlay.kit .pc-stash-stage.by-touch .stash-tools{width:36px}#overlay.kit .pc-stash-stage.by-touch .stash-tools button{width:36px;height:40px}
+@media (pointer:coarse) and (max-height:540px), (pointer:coarse) and (max-width:540px){
+  /* 工具贴底，分类只占剩余高度，打开搜索栏也不遮住最后几项。 */
+  #overlay.kit .pc-stash-stage.by-touch .stash-rail{display:flex;flex-direction:column;gap:4px}
+  #overlay.kit .pc-stash-stage.by-touch .stash-rail .stash-tools{position:static;flex:none}
+  #overlay.kit .pc-stash-stage.by-touch .stash-rail .kit-filters{flex:1;min-height:0}
+  #overlay.kit .pc-stash-stage.by-touch .stash-rail .kit-filters button{flex:0 1 38px;min-height:0;grid-template-rows:minmax(0,1fr)}
+  #overlay.kit .pc-stash-stage.by-touch .stash-rail .kit-filters button i{max-height:100%}
+}
+#overlay.kit .pc-stash-stage.by-touch [data-pane=box]>.box-bar{height:44px}#overlay.kit .kit-shell.pc-stash-stage.by-touch [data-pane=box] .box-bar button{height:38px;min-width:48px;font-size:16px}
+#overlay.kit .pc-stash-stage.by-touch .pc-raid-status .kit-sort{width:44px;height:36px}
+/* 栏位标题「>」点开的「可用」窗: EquipItemWindow (level49, slotMenu.js)。标题条 25 高, 搜索框 200, 两个键 40×25; 格子 125 / 400×125 / 500×28 */
+[data-slot-menu]{pointer-events:auto;cursor:pointer;touch-action:manipulation}
+#overlay.kit .pc-raid-stage .slot-head{overflow:visible}
+[data-slot-menu]::before{content:'';position:absolute;inset:-3px -4px 0 -4px}
+.by-touch [data-slot-menu]::before{inset:-24px -8px -2px -8px}   /* 手机上画布缩到三四成, 标题条只有几像素高: 上面的空当也算 */
+#overlay.kit .pc-raid-stage .kit-label[data-slot-menu][aria-expanded=true]{color:#131515;--pc-svh-l:var(--sm-l);--pc-svh-m:var(--sm-m);--pc-svh-r:var(--sm-r)}
+#overlay.kit .pc-raid-stage .kit-label[data-slot-menu][aria-expanded=true]::after,.slot-head[aria-expanded=true] .slot-arrow{transform:scaleX(-1)}
+#overlay.kit{--sm-l:url(../assets/frontend/eft/slotmenu/Slot_SelectedButton_Background_Short_Hover_0.png);--sm-m:url(../assets/frontend/eft/slotmenu/Slot_SelectedButton_Background_Short_Hover_2.png);--sm-r:url(../assets/frontend/eft/slotmenu/Slot_SelectedButton_Background_Short_Hover_1.png)}
+.slot-head[aria-expanded=true]>.slot-hot{opacity:1}
+.slot-hot{position:absolute;inset:0;opacity:0;pointer-events:none;background:var(--sm-l) left top/2px 100% no-repeat,var(--sm-r) right top/2px 100% no-repeat,var(--sm-m) 2px 0/calc(100% - 4px) 100% no-repeat}
+.slot-head[aria-expanded=true] .slot-name,.slot-head[aria-expanded=true] .slot-name *{color:#131515!important;text-shadow:none!important}
+@media(hover:hover){.slot-head:hover>.slot-hot{opacity:1}.slot-head:hover .slot-name,.slot-head:hover .slot-name *{color:#131515!important;text-shadow:none!important}
+#overlay.kit .pc-raid-stage .kit-label[data-slot-menu]:hover{color:#131515;--pc-svh-l:var(--sm-l);--pc-svh-m:var(--sm-m);--pc-svh-r:var(--sm-r)}}
+.sm-layer{position:fixed;inset:0;z-index:60;pointer-events:none}
+.sm-win{--u:1;--cols:3;--w:125px;--h:125px;--gap:8px;position:absolute;box-sizing:border-box;display:flex;flex-direction:column;min-width:min(calc(426px*var(--u)),calc(100vw - 8px));max-width:calc(100vw - 8px);pointer-events:auto;background:#0d0d0e;color:#e3f1f8;font:400 calc(14px*var(--u))/1.1 Bender,'Microsoft YaHei',sans-serif;box-shadow:0 0 0 1px #000,0 0 14px 4px #000c;user-select:none;-webkit-user-select:none}
+.sm-win[data-kind=gun]{--w:400px}.sm-win[data-kind=list]{--w:500px;--h:28px;--gap:2px}
+.sm-win button{margin:0;min-width:0;min-height:0;border:0;border-radius:0;padding:0;font:inherit;letter-spacing:0;color:inherit;cursor:pointer;text-shadow:none;touch-action:manipulation}
+.sm-cap{flex:none;display:flex;align-items:center;gap:2px;height:calc(25px*var(--u));padding:0 0 0 calc(4px*var(--u));background:#54585c4d}.sm-cap strong{flex:1;min-width:calc(60px*var(--u));font-weight:400}
+.sm-search{position:relative;flex:none;width:calc(200px*var(--u));height:100%}.sm-search i{position:absolute;right:calc(7px*var(--u));top:50%;width:calc(15px*var(--u));height:calc(15px*var(--u));transform:translateY(-50%);background:url(../assets/frontend/eft/slotmenu/icon_search.png) center/contain no-repeat;opacity:.8;pointer-events:none}
+.sm-win .sm-search input{box-sizing:border-box;width:100%;height:100%;margin:0;padding:0 calc(28px*var(--u)) 0 calc(6px*var(--u));border:1px solid #3b3f41;border-radius:0;outline:0;background:#000;color:#fff;font:inherit;-webkit-appearance:none;appearance:none;user-select:text;-webkit-user-select:text}
+.sm-search input::placeholder{color:#c3c5bbb2;font-style:italic}.sm-search input::-webkit-search-cancel-button{display:none}.sm-search input:focus{border-color:#82878a}
+.sm-win .sm-btn{flex:none;width:calc(40px*var(--u));height:100%;background:url(../assets/frontend/eft/slotmenu/CustomPresets_View_Icon.png) center/calc(23px*var(--u)) auto no-repeat #393c3e}
+.sm-win .sm-view[aria-pressed=true]{background-color:#62686b}.sm-win .sm-x{background:url(../assets/frontend/eft/slotmenu/close_window_x.png) center/calc(12px*var(--u)) auto no-repeat #450d0d}
+.sm-none{display:grid;place-items:center;height:calc(100px*var(--u));margin:0;color:#c8cdcf;font-size:calc(20px*var(--u))}
+.sm-none[hidden],.sm-body[hidden],.sm-cell[hidden]{display:none!important}
+.sm-body{flex:0 1 auto;min-height:0;overflow:hidden auto;overscroll-behavior:contain;margin:calc(5px*var(--u)) 0 calc(5px*var(--u));padding:0 calc(10px*var(--u));scrollbar-width:thin;scrollbar-color:#afb9be #000}
+.sm-body,.sm-body *{touch-action:pan-y}
+.sm-list{display:grid;grid-template-columns:repeat(var(--cols),calc(var(--w)*var(--u)));grid-auto-rows:calc(var(--h)*var(--u));gap:calc(var(--gap)*var(--u));justify-content:start}
+.sm-win .sm-cell{position:relative;overflow:hidden;box-sizing:border-box;background:#191d1e;box-shadow:inset 0 0 0 1px #4a5052;color:#b6c1c7;font-size:calc(12px*var(--u));text-align:right}
+.sm-cell>span:not(.kit-pic){position:absolute;right:calc(4px*var(--u));left:calc(4px*var(--u));top:calc(3px*var(--u));overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-shadow:0 1px 2px #000}
+.sm-cell>b{position:absolute;right:calc(4px*var(--u));bottom:calc(3px*var(--u));font-weight:400;color:#dadabc;text-shadow:0 1px 2px #000}
+.sm-cell .kit-pic{position:absolute;inset:calc(16px*var(--u)) calc(6px*var(--u)) calc(14px*var(--u))}
+#overlay.kit .sm-win[data-kind=list] .sm-cell{display:flex;align-items:center;gap:8px;padding:0 max(6px,calc(8px*var(--u)));background:#202020;box-shadow:none;color:#c5c3b2;text-align:left}
+.sm-win[data-kind=list] .sm-cell>span,.sm-win[data-kind=list] .sm-cell>b{position:static}.sm-win[data-kind=list] .sm-cell>span{flex:1}.sm-win[data-kind=list] .sm-list{grid-template-columns:minmax(0,calc(500px*var(--u)))}
+.sm-cell.off{opacity:.42}.sm-win .sm-cell:active,.sm-win .sm-cell:focus-visible{box-shadow:inset 0 0 0 2px #c5c3b2}
+@media(hover:hover){.sm-win .sm-cell:not(.off):hover{background:#2b3133;box-shadow:inset 0 0 0 1px #9aa2a5;color:#fff}.sm-win .sm-btn:hover{filter:brightness(1.5)}}
+/* 手指: 标题条、搜索框和文字行加高, 字不小于 12 */
+.sm-touch{font-size:max(13px,calc(14px*var(--u)))}.sm-touch .sm-cap{height:max(36px,calc(25px*var(--u)))}.sm-touch .sm-btn{width:44px}.sm-touch .sm-search input{font-size:16px}.sm-touch .sm-search{width:min(44vw,220px)}
+.sm-win.sm-touch .sm-cell{font-size:max(11px,calc(12px*var(--u)))}.sm-touch[data-kind=list] .sm-list{grid-auto-rows:max(38px,calc(28px*var(--u)))}.sm-touch[data-kind=list] .sm-cell{font-size:max(13px,calc(13px*var(--u)))}

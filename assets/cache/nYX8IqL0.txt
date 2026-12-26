@@ -1,0 +1,9 @@
+=equip
+audio.json	1565	9PfBVdz2
+equip.json	64487	MlRIrhUL
+masks.png	32320	rjyDJBS8
+noise.png	39183	LaW7Hv4K
+ramps.png	542	N_ektYYK
+visor_narrow.webp	5822	kFjq8Q_L
+visor_scratch.webp	305904	iBE4x8J_
+visor_wide.webp	14494	cdHsyIlC

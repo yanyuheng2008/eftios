@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta name="sdc-manifest-backup" content="{&quot;file&quot;:&quot;wG1M1_DV.json&quot;,&quot;sha256&quot;:&quot;1a8bb6289bca5984e675631fb78e7336e54244866e83be0b8e1c7914eac1e300&quot;,&quot;mirrors&quot;:[&quot;https://106.55.230.145/bec1e0b9951894272eb094113c563f6c/assets/&quot;,&quot;https://47.106.222.56/ac234471b9bece2e30a0e184e3a40a8c/assets/&quot;]}">
+<meta name="sdc-account" content="1">
+<meta name="sdc-perf" content="1">
+<meta name="sdc-flea" content="liveflea">
+<meta name="sdc-cache" content="1">
+<meta charset="utf-8">
+<!-- 告诉浏览器页面本来就是深色: 安卓 / 小米 / UC / QQ 等浏览器的「深色模式」会把深色小图反成白色 (标题条、页签变白底白字) -->
+<meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark"><meta name="nightmode" content="disable"><meta name="darkreader-lock">
+<style>:root{color-scheme:dark}#entry.ln-wait #play{visibility:hidden}</style>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="风味搜打撤">
+<link rel="apple-touch-icon" href="assets/icons/app_180.png?v=2"><link rel="icon" type="image/png" sizes="192x192" href="assets/icons/app_192.png?v=2">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>搜打撤 Lite</title>
+<style>
+  :root { --bg:#0e1012; --panel:rgba(16,18,20,.88); --line:#3a3f36; --acc:#c8a95a; --txt:#d8d6cf; --red:#c0392b; --green:#6c9a4a; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none; touch-action:none; }
+  /* 能滚的框: 框自己按方向滑, 里面的格子和文字必须放开, 不然手指按在格子上滑不动 (上面那条 * 会一直管到最里层)。加新的滚动框要写进来, 用 tools/test_touch_scroll.cjs 查。权重是 0, 各界面自己写的规则照旧优先 */
+  :where(#account,#account article,#account .acc-list,.ap-scroll,.pp-cond-list,.pp-grid-scroll,.pp-desc,.ob-col ul,.ob-scroll,#notice article,#hideout-screen .ho-board,#hideout-screen .ho-body,.iw-body,.wb-scroll,.kit-filters,.fl-tree,.fl-list,.fl-form,.ml-dialogs,.ml-msgs,.pc-grid-scroll,.pc-runtime-content,.pc-quest,[data-pc-scroll],.mp-body,.rs-scroll,#pref-rows,.pref-select-popup,.tr-rail,.tr-list,.merchant-grid,.tr-skill-list,.tr-profile,.tr-jobs,.tr-source-info,.wbm-grid,.wbm-sheet-list,.panel){touch-action:pan-y} :where(#hideout-screen .ho-bar-view,.raid-tabs,.ap-phone-head,.tr-cats){touch-action:pan-x}
+  :where(#account,#account article,#account .acc-list,.ap-scroll,.pp-cond-list,.pp-grid-scroll,.pp-desc,.ob-col ul,.ob-scroll,#notice article,#hideout-screen .ho-board,#hideout-screen .ho-body,.iw-body,.wb-scroll,.kit-filters,.fl-tree,.fl-list,.fl-form,.ml-dialogs,.ml-msgs,.pc-grid-scroll,.pc-runtime-content,.pc-quest,[data-pc-scroll],.mp-body,.rs-scroll,#pref-rows,.pref-select-popup,.tr-rail,.tr-list,.merchant-grid,.tr-skill-list,.tr-profile,.tr-jobs,.tr-source-info,.wbm-grid,.wbm-sheet-list,.panel,#hideout-screen .ho-bar-view,.raid-tabs,.ap-phone-head,.tr-cats) :where(*){touch-action:auto}
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--txt); font-family:"Bender","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; overflow:hidden; }
+  html.view-short { height:var(--view-full); } html.view-short body { height:100%; contain:layout; }   /* iPad 从桌面图标打开时系统少报的一截 (viewfix.js) */
+  #c { position:fixed; inset:0; display:block; width:100% !important; height:100% !important; }   /* 始终铺满窗口: Safari 收起地址栏后像素尺寸还没重设时也不留白 (viewportWatch.js) */
+  .screen { position:fixed; inset:0; display:none; flex-direction:column; align-items:center; justify-content:center; background:radial-gradient(ellipse at center,#1d2024 0%,#0b0c0e 100%); z-index:20; padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  .screen.show { display:flex; }
+  h1 { font-size:42px; letter-spacing:6px; margin:0 0 6px; color:var(--acc); text-shadow:0 0 18px rgba(200,169,90,.3); }
+  .sub { opacity:.6; margin-bottom:28px; font-size:13px; letter-spacing:2px; }
+  button { background:#1b1e20; color:var(--txt); border:1px solid var(--line); padding:12px 22px; font-size:16px; margin:6px; min-width:200px; cursor:pointer; letter-spacing:1px; }
+  button:active { background:#2c3134; } button.acc { border-color:var(--acc); color:var(--acc); } button.small { min-width:0; padding:6px 12px; font-size:13px; margin:3px; }
+  button.danger { border-color:var(--red); color:#e07a6f; } button:disabled { opacity:.4; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; align-items:flex-start; }
+  .panel { background:var(--panel); border:1px solid var(--line); padding:10px 14px; margin:6px; max-height:82vh; overflow:auto; }
+  .panel h3 { margin:4px 0 8px; font-size:14px; color:var(--acc); letter-spacing:2px; font-weight:normal; }
+  .grid { display:grid; gap:2px; background:#0a0b0c; padding:2px; border:1px solid #2a2d2a; position:relative; }
+  .cell { width:34px; height:34px; background:#171a1c; border:1px solid #242826; }
+  .item { position:absolute; background:#273029; border:1px solid #4a5a46; font-size:10px; line-height:1.1; padding:2px; overflow:hidden; color:#e6e3d8; cursor:pointer; display:flex; flex-direction:column; justify-content:space-between; }
+  .item.sel { outline:2px solid var(--acc); } .item .cnt { align-self:flex-end; color:var(--acc); font-size:10px; }
+  .item.weapon{background:#2b2b35} .item.med{background:#2f3f3a} .item.food{background:#3f3a2c} .item.ammo{background:#3a2f2a} .item.armor,.item.helmet{background:#33363a} .item.barter{background:#3a3340} .item.money{background:#3b3a22} .item.backpack,.item.rig{background:#2f3a2c} .item.key{background:#5a4a1e}
+  .slots { display:flex; flex-wrap:wrap; gap:6px; max-width:380px; }
+  .slot { width:110px; min-height:44px; border:1px dashed #3a3f36; padding:4px; font-size:11px; background:#121416; cursor:pointer; } .slot b{display:block;color:#8a8f86;font-weight:normal;font-size:10px;letter-spacing:1px}
+  .slot.sel { outline:2px solid var(--acc); }
+  #overlay { position:fixed; inset:0; background:rgba(5,6,7,.9); z-index:30; display:none; flex-direction:column; align-items:center; justify-content:center; padding:10px; overflow:auto; }
+  #overlay.show { display:flex; }
+  #overlay .row { align-items:flex-start; }
+  #loading { z-index:40; } #loading .bar { width:300px; height:6px; background:#222; margin-top:12px } #loading .bar b { display:block; height:100%; background:var(--acc); width:0 }
+  .tip { font-size:11px; opacity:.6; max-width:600px; text-align:center; line-height:1.6; }
+  .money { color:var(--acc); font-size:15px; letter-spacing:1px; }
+  table.tr { border-collapse:collapse; font-size:12px; } table.tr td { padding:4px 8px; border-bottom:1px solid #26292a; }
+  .actions { display:flex; gap:6px; flex-wrap:wrap; margin-top:6px; }
+  .hint { font-size:11px; color:#8a8f86; margin-top:6px; }
+</style>
+<link rel="stylesheet" href="./src/frontend.css">
+<link rel="stylesheet" href="./src/battle.css">
+<link rel="stylesheet" href="./src/kit.css">
+<link rel="stylesheet" href="./src/trader.css">
+<link rel="stylesheet" href="./src/pcTrader.css">
+<link rel="stylesheet" href="./src/pcFlea.css">
+<link rel="stylesheet" href="./src/mail.css">
+<link rel="stylesheet" href="./src/pcCharacter.css">
+<link rel="stylesheet" href="./src/pcRaid.css">
+<link rel="stylesheet" href="./src/mobileRaid.css">
+<link rel="stylesheet" href="./src/raidTabs.css">
+<link rel="stylesheet" href="./src/planmap.css">
+<link rel="stylesheet" href="./src/launcher.css">
+<link rel="stylesheet" href="./src/settings.css">
+<link rel="stylesheet" href="./src/workbench.css">
+<link rel="stylesheet" href="./src/result.css">
+<link rel="stylesheet" href="./src/achievements.css">
+<link rel="stylesheet" href="./src/itemInfo.css">
+<link rel="stylesheet" href="./src/pcStash.css">
+<link rel="stylesheet" href="./src/splitDialog.css">
+<link rel="stylesheet" href="./src/account.css">
+<link rel="stylesheet" href="./src/raidRules.css">
+</head>
+<body>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M9 5 10 2h4l1 3 2 1 3-.5 2 3.5-2.1 2.1v2L22 15l-2 3.5-3-.5-2 1-1 3h-4l-1-3-2-1-3 .5L2 15l2-2v-2L2 9l2-3.5L7 6z"/><circle cx="12" cy="12" r="3.5"/></symbol>
+  <symbol id="i-profile" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-3c0-6 16-6 16 0v3M3 3H1v4m20-4h2v4"/></symbol>
+  <symbol id="i-news" viewBox="0 0 24 24"><path d="M4 3h16v18H4zM8 8h8M8 12h8m-8 4h4"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="m11 5-7 7 7 7M4 12h16"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="m5 5 7 7-7 7m8-14 7 7-7 7"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 22C10 18 4 13 4 9a8 8 0 1 1 16 0c0 4-6 9-8 13z"/><circle cx="12" cy="9" r="2.5"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="m16 3 5 5-12 12-6 1 1-6zM13 6l5 5"/></symbol>
+  <symbol id="i-bag" viewBox="0 0 24 24"><path d="M9 5V3h6v2M5 20V10a7 6 0 0 1 14 0v10a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2ZM5 12H3v7h2m14 0h2v-7h-2M8 19v-6h8v6zM10 9h4"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="m2 6 7-3 6 3 7-3v15l-7 3-6-3-7 3zm7-3v15m6 3V6"/></symbol>
+  <symbol id="i-med" viewBox="0 0 24 24"><path d="M3 6h18v15H3zM8 6V3h8v3m-4 4v7m-3.5-3.5h7"/></symbol>
+  <!-- 独立的战局图标：同一套剪影在按键、布局预览和姿态指示中复用。 -->
+  <symbol id='i-shot' viewBox='0 0 40 40'>
+    <g fill='currentColor' stroke='none' transform='rotate(45 20 20)'><path d='M20 1Q16.8 6 16.8 11H23.2Q23.2 6 20 1M16.5 12.6H23.5L25.5 16V34.5H14.5V16ZM14.2 36H25.8V39H14.2Z'/></g>
+  </symbol>
+  <symbol id='i-aim' viewBox='0 0 32 32'><path stroke-width='2.4' d='M16 2v8m0 12v8M2 16h8m12 0h8'/><circle cx='16' cy='16' r='1.6' fill='currentColor' stroke='none'/></symbol>
+  <symbol id='i-reload' viewBox='0 0 40 40'>
+    <path stroke-width='2' d='M7 24A14 14 0 0 1 24 5M33 16A14 14 0 0 1 16 35'/>
+    <path fill='currentColor' stroke='none' d='m2 22 6 6 3-8Zm36-4-6-6-3 8ZM14 12l5-5 1 7 10 11-5 4-10-11Zm-5 7 4-4 1 6 8 9-4 3-8-9Z'/>
+  </symbol>
+  <symbol id='i-jump' viewBox='0 0 80 96'><g fill='currentColor' stroke='none'><use href='#soldier-upper' width='80' height='58'/><path d='M17 43H38L55 50 57 56 44 64 48 69 45 73H33L35 66 43 58 30 56 25 64 28 69 25 73H13L15 66 19 56Z'/><path d='M6 88H74V92H6Z'/></g><path stroke-width='4' d='M24 78v5m13-5v5'/></symbol>
+  <symbol id='i-knife' viewBox='0 0 32 32'><g fill='currentColor' stroke='none'><path d='M28.5 3.5C21 5.5 15 10.5 11.6 16.6l3.8 3.8C21.5 17 26.500 11 28.500 3.500zM9.200 16.300l6.500 6.500-1.700 1.700-6.500-6.500zM9.300 21.400l1.300 1.300-5.300 6.200c-.8.8-1.900.8-2.500.2s-.6-1.700.2-2.500z'/></g></symbol>
+  <symbol id='i-inspect' viewBox='0 0 32 32'><path fill='none' stroke='currentColor' stroke-width='3.2' stroke-linecap='round' d='M21 21l8 8'/><circle cx='13.500' cy='13.500' r='9.500' fill='none' stroke='currentColor' stroke-width='3'/><path fill='currentColor' stroke='none' d='M7.500 12h9.500l1-1.500h2v3.500h-4l-1.500 1h-2.500l-1 3h-2.500l.8-3H7.500z'/></symbol>
+  <symbol id='i-wrench' viewBox='0 0 32 32'><path fill='currentColor' stroke='none' d='M28.600 8.200l-5 5-4.200-.8-.8-4.200 5-5C19.800 1.900 15.500 2.700 13 5.600c-2 2.300-2.500 5.300-1.600 8L2.900 22c-1.900 1.900-1.900 4.900 0 6.800 1.900 1.900 4.900 1.900 6.800 0l8.500-8.400c2.700.9 5.900.3 8.100-1.800 2.900-2.700 3.600-6.900 2.300-10.400zM6.300 27.300a1.900 1.900 0 1 1 0-3.800 1.900 1.900 0 0 1 0 3.800z'/></symbol>
+  <symbol id='i-wmenu' viewBox='0 0 32 32'><g fill='currentColor' stroke='none'><path d='M3 6h6v5H3zM12 7h17v3H12zM3 14h6v5H3zM12 15h17v3H12zM3 22h6v5H3zM12 23h17v3H12z'/></g></symbol>
+  <!-- 装备键: 手电 / 激光 / 夜视 / 热成像 / 面罩 / 屏息 (equipTouch.js) -->
+  <symbol id='i-torch' viewBox='0 0 32 32'><path fill='currentColor' stroke='none' d='M2.500 12.800h11.200l4.300-3.300v13l-4.300-3.300H2.500q-1 0-1-1v-4.400q0-1 1-1ZM19.500 9.500h1.800q.9 0 .9.900v11.200q0 .9-.9.900h-1.800Z'/><path fill='none' stroke='currentColor' stroke-width='2.200' stroke-linecap='round' d='m25 10.200 4.800-2.700M25.500 16h5.300M25 21.800l4.800 2.700'/></symbol>
+  <symbol id='i-laser' viewBox='0 0 32 32'><path fill='currentColor' stroke='none' d='M2.500 11.500h11q1 0 1 1v7q0 1-1 1h-11q-1 0-1-1v-7q0-1 1-1Z'/><path fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' d='M17 16h5.500'/><circle cx='27' cy='16' r='1.900' fill='currentColor' stroke='none'/><path fill='none' stroke='currentColor' stroke-width='1.700' stroke-linecap='round' d='M27 9.500v2.200M27 20.300v2.200M31 12l-1.300 1.300M31 20l-1.300-1.300'/></symbol>
+  <symbol id='i-nvg' viewBox='0 0 32 32'><path fill='currentColor' stroke='none' d='M13 3h6v4.500h-1.400v3h-3.200v-3H13Z'/><g fill='none' stroke='currentColor' stroke-width='2.400'><circle cx='8.800' cy='19' r='6.300'/><circle cx='23.200' cy='19' r='6.300'/><path d='M14.500 16.500q1.500-1.300 3 0'/></g><circle cx='8.800' cy='19' r='2.600' fill='currentColor' stroke='none'/><circle cx='23.200' cy='19' r='2.600' fill='currentColor' stroke='none'/></symbol>
+  <symbol id='i-thermal' viewBox='0 0 32 32'><path fill='none' stroke='currentColor' stroke-width='2.400' stroke-linejoin='round' d='M4 7.500h24v14.500q0 2-2 2H6q-2 0-2-2Z'/><path fill='currentColor' stroke='none' d='M16.300 10.300q4.900 4 4.900 7.300 0 4.400-5.200 4.400t-5.200-4.200q0-2.200 1.800-3.800.2 1.500 1.300 1.900-.2-3.200 2.400-5.600ZM11 26h10v2.500H11Z'/></symbol>
+  <symbol id='i-visor' viewBox='0 0 32 32'><path fill='currentColor' stroke='none' d='M4.500 13Q5 2.500 16 2.500T27.500 13Z'/><path fill='none' stroke='currentColor' stroke-width='2.300' stroke-linejoin='round' d='M6 16h20l-1.200 8.500q-.4 2.400-2.800 3.200L16 29.500l-6-1.800q-2.400-.8-2.800-3.200Z'/><path fill='none' stroke='currentColor' stroke-width='1.900' stroke-linecap='round' d='m12 24.500 3.500-5M17.500 24.500l2.200-3.200'/></symbol>
+  <symbol id='i-eye' viewBox='0 0 32 32'><path fill='currentColor' fill-rule='evenodd' stroke='none' d='M16 6.500C8.800 6.500 3.600 11 1 16c2.600 5 7.800 9.500 15 9.500S28.400 21 31 16C28.400 11 23.200 6.500 16 6.500Zm0 3a6.500 6.500 0 1 1 0 13 6.500 6.500 0 0 1 0-13Z'/><circle cx='16' cy='16' r='3.700' fill='currentColor' stroke='none'/></symbol>
+  <symbol id='i-breath' viewBox='0 0 32 32'><path fill='none' stroke='currentColor' stroke-width='2.400' stroke-linecap='round' d='M16 3v9.500M16 12.500l-3.700 3.200M16 12.500l3.700 3.200'/><path fill='currentColor' stroke='none' d='M11.700 8.200q1.500.2 1.500 2.500v1.800L9.800 15.600l1.200 1.500 2.200-1.900v7.600q0 4.700-6 4.700-4.700 0-4.700-4.300 0-5.700 4.600-12 2.300-3.200 4.600-3ZM20.300 8.200q-1.500.2-1.500 2.500v1.800l3.400 3.100-1.200 1.500-2.200-1.900v7.600q0 4.700 6 4.700 4.700 0 4.700-4.300 0-5.700-4.600-12-2.300-3.200-4.600-3Z'/></symbol>
+  <symbol id='i-scope' viewBox='0 0 32 32'><g fill='none' stroke='currentColor' stroke-width='2.4' stroke-linecap='round'><circle cx='13.500' cy='13.500' r='9'/><path d='M20.500 20.500 28 28M13.500 9v9M9 13.500h9'/></g></symbol>
+<symbol id='i-slash' viewBox='0 0 32 32'><use href='#i-knife' x='1' y='5' width='26' height='26'/><path fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' d='M4.500 15.500A16.500 16.500 0 0 1 17 3.200M29.500 13.500A17 17 0 0 1 18 27.500M9 17.500A11.500 11.500 0 0 1 16.500 9'/></symbol>
+<symbol id='i-stab' viewBox='0 0 32 32'><g transform='rotate(-45 16 16)'><use href='#i-knife' x='3' y='3' width='26' height='26'/></g><path fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' d='M7.500 11v12M24.500 11v12M3.500 16v7M28.500 16v7'/></symbol>
+<symbol id='i-nade' viewBox='0 0 32 32'><path fill='currentColor' stroke='none' d='M10.500 13.500h9.500q5 3.800 5 8.900Q25 30 15.300 30T5.500 22.400q0-5.100 5-8.900ZM12 8.200h6.500v3.600H12ZM19.700 6h2q2.700 0 3.700 2.600l3 8.200-2.500.9-2.900-8q-.4-1.100-1.500-1.100h-1.800Z'/><circle cx='7.500' cy='7.800' r='3.700' fill='none' stroke='currentColor' stroke-width='2'/></symbol>
+<symbol id='i-nade-back' viewBox='0 0 32 32'><use href='#i-nade' x='9' y='9' width='23' height='23'/><path fill='none' stroke='currentColor' stroke-width='2.600' stroke-linecap='round' d='M5 15.500C5 8.500 10 4.500 16.500 4.500'/><path fill='currentColor' stroke='none' d='M.5 13.500h9L5 20.500Z'/></symbol>
+<symbol id='i-lob' viewBox='0 0 32 32'><use href='#i-nade' x='0' y='14' width='18' height='18'/><path fill='none' stroke='currentColor' stroke-width='2.600' stroke-linecap='round' stroke-dasharray='4 3.600' d='M8.500 11.500C11.500 3 21.500 2 25.800 14'/><path fill='currentColor' stroke='none' d='M20.500 14.500h10.500L26.500 22.500Z'/></symbol>
+<symbol id='i-toss' viewBox='0 0 32 32'><use href='#i-nade' x='0' y='14' width='18' height='18'/><path fill='none' stroke='currentColor' stroke-width='2.600' stroke-linecap='round' d='M9.500 11.500q7-2.500 11.500 5'/><path fill='currentColor' stroke='none' d='M16 18.500 26 15l-1.600 9.800Z'/></symbol>
+<symbol id='i-runlock' viewBox='0 0 32 32'><path fill='none' stroke='currentColor' stroke-width='2.600' d='M10 14v-4a6 6 0 0 1 12 0v4'/><path fill='currentColor' fill-rule='evenodd' stroke='none' d='M8 13.500h16q1.500 0 1.500 1.500v11q0 1.500-1.500 1.500H8q-1.500 0-1.500-1.500V15q0-1.500 1.500-1.500Zm8 3-4 5h2.700v3.200h2.600v-3.200H20Z'/></symbol>
+<symbol id='i-medic' viewBox='0 0 32 32'><path fill='currentColor' fill-rule='evenodd' stroke='none' d='M9 7V5q0-3 3-3h8q3 0 3 3v2h3q4 0 4 4v14q0 4-4 4H6q-4 0-4-4V11q0-4 4-4ZM12 7H20V5h-8Zm2 4v5H9v4h5v5h4v-5h5v-4h-5v-5Z'/></symbol>
+  <symbol id='i-pack' viewBox='0 0 32 32'><path fill='currentColor' stroke='none' fill-rule='evenodd' d='M10 6V4q0-3 3-3h6q3 0 3 3v2q5 2 5 8v1H5v-1q0-6 5-8Zm3-1h6V4h-6ZM5 17h4v3h3v-3h8v3h3v-3h4v10q0 3-3 3H8q-3 0-3-3ZM1 17h3v10H1Zm27 0h3v10h-3Z'/></symbol>
+  <symbol id='i-raidmap' viewBox='0 0 32 32'><path fill='currentColor' stroke='none' d='m2 7 8-4v22l-8 4Zm10-4 8 4v22l-8-4Zm10 4 8-4v22l-8 4Z'/></symbol>
+  <symbol id='soldier-upper' viewBox='0 0 80 58'>
+    <path d='M14 48 7 41 8 25 12 17 21 15 22 12 27 11 27 8Q30 1 37 2 45 2 46 11L49 14H45L43 20 39 22 38 25 48 29 57 26 59 31 49 38 41 37 39 52 24 55 17 50Z'/>
+    <path d='M32 23 43 25 47 22H56V20H60V22H69V24H79V27H64L52 30 54 36 49 37 46 30H41L39 34 35 33 36 28 30 29Z'/>
+  </symbol>
+  <symbol id='i-stand' viewBox='0 0 80 104'><g fill='currentColor' stroke='none'><use href='#soldier-upper' width='80' height='58'/><path d='M17 45 38 44 47 68 44 91 53 96 52 100H34L33 94 35 72 28 61 23 76 11 95 17 100 14 103H2L1 96 11 71Z'/></g></symbol>
+  <symbol id='i-prone' viewBox='0 0 98 46'><g fill='currentColor' stroke='none'><path transform='translate(21 0)' d='M21 15 22 12 27 11 27 8Q30 1 37 2 45 2 46 11L49 14H45L43 20 39 22 38 25 30 27 20 23Z'/><path transform='translate(19 2)' d='M32 23 43 25 47 22H56V20H60V22H69V24H79V27H64L52 30 54 36 49 37 46 30H41L39 34 35 33 36 28 30 29Z'/><path d='M43 15 53 19 62 27 69 29 72 33 67 45 57 45 57 40 46 42 34 43 25 41 20 43 19 46 9 46 10 41 1 40 1 33 13 32 22 26 32 19Z'/></g></symbol>
+  <symbol id='i-lean' viewBox='0 0 92 84'><g fill='currentColor' stroke='none'><path d='M4 2H18V82H4Z'/><path transform='translate(16 5) rotate(10 24 50)' d='M20 15 22 12 27 11 27 8Q30 1 37 2 45 2 46 11L49 14H45L43 20 39 22 38 25 48 29 57 26 59 31 49 38 41 37 39 52 41 62 14 66 7 41 8 25 12 17Z'/><path transform='translate(16 5) rotate(10 24 50)' d='M32 23 43 25 47 22H56V20H60V22H69V24H79V27H64L52 30 54 36 49 37 46 30H41L39 34 35 33 36 28 30 29Z'/><path d='M24 64 52 62 59 82H24Z'/></g></symbol>
+  <symbol id='i-crouch' viewBox='0 0 80 78'><g fill='currentColor' stroke='none'><use href='#soldier-upper' width='80' height='58'/><path d='M17 42H38L56 46 58 51 53 69 63 73V77H43L44 69 45 57H32L29 73 25 77H4V70L18 66 13 55Z'/></g></symbol>
+  <symbol id='i-run' viewBox='0 0 94 94'><g fill='currentColor' stroke='none'><use href='#soldier-upper' width='80' height='58' transform='translate(19 -2) rotate(13 30 26)'/><path d='M29 40 45 43 67 53 65 61 52 83 59 89 56 93 41 87 42 80 53 60 38 57 27 72 10 67 4 73 1 71 4 55 11 56 22 60Z'/></g></symbol>
+  <symbol id='i-noise' viewBox='0 0 24 24'><path fill='currentColor' stroke='none' d='M1 8h5l6-5v18l-6-5H1Z'/><path stroke-width='2' d='M15 8q4 4 0 8m3-11q7 7 0 14'/></symbol>
+  <symbol id='i-injury' viewBox='0 0 24 24'><path fill='currentColor' stroke='none' d='M12 1C10 7 4 11 4 16a8 8 0 0 0 16 0c0-5-6-9-8-15Z'/></symbol>
+  <symbol id='i-clock' viewBox='0 0 24 24'><circle cx='12' cy='13' r='8'/><path d='M12 8v5l3 2M10 2h4m4 4 2-2'/></symbol>
+  <symbol id='i-water' viewBox='0 0 24 24'><path d='M12 2c-1 4-7 9-7 13a7 7 0 0 0 14 0c0-4-6-9-7-13Z'/></symbol>
+  <symbol id='i-bolt' viewBox='0 0 24 24'><path d='M14 2 4 14h7l-1 8 10-13h-7Z'/></symbol>
+  <symbol id='i-rifle' viewBox='0 0 72 24'><path fill='currentColor' stroke='none' d='m1 9 12-1 4-2h9V3h9v3h10l2 2h10V5h3v4h11v2H58l-4 2H40l2 7-7 1-3-8h-6l-3 7h-5l2-7h-5L2 18z'/></symbol>
+  <symbol id='i-pistol' viewBox='0 0 72 24'><path fill='currentColor' stroke='none' d='M17 4h36v7H36l-2 5h-7l-2 6H15l5-12h-3zm11 7-1 3h5l1-3z' fill-rule='evenodd'/></symbol>
+</svg>
+<canvas id="c"></canvas>
+<!-- 首屏 = PC 版欢迎页 EFTWelcomeScreen (launcher.js 按原版 RectTransform 挂进来); 「下一步」就是 #play, 角落三个按钮是本作的 -->
+<section id="entry" class="screen show front ln-wait" aria-label="欢迎">
+  <div class="ln-corner">
+    <button id="edit-name" class="flat" aria-label="修改昵称"><svg class="ico" aria-hidden="true"><use href="#i-profile"></use></svg><span data-player>独行者</span></button>
+    <button class="flat" id="entry-settings"><svg class="ico" aria-hidden="true"><use href="#i-gear"></use></svg>设置</button>
+    <button class="flat" id="entry-news"><svg class="ico" aria-hidden="true"><use href="#i-news"></use></svg>公告</button>
+    <button class="flat" id="entry-full" hidden><span>全屏</span></button>
+  </div>
+  <button id="play" class="primary" aria-label="下一步"><span>下一步</span></button>
+  <span class="ln-waiting" role="status">正在加载…</span>
+  <span class="ln-ver">风味搜打撤 LITE / 4.1.0 | 单机 | 作者：iiiii空空</span>
+</section>
+<section id="notice" class="front dim" hidden role="dialog" aria-modal="true" aria-labelledby="notice-title">
+  <article><h2 id="notice-title">游戏公告</h2>
+    <section id="release-notes" aria-label="更新日志">
+      <h3>更新日志 · 2026 年 12 月 25 日</h3>
+      <p data-fix="bot-squad">同组人机会分头掩护和侧移，受击后寻找掩体。跟丢目标时先警戒，再派人查看。独行人机接近枪声时会停下来观察。</p>
+      <p data-fix="stream-load">局内加载时将更多资源解包交给后台线程，分批处理贴图，减少转身、开镜时的加载干扰。</p>
+      <p data-fix="build-market">武器预设中点「寻找零件」或「装配」，可通过「购买零件」查看商人和跳蚤市场报价，批量购买缺件。</p>
+      <p data-fix="phone-quest-detail">手机上放大商人任务详情中的描述、目标、条件和奖励文字。</p>
+      <p data-fix="phone-taskbar">恢复底栏的左右分组、图标和队位，移除调查和扩展包。手机横屏下放大文字和点按区域。</p>
+      <p data-fix="flea-item-levels">跳蚤市场仍在 5 级解锁。89 件商品的交易门槛下调 10 级，原来需要 35 级的商品现在 25 级即可交易。</p>
+      <p data-fix="case-icons">仓库里的幸运 Scav 垃圾箱等 27 种收纳容器现在显示各自的实物图。</p>
+      <p data-fix="ticket-cache-zh">修复「船票」未开启时任务页空白的问题。缓存页补全破冰船、塔科夫街区和码头的中文名称。</p>
+      <p data-fix="gyro-sampling">调整陀螺仪视角。传感器偶尔晚到时分帧补回转角，尽量减少转身跳动和停手拖尾。</p>
+      <p data-fix="raid-glass">可破坏窗格现在能被打碎。换枪、换装备不再重置玻璃，固定玻璃和门锁仍按原场景规则处理。</p>
+      <p data-fix="supply-cycle">补充搜刮点、可搜索容器和人机携带物，更新商人库存与市场补货。部分任务物品只在接取任务后出现。</p>
+      <p data-fix="market-identity">注册自动分配昵称，之后可以改名。登录后可使用共享市场；游客只用本机模拟市场。账号备份只允许本人恢复，请在换设备前确认同步成功。</p>
+      <p data-fix="lighting-cache">更新各地图光照和武器表面反光，优化手机进图后的曝光卡顿。新下载的部分素材会无损压缩，旧缓存可在缓存页整理。</p>
+      <p data-fix="bot-aim">调整人机刷新、观察和瞄准，减少爆头，降低普通难度下的反应和追踪强度。</p>
+      <p data-fix="trade-quest-audio">补回商人按钮、买卖成交和维修音效。接取任务、完成子目标、达成全部目标、交付和任务失败各有提示音，可在声音设置中调节界面音量。</p>
+      <p data-fix="health-pack-scroll">修复手机大格子布局下，战局「健康」页右侧背包无法上下滑动的问题。</p>
+      <p data-fix="mouse-lock">修复快速开关背包或菜单后鼠标意外解锁、触屏切换到鼠标后偶尔无法转动视角的问题。鼠标锁定超时后，可再次点击游戏画面重试。</p>
+      <p data-fix="layout-interaction">键位编辑新增「搜索 / 交互」「解除自动跑」和「战局设置」。在「调整布局」里点「选择按键」，就能找到被面板挡住的键。搜索、开门和拾取共用一个位置。</p>
+      <p data-fix="lean-feedback">修复左右探头方向异常，关闭命中确认特效。</p>
+      <p data-fix="exit-opacity">修复部分存档撤离倒计时结束后卡住的问题。按键支持统一或单独调整不透明度，设为 0% 仍可点击。</p>
+    </section>
+    <h3>游戏说明</h3><p>这是单机测试版。登录账号后，进度和仓库存在服务器上，换设备登录就能接着玩；没登录时只保存在当前设备。画质和按键布局每台设备各存各的。</p><p>可选地图以出战页面为准。中心区按等级分区；迷宫、破冰船和码头需要满足相应的转移或任务条件。使用仓库装备出战时，撤离失败会失去安全箱以外的随身物品。选择 Scav 可以使用随机装备熟悉地图。</p><button class="primary" id="notice-close">关闭公告</button></article>
+</section>
+<section id="prefs" hidden role="dialog" aria-modal="true" aria-label="设置">
+  <h2 class="pref-caption"><i></i>设置</h2>
+  <nav id="pref-nav" aria-label="设置分类"></nav>
+  <div class="pref-panel"><div id="pref-rows"></div></div>
+  <button id="pref-back" class="pref-corner">返回</button><button id="pref-reset" class="pref-corner">重置</button>
+  <span id="pref-message" role="status"></span><button id="pref-save" class="pref-corner">保存</button>
+  <div id="pref-tip" role="tooltip" hidden></div>
+  <div id="pref-ask" role="alertdialog" aria-label="保存设置" hidden><div><p>部分设置已改变。你想要保存它们吗？</p><button id="pref-keep">保存</button><button id="pref-discard">不保存</button><button id="pref-stay">取消</button></div></div>
+</section>
+<section id="layout-editor" class="front" hidden aria-label="自定义战斗界面">
+  <div id="layout-board"></div>
+  <div class="layout-tools none" id="layout-tools">
+    <div id="layout-grip"><b id="layout-name" aria-live="polite"></b><select id="layout-choose" aria-label="选择按键"></select><i aria-hidden="true"></i></div>
+    <div class="lt-size"><button id="layout-smaller" aria-label="缩小">−</button><input id="layout-size" type="range" step="5" aria-label="按键大小"><button id="layout-bigger" aria-label="放大">＋</button><output id="layout-percent" for="layout-size"></output></div>
+    <div class="lt-size"><label for="layout-opacity">不透明度</label><input id="layout-opacity" type="range" step="5" aria-describedby="layout-opacity-help"><output id="layout-opacity-percent" for="layout-opacity"></output></div>
+    <div class="lt-row lt-opacity-mode"><span id="layout-opacity-mode"></span><button id="layout-opacity-default">恢复不透明度</button></div>
+    <small id="layout-opacity-help">0% 仍可操作；编辑轮廓和名称保留。</small>
+    <div class="lt-row"><button id="layout-hide">隐藏</button><button id="layout-one">恢复这一个</button></div>
+    <div class="lt-row"><button id="layout-default" class="flat">全部恢复</button><button id="layout-cancel" class="flat">取消</button><button id="layout-ok" class="primary">完成</button></div>
+  </div>
+</section>
+
+<div id='hud'>
+  <div id='dmg'></div><div id='cross'></div>
+  <div id='battle-zone'>
+    <div id='telemetry'><output id='perf' aria-live='off'>FPS —</output><button id='battle-settings' aria-label='战局设置'><svg class='ico'><use href='#i-gear'/></svg></button></div>
+    <div id='minimap' data-action='map' role='button' aria-label='雷达，点一下打开地图'></div>
+    <div id='bodyp' role='button' aria-label='打开健康页' data-action='health'>
+      <div class='body-mini'>
+        <svg id='body-outline' viewBox='0 0 54 118' role='img' aria-label='七部位健康状态'>
+          <path data-vital='head' d='M21 13Q18 3 27 2Q35 2 34 12L31 17H23Z'/>
+          <path data-vital='thorax' d='M20 19Q27 17 34 19L38 22 36 29 37 40Q27 35 17 40L18 30 16 23Z'/>
+          <path data-vital='stomach' d='M17 42Q27 37 37 42L36 52 31 54 27 58 22 54 17 52Z'/>
+          <path data-vital='larm' d='M15 23Q12 24 10 30L4 42Q2 46 2 58L4 64Q10 67 9 61L7 58 10 47 16 38 16 29Z'/>
+          <path data-vital='rarm' d='M39 23Q43 24 45 30L51 43Q53 49 52 57L48 64Q42 66 44 60L46 56 44 47 38 38 38 29Z'/>
+          <path data-vital='lleg' d='M17 54Q21 53 26 60L25 74 19 92 17 108 11 114H7L12 106 12 85 14 63Z'/>
+          <path data-vital='rleg' d='M36 54Q32 53 28 60L30 76 35 91 39 106 39 115Q44 118 45 113L43 100 42 86 40 64Z'/>
+        </svg>
+        <div class='ailments'><svg class='ico' data-alert='bleed' hidden><use href='#i-injury'/></svg><svg class='ico' data-alert='fracture' hidden><path d='M3 19 9 13 8 17l6-7-2 5 8-10M2 14l5 1-1 6m11-17 1 5 4-1'/></svg><svg class='ico' data-alert='water' hidden><use href='#i-water'/></svg><svg class='ico' data-alert='energy' hidden><use href='#i-bolt'/></svg><svg class='ico' data-alert='pain' viewBox='0 0 24 24' hidden><title>疼痛</title><path d='M12 2v5M12 17v5M2 12h5M17 12h5M5 5l3.5 3.5M15.5 15.5 19 19M19 5l-3.5 3.5M8.5 15.5 5 19'/></svg><svg class='ico' data-alert='tremor' viewBox='0 0 24 24' hidden><title>手抖</title><path d='M2 12l3-5 3 10 3-10 3 10 3-10 3 10 2-5'/></svg><svg class='ico' data-alert='painkiller' viewBox='0 0 24 24' hidden><title>止痛中</title><path d='M6.5 17.5a4 4 0 0 1 0-5.7l5.3-5.3a4 4 0 0 1 5.7 5.7l-5.3 5.3a4 4 0 0 1-5.7 0zM9.2 9.2l5.6 5.6'/></svg><svg class='ico' data-alert='stim' viewBox='0 0 24 24' hidden><title>药剂效果</title><path d='M17 3l4 4M19 5l-8 8M8 10l6 6M10 12l-6 6-1 3 3-1 6-6'/></svg><svg class='ico' data-alert='overweight' viewBox='0 0 24 24' hidden><title>超重</title><path d='M9 8a3 3 0 1 1 6 0M5 8h14l2 13H3z'/></svg></div>
+        <div class='hp-line'><b></b></div>
+      </div>
+    </div>
+    <div id='stance' aria-label='站立'>
+      <div class='pose'><i></i><svg viewBox='0 0 88 108'><use href='#i-stand' x='3' y='4' width='80' height='104'/></svg></div>
+      <div class='stride'><svg class='ico'><use href='#i-noise'/></svg><i><b></b></i></div>
+      <div class='endurance'><b></b></div><div class='energy'><b></b></div>
+    </div>
+    <div id='feed'></div><div id='msg'></div>
+    <aside id="mouse-help" data-state="idle" aria-label="键鼠操作" hidden>
+      <strong class="mouse-idle">点击画面锁定鼠标</strong>
+      <strong class="mouse-wait">正在锁定鼠标…</strong>
+      <strong class="mouse-free">兼容模式 · 移动转向<br>按住 <kbd>~</kbd> 移回中央，Esc 释放 <button type="button" class="mouse-retry">重试锁定</button></strong>
+      <div class="mouse-basics"><span><kbd data-binding="forward left back right"></kbd>移动</span><span><kbd data-binding="sprint"></kbd>冲刺</span><span><kbd data-binding="jump"></kbd>跳跃</span></div>
+      <div class="mouse-basics"><span>左键开火</span><span>右键开镜</span><span><kbd data-binding="freelook"></kbd>按住转头看</span><span>滚轮切枪 / 调倍</span><span>Q / E 探头＋滚轮微调</span><span>Z 趴下 · V 医疗</span><span><kbd data-binding="interact"></kbd>交互，滚轮选</span><span><kbd data-binding="grenade"></kbd>手雷，左键高抛 / 右键低抛</span></div>
+      <div><span><kbd data-binding="inventory"></kbd>背包</span><span><kbd data-binding="exits"></kbd>时间 / 双击撤离点</span><span><kbd>Esc</kbd><span class="mouse-esc">设置</span><span class="mouse-release">释放</span></span></div>
+    </aside>
+    <div id='prompt' role='group' aria-label='可以做的事' hidden></div><div id='vault-hint' hidden></div>
+    <!-- 离线端「要看才出来」的几块 (raidinfo.js): 撤离点列表、撤离倒计时、右下角一行字、通知、故障光 -->
+    <div id='exfil' role='status' aria-label='剩余时间和撤离点' hidden><div class='ex-main'><span class='ex-title'><i></i><b></b></span><time></time></div><div class='ex-clip'><div class='ex-list'></div></div></div>
+    <div id='exit-count' role='status' hidden><i></i><span></span></div>
+    <div id='ammo-panel' role='status' aria-live='polite' hidden><b></b><small></small></div>
+    <div id='notices' role='status' aria-live='polite'></div><div id='malf-glow' aria-hidden='true'></div>
+    <div id='stick' data-action='move' aria-label='移动'><i></i></div>
+    <div id='ammo' aria-label='武器栏'>
+      <button id='fire-mode' type='button' data-action='firemode' disabled></button>
+      <button id='w1b' class='weapon' data-action='w1' aria-label='主武器（吊索）：空' disabled><img alt='' draggable='false' hidden><span class='slot-line'><small data-binding="w1">1</small><span class='w'></span></span><span class='rounds'><svg class='ico'><use href='#i-rifle'/></svg><small class='state'></small></span></button>
+      <button id='w2b' class='weapon' data-action='w2' aria-label='主武器（背部）：空' disabled><img alt='' draggable='false' hidden><span class='slot-line'><small data-binding="w2">2</small><span class='w'></span></span><span class='rounds'><svg class='ico'><use href='#i-rifle'/></svg><small class='state'></small></span></button>
+      <button id='w3b' class='weapon' data-action='w3' aria-label='枪套：空' disabled><img alt='' draggable='false' hidden><span class='slot-line'><small data-binding="w3">3</small><span class='w'></span></span><span class='rounds'><svg class='ico'><use href='#i-pistol'/></svg><small class='state'></small></span></button>
+    </div>
+    <button class='btn' id='leftfire' data-action='fire' aria-label='左开火'><svg aria-hidden='true' class='ico'><use href='#i-shot'/></svg><span>开火</span></button>
+    <button class='btn' id='fire' data-action='fire' aria-label='开火'><svg aria-hidden='true' class='ico'><use href='#i-shot'/></svg><span>开火</span></button>
+    <button class='btn' id='aimb' data-action='aim' aria-label='开镜'><svg aria-hidden='true' class='ico'><use href='#i-aim'/></svg><span>开镜</span></button>
+    <button class='btn' id='reloadb' data-action='reload' aria-label='换弹'><svg aria-hidden='true' class='ico'><use href='#i-reload'/></svg><span>换弹</span></button>
+    <button class='btn' id='crouchb' data-action='crouch' aria-label='下蹲'><svg aria-hidden='true' class='ico'><use href='#i-crouch'/></svg><span>下蹲</span></button>
+    <button class='btn' id='proneb' data-action='prone' aria-label='趴下 / 起身'><svg class='ico'><use href='#i-prone'/></svg><span>趴下</span></button>
+    <button class='btn' id='leanleftb' data-action='leanleft' aria-label='左探头，横滑调节幅度'><svg class='ico' style='transform:scaleX(-1)'><use href='#i-lean'/></svg><span>左探头</span><output></output></button>
+    <button class='btn' id='leanrightb' data-action='leanright' aria-label='右探头，横滑调节幅度'><svg class='ico'><use href='#i-lean'/></svg><span>右探头</span><output></output></button>
+    <button class='btn' id='jumpb' data-action='jump' aria-label='跳跃'><svg aria-hidden='true' class='ico'><use href='#i-jump'/></svg><span>跳跃</span></button>
+    <button class='btn' id='sprintb' data-action='sprint' aria-label='冲刺'><svg aria-hidden='true' class='ico'><use href='#i-run'/></svg><span>冲刺</span></button>
+    <button class='btn' id='invb' data-action='inventory' aria-label='背包'><svg aria-hidden='true' class='ico'><use href='#i-pack'/></svg><span>背包</span></button>
+    <button class='btn' id='mapb' data-action='map' aria-label='地图'><svg aria-hidden='true' class='ico'><use href='#i-raidmap'/></svg><span>地图</span></button>
+    <button class='btn' id='knifeb' data-action='knife' aria-label='近战，点一下拿出或收起刀，按住砍一刀'><svg aria-hidden='true' class='ico'><use href='#i-knife'/></svg><span>近战</span></button>
+    <!-- 手雷键 (nadewheel.js): 胸挂和口袋里有手雷才显示 -->
+    <button class='btn' id='nadeb' data-action='nade' aria-label='手雷' hidden><svg aria-hidden='true' class='ico'><use href='#i-nade'/></svg><img alt='' draggable='false' hidden><output></output><span>手雷</span></button>
+    <button class='btn' id='medb' data-action='med' aria-label='医疗'><svg aria-hidden='true' class='ico'><use href='#i-medic'/></svg><img alt='' draggable='false' hidden><output></output><span>医疗</span></button>
+    <!-- 倍镜键 (sightControls.js): 枪上有能调的镜子才显示; 按住弹出 #scopebar -->
+    <button class='btn' id='scopeb' data-action='scope' aria-label='倍镜' hidden><svg aria-hidden='true' class='ico'><use href='#i-scope'/></svg><b>1×</b><small></small><span>倍镜</span></button>
+    <div id='scopebar' aria-hidden='true' hidden></div>
+    <!-- 装备键 (equipTouch.js): 开着镜才有屏息, 枪上装了才有手电 / 激光, 头上戴了才有夜视 / 热成像 / 面罩 -->
+    <button class='btn' id='breathb' data-action='breath' aria-label='屏息' hidden><svg aria-hidden='true' class='ico'><use href='#i-breath'/></svg><span>屏息</span></button>
+    <button class='btn' id='tacb' data-action='tac' aria-label='手电 / 激光' hidden><svg aria-hidden='true' class='ico'><use href='#i-torch'/></svg><output></output><span>手电</span></button>
+    <button class='btn' id='nvgb' data-action='goggles' aria-label='夜视 / 热成像 / 面罩' hidden><svg aria-hidden='true' class='ico'><use href='#i-nvg'/></svg><span>夜视</span></button>
+    <!-- 小眼睛 (freelook.js): 按住直接拖 = 转头, 身体和枪口不动, 松手回正 -->
+    <button class='btn' id='eyeb' data-action='freelook' aria-label='自由查看，按住拖动转头看，松手回正'><svg aria-hidden='true' class='ico'><use href='#i-eye'/></svg><span>查看</span></button>
+    <!-- 锁定自动奔跑 (input.js offerLock): 摇杆推满再往上滑出来的小锁 -->
+    <button id='runlock' data-action='runlock' aria-label='自动奔跑，点一下解除' aria-pressed='false'><svg aria-hidden='true' class='ico'><use href='#i-runlock'/></svg></button>
+    <!-- 按住医疗键 / 手雷键的环形圈 (medwheel.js、nadewheel.js) -->
+    <div id='medwheel' role='dialog' aria-label='选药' hidden></div>
+    <!-- 三条杠: 多级菜单 (raidmenu.js), 一级分类、二级功能都由脚本按 MENU 生成 -->
+    <button class='btn' id='wmenub' data-action='wmenu' aria-label='菜单' aria-expanded='false' aria-controls='wmenu'><svg aria-hidden='true' class='ico'><use href='#i-wmenu'/></svg><span>菜单</span></button>
+    <div id='wmenu' role='menu' aria-label='战局菜单' hidden></div>
+  </div>
+</div>
+
+<!-- 载入页: 照 PC 版 Loading Profile / 欢迎页 Loader (launcher.css), main.js 照旧写 #loadtext / #loadbar -->
+<div class="screen front ln-loading" id="loading"><div class="loading-wrap"><img class="brand" src="./assets/frontend/logo.png" alt="Escape from Tarkov"><img class="ln-spin" src="./assets/frontend/login/pc-ui/sprites/sharedassets47.assets_37.png" alt=""><div id="loadtext" role="status">正在加载个人资料数据...</div><div class="bar"><b id="loadbar"></b></div>
+  <div class="load-actions">
+    <button id="load-back" class="flat" hidden><svg class="ico" aria-hidden="true"><use href="#i-back"></use></svg>返回</button>
+    <button id="load-retry" hidden>重新加载</button>
+  </div>
+</div></div>
+<!-- 进局部署界面 (deploy.js)：照 PC 版「正在部署至地点」排版，素材见 tools/export_eft_ui.py -->
+<div class="screen front" id="deploy" role="status" aria-live="polite">
+  <div class="dp-bg"></div><div class="dp-veil"></div>
+  <div class="dp-title">正在部署至地点<small>PVE区域</small></div>
+  <canvas id="deploy-char" aria-hidden="true"></canvas>
+  <div class="dp-name"><svg class="dp-eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 12S5.4 5.5 12 5.5 22.5 12 22.5 12 18.6 18.5 12 18.5 1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3.4"/></svg><img id="dp-rank" alt=""><b id="dp-level">01</b><img class="dp-avatar" src="./assets/frontend/eft/avatar.png" alt=""><img class="dp-crown" src="./assets/frontend/eft/MemberCategoriesAtlas_2.png" alt=""><span id="dp-nick"></span></div>
+  <div id="dp-place"></div>
+  <div id="dp-shot"></div>
+  <div class="dp-card"><b id="dp-card-name"></b><p id="dp-card-text"></p><div id="dp-dots"></div></div>
+  <img class="dp-logo" src="./assets/frontend/deploy-logo.png" alt="">
+  <div id="deploy-status"></div>
+  <img class="dp-spin" src="./assets/frontend/eft/spinner_big.png" alt="">
+  <div class="dp-ver">风味搜打撤 LITE / 4.1.0 | 单机 | 作者：iiiii空空</div>
+</div>
+<!-- 选择地点 (locsel.js)：照 PC 版 MenuUIScene「Matchmaker Location Selection」，DOM 由脚本按原版 RectTransform 生成 -->
+<div class="screen" id="locsel" aria-label="选择地点"></div>
+<div class="screen" id="menu"></div>
+<div id="overlay"></div>
+<script>
+/* 主脚本没跑起来时 (网页版玩的时候文件正好在更新、连接断了一下、浏览器拿了新旧混着的缓存) 首屏照样显示, 但什么都点不动。
+   这里发现后把全部脚本重新取一遍再自动刷新, 隔几秒试一次, 一分多钟还不行就只留「重新载入」按钮。跑起来的标志 = window.sdc (main.js) */
+(() => {
+  const KEY = 'sdc_boot_tries', tries = () => { try { return +sessionStorage.getItem(KEY) || 0; } catch { return 9; } }, put = n => { try { sessionStorage.setItem(KEY, n); } catch { /* 无痕模式: 只提示不自动刷新 */ } };
+  // Do not let a SecurityError during module initialization look like a broken update.
+  try {
+    const probe = 'sdc_storage_check_' + Date.now() + Math.random();
+    localStorage.setItem(probe, 'ok');
+    if (localStorage.getItem(probe) !== 'ok') throw Error();
+    localStorage.removeItem(probe);
+  } catch (e) {
+    const box = document.createElement('div'), again = document.createElement('button');
+    box.id = 'boot-fail'; box.setAttribute('role','alert');
+    box.textContent = e.name === 'QuotaExceededError' ? '本机没有足够空间保存进度。请释放设备空间后重试，不要清除本站数据。' :
+      '当前窗口不能读写本机存档。请允许网站数据，改用普通窗口，或在应用中启用持久存储。不要清除原存档。';
+    again.textContent = '重新检查'; again.onclick = () => location.reload();
+    box.append(again);document.body.append(box);window.sdcStorageBlocked = true;return;
+  }
+  let box = null, busy = false;
+  const say = (text, button) => { box ||= document.body.appendChild(Object.assign(document.createElement('div'), { id: 'boot-fail' })); box.setAttribute('role', 'alert'); box.innerHTML = '<p></p>' + (button ? '<button class="primary"><span>重新载入</span></button>' : ''); box.firstChild.textContent = text; if (button) box.lastChild.onclick = () => { put(0); again(); }; };
+  // 顺着 import 把每个脚本都越过缓存取一遍; 有一个取不到就算没好
+  const refetch = async () => { const seen = new Set(); let list = [new URL('./src/main.js', location.href)]; while (list.length) { const next = []; for (let i = 0; i < list.length; i += 8) await Promise.all(list.slice(i, i + 8).map(async u => { if (seen.has(u.href)) return; seen.add(u.href); const r = await fetch(u, { cache: 'reload' }); if (!r.ok) throw Error(u.pathname); for (const m of (await r.text()).matchAll(/(?:\bimport\s*\(?\s*|\b(?:import|export)\s+[\w$*{][\w$\s{},*]*\bfrom\s*)['"](\.[^'"]+\.js)['"]/g)) next.push(new URL(m[1], u)); })); list = next; } };
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const again = async (pause = 0) => { if (busy) return; busy = true; say('游戏文件正在更新，稍等一下，会自动重新载入…'); await wait(pause); for (let i = 0; i < 12; i++) { try { await refetch(); location.reload(); return; } catch { await wait(1500 + 500 * i); } } busy = false; say('载入失败，请检查网络后重试', true); };
+  window.sdcBootFail = () => { if (window.sdc || busy) return; const n = tries(); if (n >= 9) return say('载入失败，请检查网络后重试', true); put(n + 1); again(n ? Math.min(12000, 1500 * n) : 0); };
+  const onError = e => { if (!window.sdc && (!e.filename || e.filename.includes('/src/') || e.filename.includes('/lib/'))) window.sdcBootFail(); };
+  addEventListener('error', onError);
+  const slow = setTimeout(() => { if (!window.sdc && !busy) say('载入有点慢，还在等…', true); }, 20000);
+  const ok = setInterval(() => { if (!window.sdc) return; clearInterval(ok); clearTimeout(slow); removeEventListener('error', onError); put(0); box?.remove(); }, 200);
+})();
+</script>
+<style>#boot-fail{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#000c;color:#e8e6da;font:500 17px/1.6 system-ui,sans-serif;text-align:center;padding:24px}#boot-fail p{margin:0}#boot-fail button{min-width:180px;min-height:48px;font-size:17px;pointer-events:auto}</style>
+<script type="module">if (!window.sdcStorageBlocked) import('./src/main.js').catch(e=>{console.error(e);window.sdcBootFail?.();});</script>
+<script type="module" src="./src/viewportWatch.js"></script>
+</body>
+</html>

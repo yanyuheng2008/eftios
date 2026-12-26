@@ -1,0 +1,191 @@
+/* 改装界面 (workbenchView.js)。数值来自离线端预制体 analysis/workbench/eft/{modding_tree,editbuild_tree,modding_screen_slot}.json, 画布单位 = 1080 高的像素 */
+.wbm{position:absolute;inset:0;z-index:12;overflow:hidden;color:#f0efec;font-family:'Bender',system-ui,'PingFang SC','Microsoft YaHei',sans-serif;
+  padding:0;margin:var(--safe-t,0) var(--safe-r,0) var(--safe-b,0) var(--safe-l,0);user-select:none;-webkit-user-select:none}
+.wbm [hidden]{display:none!important}
+.wbm-view{position:absolute;left:0;top:0;transform-origin:0 0;font-size:16px}
+.wbm-view>*{position:absolute}
+.wbm-canvas{inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.wbm-canvas:active{cursor:grabbing}
+.wbm-lines{inset:0;width:100%;height:100%;pointer-events:none}
+.wbm-lines path{stroke:#cfd2cc;stroke-opacity:.55;stroke-width:1.4;fill:none}
+.wbm-lines path.on{stroke:#f2e6c5;stroke-opacity:1;stroke-width:2.4}
+.wbm-lines circle{fill:#0c0f10;stroke:#cfd2cc;stroke-width:1.4}
+.wbm-bones,.wbm-slots{left:0;top:0;width:0;height:0}
+.wbm-bone{position:absolute;left:-12.5px;top:-12.5px;width:25px;height:25px;background:center/contain no-repeat;pointer-events:none}
+.wbm-bone span{position:absolute;left:27px;top:4px;padding:1px 4px;background:#000;font-size:12px;white-space:nowrap;opacity:0}
+.wbm-bone.on span{opacity:1}
+/* 标题 / 分类开关 */
+.wbm-head{left:0;right:0;top:0;height:110px;pointer-events:none;text-align:center}
+.wbm-cap{position:absolute;top:14px;left:50%;transform:translateX(-50%);font-size:41px;line-height:45px;color:#efeede;white-space:nowrap}
+.wbm-cap i{display:inline-block;width:42px;height:42px;margin-right:5px;vertical-align:-8px;background:center/contain no-repeat}
+.wbm-sub{position:absolute;top:62px;left:50%;transform:translateX(-50%);font-size:18px;line-height:20px;white-space:nowrap;max-width:560px;overflow:hidden;text-overflow:ellipsis}
+.wbm-toggles{position:absolute;top:88px;left:50%;transform:translateX(-50%);display:flex;gap:44px;pointer-events:auto}
+.wbm button,.wbm input{all:unset;box-sizing:border-box;font-family:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#overlay.kit .wbm button{all:unset;box-sizing:border-box;font-family:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#overlay.kit .wbm button:focus-visible{outline:1px solid #c7c5b3;outline-offset:2px}
+#overlay.kit .wbm button:disabled{opacity:.35;cursor:default}
+#overlay.kit .wbm .wbm-toggle{position:relative;padding-left:25px;font-size:18px;line-height:20px;white-space:nowrap}
+.wbm-toggle:before{content:'';position:absolute;left:0;top:2px;width:16px;height:16px;border:1px solid #f0efec;box-sizing:border-box}
+.wbm-toggle[aria-pressed=true]:after{content:'';position:absolute;left:1px;top:3px;width:14px;height:14px;background:url(../assets/frontend/modding/checkmark_big.png) center/contain no-repeat}
+.wbm-money{right:25px;top:20px;font-size:18px;color:#c5c3b2}
+/* 槽位 */
+#overlay.kit .wbm .wbm-slot{position:absolute;left:0;top:0;width:87px;height:64px;display:block}
+.wbm-slot,.wbm-bone{transition:opacity .12s}
+.wbm-box,#overlay.kit .wbm .wbm-cell{position:relative;display:block;width:64px;height:64px;background:#363636;border:1px solid #495154;box-shadow:0 0 5px #000a;overflow:hidden}
+.wbm-box{position:absolute;left:0;top:0}
+.wbm-slot.empty .wbm-box{background:#1a1c1ce6}
+.wbm-slot.missing .wbm-box{border-color:#c40000;background:#3a1010e6}
+.wbm-slot[aria-expanded=true] .wbm-box{border-color:#e7e5d4}
+.wbm-slot.locked .wbm-box:after,.wbm-cell.locked:after{content:'';position:absolute;inset:0;background:#0006}
+.wbm-drop{position:absolute;left:64px;top:-1px;width:23px;height:66px;background:url(../assets/frontend/modding/button_mod_dropdown_open.png) center/contain no-repeat;opacity:.9}
+.wbm-slot[aria-expanded=true] .wbm-drop{background-image:url(../assets/frontend/modding/button_mod_dropdown_close.png)}
+.wbm-glyph{position:absolute;inset:8px 4px 2px;background:center/contain no-repeat;opacity:.75}
+.wbm-name{position:absolute;right:3px;top:1px;left:3px;font-size:11px;line-height:13px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:clip;text-shadow:0 1px 1px #000,0 0 2px #000;z-index:1}
+.wbm-box small,.wbm-cell small{position:absolute;left:3px;bottom:1px;font-size:11px;line-height:13px;text-shadow:0 1px 1px #000,0 0 2px #000;z-index:1}
+.wbm-box>i,.wbm-cell>i{position:absolute;right:1px;bottom:1px;width:19px;height:20px;background:center/contain no-repeat;z-index:1}
+.wbm .kit-pic{position:absolute;inset:11px 3px 5px}
+.wbm .kit-pic img{filter:brightness(1.25) drop-shadow(0 1px 1px #0009)}
+/* 弹出菜单: 黑底 .922, 内边距 5, 间距 5 */
+.wbm-menu{display:flex;flex-direction:column;background:#000000eb;padding:5px;box-sizing:border-box;z-index:3;min-width:220px}
+.wbm-menu-head{display:flex;gap:8px;align-items:baseline;padding:2px 2px 6px;font-size:13px;color:#c5c3b2;white-space:nowrap;overflow:hidden}
+.wbm-menu-head strong{color:#f0efec}
+.wbm-menu-head span{overflow:hidden;text-overflow:ellipsis}
+.wbm-grid{display:flex;flex-wrap:wrap;gap:5px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;min-height:64px;scrollbar-width:thin;scrollbar-color:#555 transparent}
+#overlay.kit .wbm .wbm-cell{flex:none}
+#overlay.kit .wbm .wbm-cell:hover{border-color:#9aa1a3}
+#overlay.kit .wbm .wbm-cell.picked{border-color:#e7e5d4;background:#4b4b46}
+.wbm-none{margin:auto;font-size:14px;color:#9b9c96}
+.wbm-foot{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;padding:6px 2px 2px;font-size:13px;color:#b9b9b2}
+.wbm-foot:empty{display:none}
+.wbm-foot strong{flex-basis:100%;color:#f0efec;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wbm-brief{flex-basis:100%;display:flex;flex-wrap:wrap;gap:2px 10px;margin:0}
+.wbm .plus{color:#54c1ff}.wbm .minus{color:#f04a4a}.wbm .warn{color:#f0705f}
+#overlay.kit .wbm .wbm-apply{margin-left:auto;padding:7px 18px;background:#c5c3b2;color:#101213;font-size:16px;font-weight:700;text-align:center}
+/* 左上按钮列 (ButtonsPanel 45,66 每行 150×18) */
+.wbm-ctx{left:45px;top:66px;display:grid;gap:3px;justify-items:start}
+#overlay.kit .wbm .wbm-ctx .wbm-btn{position:relative;padding-left:35px;min-width:150px;min-height:21px;font-size:16px;line-height:18px;color:#c5c3b2;white-space:nowrap;display:flex;align-items:center}
+#overlay.kit .wbm .wbm-ctx .wbm-btn:not(:disabled):hover{color:#fff}
+#overlay.kit .wbm .wbm-ctx .wbm-btn.warn{color:#f0705f}
+.wbm-ctx .wbm-btn i{position:absolute;left:7px;top:50%;width:20px;height:20px;margin-top:-10px;background:center/contain no-repeat}
+.wbm-ammo{padding-left:9px;font-size:14px;line-height:20px;color:#9b9c96}
+.wbm .wbm-name-input{width:213px;height:28px;margin:-43px 0 9px;padding:0 8px;background:#000c;border:1px solid #495154;font-size:15px;cursor:text;user-select:text;-webkit-user-select:text}
+.wbm-big{display:flex;gap:20px;padding:8px 0 0 14px}
+#overlay.kit .wbm .wbm-ctx .wbm-btn.big{width:51px;min-width:51px;padding:52px 0 0;justify-content:center;font-size:12px}
+#overlay.kit .wbm .wbm-ctx .wbm-btn.big i{left:0;top:0;width:51px;height:50px;margin:0;background-color:#0007}
+/* 属性面板 (410×290, 左下) */
+.wbm-chars{left:max(12px,calc(50% - 930px));top:min(calc(50% + 135px),calc(100% - 352px));display:flex;align-items:flex-start}
+.wbm-char-box{width:410px;min-height:290px;box-sizing:border-box;padding:13px 13px 10px;background:#000;display:grid;gap:4px;align-content:start}
+.wbm-chars.closed .wbm-char-box{display:none}
+.wbm-chars.closed{top:auto;bottom:16px}
+.wbm-char{position:relative;height:23px;display:flex;align-items:center;gap:5px;padding:0 6px 0 3px;font-size:12px;font-weight:700;box-sizing:border-box}
+.wbm-char:not(.small){border:1px solid #55595f;background:#0b0c0c}
+.wbm-char.small{height:20px;background:#111212}
+.wbm-char u{position:absolute;top:1px;bottom:1px;text-decoration:none}
+.wbm-char u.full{background:linear-gradient(90deg,#33363a,#6a6f74)}
+.wbm-char u.plus{background:url(../assets/frontend/modding/sub.png),#2f6d92}
+.wbm-char u.minus{background:url(../assets/frontend/modding/sub.png),#8f2222}
+.wbm-char u.compare{animation:wbm-blink 1s ease-in-out infinite alternate}
+@keyframes wbm-blink{from{opacity:.45}to{opacity:1}}
+.wbm-char i{position:relative;width:18px;height:18px;background:center/contain no-repeat;flex:none}
+.wbm-char span{position:relative;text-shadow:0 1px 1px #000}
+.wbm-char b{position:relative;margin-left:auto;text-shadow:0 1px 1px #000;white-space:nowrap}
+.wbm-char em{font-style:normal}
+#overlay.kit .wbm .wbm-flip{width:23px;height:66px;background:url(../assets/frontend/modding/wms_infowindow_open.png) center/contain no-repeat}
+#overlay.kit .wbm .wbm-chars.closed .wbm-flip{width:84px;height:66px;background:#000 url(../assets/frontend/modding/wms_infowindow_closed.png) right center/23px 66px no-repeat}
+.wbm-chars.closed .wbm-flip:before{content:'属性';display:block;padding:22px 0 0 14px;font-size:16px;color:#c5c3b2}
+/* 底部提示 / 返回 */
+.wbm-attention{left:50%;bottom:56px;transform:translateX(-50%);padding:9px 32px 9px 40px;background:#830808;font-size:18px;line-height:20px;white-space:nowrap}
+.wbm-ready{left:50%;bottom:56px;transform:translateX(-50%);min-width:440px;padding:10px 24px;background:#0d2413e8;border:1px solid #2f6b3a;font-size:16px;line-height:20px;box-sizing:border-box}
+.wbm-ready strong,.wbm-ready span{display:block}
+.wbm-ready span{color:#a9ada6;font-size:14px}
+.wbm-ready.bad{background:#2b0c0ce8;border-color:#830808}
+#overlay.kit .wbm .wbm-back{position:absolute;right:25px;bottom:50px;min-width:250px;height:56px;background:#c5c3b2;color:#101213;font-size:34px;font-weight:700;text-align:center;line-height:56px}
+#overlay.kit .wbm .wbm-back:hover{background:#e7e5d4}
+.wbm-msg{left:50%;bottom:132px;transform:translateX(-50%);padding:6px 18px;background:#000c;border-left:2px solid #54c1ff;font-size:16px;max-width:80%;opacity:0;transition:opacity .15s;pointer-events:none;z-index:5}
+.wbm-msg.show{opacity:1}.wbm-msg.warn{border-color:#f04a4a;color:#f3b3a9}
+.wbm-loader{left:calc(50% - 44px);top:calc(50% - 19px);width:88px;height:88px;background:url(../assets/frontend/eft/spinner_big.png) center/contain no-repeat;animation:wbm-spin 1.1s linear infinite;pointer-events:none}
+@keyframes wbm-spin{to{transform:rotate(360deg)}}
+/* 预设列表 / 缺件清单 */
+.wbm-sheet{inset:0;background:#000a;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;z-index:6}
+.wbm-sheet-box{width:min(620px,92%);max-height:86%;display:flex;flex-direction:column;gap:8px;padding:14px;box-sizing:border-box;background:#101314;border:1px solid #495154}
+.wbm-sheet-head{display:flex;justify-content:space-between;align-items:center;font-size:18px}
+#overlay.kit .wbm .wbm-sheet-head button{padding:6px 14px;border:1px solid #495154;font-size:15px}
+.wbm-sheet-list{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;display:grid;gap:5px}
+.wbm-sheet-row{display:flex;gap:6px;align-items:stretch}
+.wbm-sheet-row.part,#overlay.kit .wbm .wbm-sheet-row>button:first-child{position:relative;flex:1;display:grid;grid-template-columns:110px 1fr;align-items:center;gap:2px 10px;min-height:58px;padding:5px 10px;background:#1c2021;border:1px solid #343a3c;box-sizing:border-box}
+.wbm-sheet-row .kit-pic{position:relative;inset:auto;grid-row:1/3;width:110px;height:48px}
+.wbm-sheet-row strong{align-self:end;font-size:16px}.wbm-sheet-row small{align-self:start;font-size:13px;color:#a9ada6;grid-column:2}
+.wbm-sheet-row small.warn{color:#f0705f}
+#overlay.kit .wbm .wbm-sheet-row>button.warn{padding:0 14px;border:1px solid #6b2a24;font-size:14px}
+/* 移动端适配: 按钮加大到能用手指点 */
+.wbm.touch .wbm-ctx{left:14px;top:14px;gap:2px}
+#overlay.kit .wbm.touch .wbm-ctx .wbm-btn{min-height:36px;min-width:132px;font-size:16px;background:#0006}
+#overlay.kit .wbm.touch .wbm-ctx .wbm-btn.big{min-width:51px;background:none}
+.wbm.touch .wbm-name-input{margin:0 0 2px;height:36px;width:190px}
+#overlay.kit .wbm.touch .wbm-toggle{padding:8px 4px 8px 27px}.wbm.touch .wbm-toggle:before{top:10px}.wbm.touch .wbm-toggle[aria-pressed=true]:after{top:11px}
+.wbm.compact .wbm-head{height:92px}
+.wbm.compact .wbm-cap{top:4px;font-size:26px;line-height:32px}.wbm.compact .wbm-cap i{width:28px;height:28px}
+.wbm.compact .wbm-sub{top:35px;font-size:15px}.wbm.compact .wbm-toggles{top:52px;gap:20px}
+#overlay.kit .wbm.compact .wbm-back{right:14px;bottom:14px;min-width:150px;height:50px;font-size:24px;line-height:50px}
+.wbm.compact .wbm-chars{left:14px;top:auto;bottom:14px}.wbm.compact .wbm-char-box{padding:8px 10px;gap:2px;min-height:0;width:372px}
+.wbm.compact .wbm-char{height:21px}.wbm.compact .wbm-char.small{height:18px}
+.wbm.compact .wbm-attention{bottom:14px;font-size:15px;padding:7px 20px}.wbm.compact .wbm-ready{bottom:12px;padding:6px 18px;min-width:0;font-size:15px}
+.wbm.compact .wbm-msg{bottom:74px}.wbm.compact .wbm-money{right:16px;top:12px}
+.wbm.narrow .wbm-toggles{gap:10px}.wbm.narrow .wbm-cap{font-size:24px}.wbm.narrow .wbm-ctx{top:84px}
+.wbm.narrow.compact .wbm-ctx{grid-template-columns:auto auto;gap:2px 4px}.wbm.narrow.compact .wbm-ctx>:is(.wbm-ammo,.wbm-name-input,.wbm-big){grid-column:1/3}
+#overlay.kit .wbm.narrow.compact .wbm-ctx .wbm-btn{min-width:0;padding-right:8px}
+.wbm.narrow.compact .wbm-big{padding:2px 0 0 4px}#overlay.kit .wbm.narrow.compact .wbm-ctx .wbm-btn.big{padding-top:46px}.wbm.narrow.compact .wbm-ctx .wbm-btn.big i{height:44px;width:44px}
+.wbm.narrow.compact :is(.wbm-attention,.wbm-ready){left:112px;right:176px;bottom:12px;transform:none;padding:5px 12px;font-size:13px;line-height:17px;white-space:normal;text-align:center}
+.wbm.narrow.compact .wbm-ready span{font-size:12px}
+.wbm.tall .wbm-toggles{top:86px;font-size:16px}#overlay.kit .wbm.tall .wbm-toggle{font-size:15px}.wbm.tall .wbm-ctx{top:132px}
+.wbm.tall :is(.wbm-attention,.wbm-ready){bottom:124px;white-space:normal;width:86%;min-width:0;box-sizing:border-box;text-align:center}
+#overlay.kit .wbm.tall .wbm-back{min-width:180px}
+@media (prefers-reduced-motion:reduce){.wbm-char u.compare{animation:none}}
+/* 战局背包的物品菜单在改装时收起 (原规则写的是旧类名 .wb) */
+#overlay.kit:has(>.wbm) .pc-raid-menu{display:none!important}
+
+/* 背景: 离线端武器相机只清深度, 后面直接是菜单环境 (战局里是虚化的战场, 由 #overlay.kit 自己的 backdrop-filter 出) */
+#overlay.kit:has(>.wbm)>*:not(.wbm,[data-wb=build-market]){visibility:hidden}
+#overlay.kit:has(>.wbm[data-place=raid]){background:#05070899}
+.wbm[data-place=stash]:before{content:'';position:absolute;inset:-24px;background:linear-gradient(#0007,#0007),url('../assets/frontend/menu/env/still.jpg') center/cover no-repeat;filter:blur(9px)}
+.wbm{animation:wbm-in .18s ease-out}
+@keyframes wbm-in{from{opacity:0}to{opacity:1}}
+/* 「操作」和右键菜单 */
+.wbm-ops,.wbm-pop{display:grid;gap:1px;padding:5px;background:#000000eb;border:1px solid #495154;z-index:4;box-sizing:border-box}
+.wbm-ops{left:45px;top:94px}
+#overlay.kit .wbm :is(.wbm-ops,.wbm-pop) .wbm-btn{position:relative;display:flex;align-items:center;min-width:170px;min-height:26px;padding:0 12px 0 35px;font-size:15px;color:#c5c3b2;white-space:nowrap}
+#overlay.kit .wbm .wbm-pop .wbm-btn{min-width:96px;padding-left:12px}
+#overlay.kit .wbm :is(.wbm-ops,.wbm-pop) .wbm-btn:not(:disabled):hover{background:#c5c3b2;color:#101213}
+#overlay.kit .wbm .wbm-ops .wbm-btn.warn{color:#f0705f}
+.wbm-ops .wbm-btn i{position:absolute;left:8px;top:50%;width:20px;height:20px;margin-top:-10px;background:center/contain no-repeat}
+#overlay.kit .wbm .wbm-ctx .wbm-btn.more{min-width:0;padding:0 24px 0 9px;border:1px solid #495154;background:#0008}
+.wbm-ctx .wbm-btn.more:after{content:'';position:absolute;right:9px;top:50%;margin-top:-2px;border:4px solid transparent;border-top-color:#c5c3b2}
+.wbm.touch .wbm-ops{left:14px;top:14px;margin-top:62px}
+#overlay.kit .wbm.touch :is(.wbm-ops,.wbm-pop) .wbm-btn{min-height:58px;font-size:20px}
+#overlay.kit .wbm.touch .wbm-ctx .wbm-btn.more{min-height:58px;min-width:104px;font-size:20px;justify-content:center}
+.wbm-ghost{left:0;top:0;pointer-events:none;z-index:9;opacity:.9}
+#overlay.kit .wbm .wbm-ghost{position:absolute;border-color:#e7e5d4}
+.wbm.dragging .wbm-slot[aria-expanded=true] .wbm-box{box-shadow:0 0 0 2px #9be07a}
+.wbm.dragging .wbm-menu{opacity:.35}
+/* 打开预设 / 检视窗口 */
+.wbm-open{width:min(450px,96%);height:min(575px,94%)}.wbm-open .wbm-sheet-list{flex:1;min-height:0;grid-auto-rows:max-content;align-content:start}
+.wbm-group{margin:6px 0 0;padding:3px 8px;background:#2a2e2f;font-size:14px;font-weight:400;color:#c5c3b2}
+.wbm .wbm-find{height:32px;padding:0 10px;background:#000c;border:1px solid #495154;font-size:15px;cursor:text;user-select:text;-webkit-user-select:text}
+#overlay.kit .wbm .wbm-go{align-self:center;min-width:200px;height:42px;background:#c5c3b2;color:#101213;font-size:20px;font-weight:700;text-align:center}
+#overlay.kit .wbm .wbm-sheet-row>button.sel{background:#4b4b46;border-color:#e7e5d4}
+.wbm.touch :is(.wbm-find){height:46px;font-size:18px}#overlay.kit .wbm.touch :is(.wbm-go,.wbm-sheet-head button){min-height:58px;font-size:20px}
+/* 手机点击区 ≥ 40 像素 (画布缩放 .7 时 = 58): 勾选框看上去不变, 只放大能点的范围 */
+#overlay.kit .wbm.touch.compact .wbm-back{height:60px;line-height:60px}
+#overlay.kit .wbm.touch .wbm-toggle{padding:19px 8px 19px 31px;margin:-11px -4px;min-width:58px}
+.wbm.touch .wbm-toggle:before{left:4px;top:21px}.wbm.touch .wbm-toggle[aria-pressed=true]:after{left:5px;top:22px}
+#overlay.kit .wbm.touch .wbm-flip,#overlay.kit .wbm.touch .wbm-chars.closed .wbm-flip{min-width:58px}
+#overlay.kit .wbm.touch .wbm-apply{min-height:58px;font-size:20px}
+#overlay.kit .wbm.touch .wbm-sheet-row>button{min-height:62px}
+.bench-pick .wbm-sheet{position:absolute}#overlay.kit .bench-pick.touch .wbm-sheet-head button{min-height:44px;min-width:80px;text-align:center}
+#ho-modding{min-height:42px}
+.bench-pick .wbm-sheet{grid-template-rows:minmax(0,1fr)}.bench-pick .wbm-sheet-box{height:auto;max-height:calc(100% - 20px)}
+
+.wbm-assemble{position:absolute;left:0;top:0;z-index:7;transform-origin:top left;isolation:isolate}
+.wbm-assemble [data-pc-scroll]::-webkit-scrollbar{display:none}
+.wbm-assemble [data-pc-node="Image"] .kit-pic{inset:1px}
+.wbm-assemble .pc-action:hover>.pc-graphic{filter:brightness(1.15)}

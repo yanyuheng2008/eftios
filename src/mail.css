@@ -1,0 +1,62 @@
+/* 消息 (mailView.js)。尺寸和颜色照离线端 ChatScreen / DialogueView / AttachmentMessage new / Transfer Items Screen; --m = 窗口放大倍数 */
+.ml-layer,.ml-take,.ml-note,.ml-chip{font:14px/1.35 Bender,'Microsoft YaHei','PingFang SC',sans-serif;color:#b6b4a5}
+.ml-layer button,.ml-take button{all:unset;box-sizing:border-box;cursor:pointer;touch-action:manipulation}
+:is(.ml-layer,.ml-take) button:focus-visible,.ml-dialog:focus-visible{outline:1px solid #c5c3b2!important;outline-offset:-1px}
+.ml-layer{position:fixed;inset:0;z-index:46;--m:1}
+.ml-win{position:absolute;left:50%;bottom:calc(var(--safe-b,0px) + 17.2vh);transform:translateX(-50%);width:1140px;height:450px;max-width:calc(100vw - var(--safe-l,0px) - var(--safe-r,0px) - 16px);max-height:calc(100vh - 24px);display:grid;grid-template-columns:390px minmax(0,1fr);background:#222;box-shadow:0 0 0 1px #585d60,0 0 14px 4px #000c}
+.ml-side{position:relative;display:flex;flex-direction:column;min-height:0;background:#0d0d0e;border-right:1px solid #585d60}
+.ml-tab{position:absolute;left:-4px;top:-38px;width:201px;height:42px;display:flex;align-items:center;gap:14px;padding-left:12px;box-sizing:border-box;font-size:16px;color:#c7d3d9;background:url(../assets/frontend/messenger/Social_Tab_Backgrounds_0.png) center/100% 100% no-repeat}
+.ml-tab>i{width:26px;height:19px;background:url(../assets/frontend/messenger/Social_Tab_Icons_1.png) center/contain no-repeat}
+.ml-dialogs,.ml-msgs{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#afb9be #0a0a0a}
+.ml-dialog{position:relative;display:grid;grid-template-columns:55px minmax(0,1fr) auto 34px;align-items:center;height:56px;cursor:pointer;border-bottom:1px solid #544c4c6f}
+.ml-dialog>img{width:40px;height:40px;margin:auto;object-fit:cover}.ml-dialog>img.sys{object-fit:contain;width:36px}
+.ml-who{min-width:0;display:flex;flex-direction:column;gap:3px}.ml-who>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ml-who>strong{font-weight:400;font-size:16px;color:#c5c3b2}.ml-who>span{font-size:12px;color:#8b8a80}
+.ml-end{display:flex;flex-direction:column;align-items:flex-end;gap:5px;padding-left:8px}.ml-end time{font-size:13px;color:#82898d}.ml-marks{display:flex;gap:2px;height:17px}
+.ml-dialog[aria-pressed=true]{background:#c5c3b2}.ml-dialog[aria-pressed=true] :is(strong,span,time){color:#0b0b0b}
+.ml-new,.ml-clip{display:inline-flex;align-items:center;justify-content:center;min-width:1.5em;height:1.2em;padding:0 5px;box-sizing:border-box;font-weight:400;font-size:14px;line-height:1.2em;color:#000;background:#8de736}
+.ml-clip{background:#c5c3b2}.ml-clip::after{content:'';width:1em;height:1em;margin-left:3px;background:url(../assets/frontend/messenger/icon_attachment.png) center/contain no-repeat;filter:brightness(0)}
+.ml-dialog[aria-pressed=true] .ml-clip{box-shadow:0 0 0 1px #0006}
+.ml-layer .ml-more{align-self:stretch;width:34px;background:url(../assets/frontend/messenger/options_icon.png) center/18px no-repeat;opacity:.7}.ml-more.pinned{background-image:url(../assets/frontend/messenger/icon_unpin_msg.png)!important;opacity:1!important}.ml-dialog[aria-pressed=true] .ml-more{filter:brightness(0)}
+.ml-menu{position:absolute;z-index:3;min-width:130px;background:#0d0e0f;box-shadow:0 0 0 1px #585d60,0 4px 14px #000}.ml-layer .ml-menu>button{display:block;width:100%;padding:11px 16px;color:#c5c3b2}
+.ml-chat{display:flex;flex-direction:column;min-width:0;min-height:0}
+.ml-cap{flex:none;height:34px;display:flex;align-items:center;gap:7px;padding-left:9px;background:#191b1b;box-shadow:inset 0 0 0 1px #585d60;cursor:default}.ml-cap>i{width:16px;height:15px;background:url(../assets/frontend/messenger/Social_Header_Icons_1.png) center/contain no-repeat}.ml-cap>strong{flex:1;font-weight:400;font-size:16px;color:#b6b4a5}
+.ml-layer .ml-x{width:54px;align-self:stretch;background:url(../assets/frontend/messenger/close_window_x.png) center/10px 12px no-repeat,url(../assets/frontend/messenger/close_button.png) right center/54px 100% no-repeat}
+.ml-msgs{padding:4px 14px 12px;background:#000;display:flex;flex-direction:column;gap:8px}
+.ml-day{display:flex;align-items:center;gap:12px;margin:8px 0 2px;font-size:13px;color:#82898d}.ml-day::before,.ml-day::after{content:'';flex:1;height:1px;background:#82898d55}
+.ml-msg{position:relative;flex:none;align-self:flex-start;max-width:calc(100% - 40px);min-width:220px;box-sizing:border-box;padding:11px 46px 12px 15px;background:#191b1b url(../assets/frontend/messenger/Arena_Social_Chat_Message_Markers_0.png) left top/38px no-repeat}
+.ml-msg>strong{display:block;margin-bottom:4px;font-weight:400;color:#fff}.ml-msg>p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;color:#a0aab4}.ml-msg>time{position:absolute;right:10px;bottom:10px;font-size:12px;color:#595e61}
+.ml-msg.sys{align-self:flex-end;background:#2a1d00}.ml-msg.sys>p{color:#c3cdd3}
+.ml-att{display:flex;align-items:center;gap:10px;margin:10px -31px 16px 0;min-height:34px;padding-left:8px;background:#000}.ml-att>i{position:relative;flex:none;width:34px;height:30px;background:url(../assets/frontend/messenger/icon_system_big.png) center/contain no-repeat}
+.ml-att>i::after{content:'';position:absolute;right:-5px;bottom:-3px;width:18px;height:18px;background:url(../assets/frontend/messenger/icon_attachment.png) center/contain no-repeat}
+.ml-label{flex:1;min-width:0;font-size:18px;line-height:1.2;color:#c5c3b2}.ml-label>small{margin-left:10px;font-size:13px;opacity:.75}
+.ml-att.task{background:#b6b4a68d}.ml-att.task>i{background-image:url(../assets/frontend/messenger/tab_icon_tasks_selected.png);background-size:24px}.ml-att.task>i::after{filter:brightness(0)}.ml-att.task .ml-label{color:#000}
+.ml-label>.ml-time{margin-left:10px;font-size:13px;white-space:nowrap;opacity:.85}
+.ml-att>em{padding:0 14px;font-style:normal;font-size:16px;color:#fff;white-space:nowrap}
+.ml-layer .ml-get{flex:none;min-width:120px;height:34px;padding:0 16px;text-align:center;font-size:18px;color:#0a0b0b;background:#c9c6b1 url(../assets/frontend/messenger/Button.png) center/100% 100%;box-shadow:0 0 0 1px #0008}
+.ml-foot{flex:none;height:56px;background:#1e1e1e;box-shadow:inset 0 0 0 1px #585d60}.ml-layer .ml-all{width:100%;height:100%;text-align:center;font-size:20px;color:#e7e5d4}.ml-layer .ml-all:disabled{color:#c5c3b24d;cursor:default}
+.ml-empty,.ml-none{margin:auto;padding:26px;text-align:center;color:#8d9599}.ml-none>strong{font-weight:700;font-size:21px}.ml-none>p{margin:8px 0 0}
+/* 角标和单独的按钮 */
+.ml-badge{position:absolute;right:0;bottom:100%;display:flex;gap:3px;font-style:normal;pointer-events:none}.ml-badge[hidden]{display:none}.ml-badge>b{font-size:var(--b,16px)}
+.ml-tab-btn{overflow:visible!important}
+button.ml-chip{all:unset;position:relative;box-sizing:border-box;display:inline-flex;align-items:center;gap:8px;cursor:pointer;touch-action:manipulation;pointer-events:auto}.ml-chip>.ml-badge{position:static}
+.ml-chip::before{content:'';width:1.4em;height:1.4em;background:url(../assets/frontend/messenger/icon_messenger_selected.png) center/contain no-repeat;opacity:.8}
+#overlay.pc-trading>.ml-chip{--k:min(100vw / 1920,100vh / 1080);position:absolute;top:calc(6*var(--k));right:calc((100vw - 1920*var(--k))/2 + 250*var(--k));height:max(34*var(--k),24px);padding:0 calc(14*var(--k));font-size:max(18*var(--k),12px);color:#c5c3b2;z-index:5}
+#menu.mm .mm-corner .ml-chip{padding:.3em .7em;min-height:30px;font-size:14px;color:#c5c3b2}
+/* 来信提示 */
+button.ml-note{all:unset;box-sizing:border-box;position:fixed;right:var(--safe-r,0px);bottom:calc(var(--safe-b,0px) + 122px);z-index:69;width:500px;max-width:88vw;min-height:52px;display:flex;align-items:center;padding:8px 15px 8px 46px;font:16px/1.35 Bender,'Microsoft YaHei',sans-serif;color:#fff;background:#000000c9 url(../assets/frontend/messenger/notification_icon_alert_green.png) 9px center/28px no-repeat;cursor:pointer;transform:translateX(105%);transition:transform .3s}.ml-note.on{transform:none!important}
+/* 收取附件: 1920×1080 参考画布, --t = 小屏上字和按钮放大 */
+.ml-take{position:fixed;inset:0;z-index:47;background:#080a09;padding:var(--safe-t,0px) var(--safe-r,0px) var(--safe-b,0px) var(--safe-l,0px);box-sizing:border-box}
+.ml-left,.ml-right{position:absolute;top:90px;bottom:calc(40px + 84px*var(--t,1));width:632px}.ml-left{left:44px}.ml-right{right:44px}
+.ml-head{position:absolute;left:0;bottom:100%;min-width:133px;height:calc(22px*var(--t,1));padding:0 26px 0 9px;box-sizing:border-box;font-size:calc(15px*var(--t,1));line-height:calc(22px*var(--t,1));color:#c7d3d9;background:url(../assets/frontend/messenger/header_panel.png) center/100% 100% no-repeat}
+.ml-money{position:absolute;right:0;bottom:calc(100% + 4px);font-size:calc(17px*var(--t,1));color:#e7e5d4}
+.ml-warn{position:absolute;left:50%;top:90px;transform:translateX(-50%);min-width:calc(315px*var(--t,1));max-width:540px;box-sizing:border-box;padding:10px 20px;text-align:center;font-size:calc(21px*var(--t,1));color:#000;background:#ff7c1799;white-space:nowrap}.ml-warn[hidden]{display:none}.ml-warn>b{display:block;font-weight:400;font-size:calc(31px*var(--t,1));color:#180100}
+.ml-grid{position:absolute;inset:0;background:#0000007f;box-shadow:0 0 0 1px #52595a,0 0 0 5px #0006}
+.ml-take .pc-goods .pc-cell-cur,.ml-take .pc-goods .pc-cell-num{display:none}
+.ml-hint{position:absolute;left:44px;right:44px;bottom:calc(8px + 84px*var(--t,1));margin:0;text-align:center;font-size:calc(15px*var(--t,1));color:#82898d}
+.ml-take .ml-big{position:absolute;bottom:22px;height:calc(56px*var(--t,1));min-width:calc(250px*var(--t,1));padding:0 30px;text-align:center;font-size:calc(30px*var(--t,1));color:#0a0b0b;background:#c9c6b1 url(../assets/frontend/messenger/Button.png) center/100% 100%}
+.ml-take .ml-receive{left:50%;transform:translateX(-50%);min-width:calc(300px*var(--t,1))}.ml-take .ml-done{right:44px}.ml-take .ml-big:disabled{opacity:.3;cursor:default}
+@media(hover:hover){.ml-dialog:not([aria-pressed=true]):hover{background:#1c1e1f}.ml-layer .ml-menu>button:hover{background:#c5c3b2;color:#000}.ml-layer .ml-more:hover{opacity:1}.ml-layer :is(.ml-get,.ml-all):not(:disabled):hover,.ml-take .ml-big:not(:disabled):hover{filter:brightness(1.12)}.ml-layer .ml-all:not(:disabled):hover{background:#c5c3b2;color:#000}}
+/* 平板 / 手机: 比离线端的占比小, 字不缩 */
+@media(max-width:1300px){.ml-win{width:min(900px,calc(100vw - 60px));height:min(440px,calc(100vh - 150px));grid-template-columns:300px minmax(0,1fr);bottom:auto;top:52%;transform:translate(-50%,-50%)}.ml-dialog{grid-template-columns:50px minmax(0,1fr) auto 38px}}
+@media(max-height:520px){.ml-win{width:min(740px,calc(100vw - var(--safe-l,0px) - var(--safe-r,0px) - 24px));height:calc(100vh - 64px);grid-template-columns:236px minmax(0,1fr);top:calc(50% + 14px)}.ml-dialog{height:52px;grid-template-columns:44px minmax(0,1fr) auto 36px}.ml-dialog>img{width:34px;height:34px}.ml-who>strong{font-size:15px}.ml-foot{height:44px}.ml-msgs{padding:2px 10px 10px}.ml-msg{max-width:calc(100% - 12px)}.ml-label{font-size:16px}.ml-layer .ml-get{min-width:88px;font-size:16px}button.ml-note{width:330px;font-size:13px;min-height:44px;bottom:calc(var(--safe-b,0px) + 64px)}}
+@media(max-width:620px){.ml-win{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);height:calc(100vh - 140px)}.ml-dialogs{max-height:112px}.ml-side{border:0;border-bottom:1px solid #585d60}}

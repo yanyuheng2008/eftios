@@ -1,0 +1,23 @@
+=maps/factory4_day
+cover_pc.bin	1516237	F3I7l6sl
+cover_pc.json	142002	eElK8-a2
+cover_pc_inst.bin	1491120	c5jLPxTn
+door_pc.bin	25090	pXSWXP5D
+door_pc.json	3956	aNjV-2bL
+door_pc_ball.bin	2176	501wCQaX
+door_pc_inst.bin	6612	zlVSRmsA
+isles.json	99	ujT_GVyV
+lamps.gi.bin	7905135	wST9l-RX
+lighting.json	1424	9NNG__i0
+lights.json	84649	NHZapLI0
+loot.json	313144	-MeGv353
+manifest.json	1187	f8OFFpLL
+nav.bin	1302144	5PfOrmfN
+pick.json	28800	52OKFiSU
+shot_pc.bin	10396364	sSDxHw1Q
+shot_pc.json	181181	GKzmuBFQ
+shot_pc_ball.bin	618428	k2PaVYOP
+shot_pc_inst.bin	1880012	deZafY65
+sky.jpg	76582	qqBJdGIP
+spawns.json	4789	z9GNKVdJ
+surface.json	749583	IyloobML

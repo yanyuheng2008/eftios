@@ -1,0 +1,22 @@
+/* 战局结束界面 (resultView.js) 和死亡黑屏 (deathcam.js)。版式来自离线端 SessionEndUIScene，这里只补交互和几处小屏处理 */
+#blackscreen{position:fixed;inset:0;z-index:60;background:#000;pointer-events:none}
+#blackscreen[hidden]{display:none}
+#deathpanel{position:fixed;inset:0;z-index:61;pointer-events:none;padding:var(--safe-t) var(--safe-r) var(--safe-b) var(--safe-l);font-family:Bender,'Microsoft YaHei','PingFang SC',sans-serif}
+#deathpanel .pc-stage{background:none;overflow:visible}
+#deathpanel .pc-text{white-space:nowrap;overflow:visible}
+#menu.mm.rs .pc-stage{background:none}
+.rs .pc-text{white-space:nowrap;overflow:visible}
+.rs [data-pc-node=Note]>.pc-text,.rs .rs-note .pc-text{white-space:pre-wrap;overflow:hidden}
+.rs .rs-note .pc-text{text-overflow:ellipsis}
+.rs .rs-scroll{overflow:hidden auto!important;pointer-events:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.rs .rs-scroll::-webkit-scrollbar{display:none}
+.rs .rs-grow{transform-origin:0 50%;animation:rs-grow .9s ease-out both}
+@keyframes rs-grow{from{transform:scaleX(0)}}
+.rs .rs-ask{position:absolute;inset:0;display:grid;place-items:center;background:#000a;pointer-events:auto}
+.rs .rs-ask>div{max-width:760px;padding:34px 44px;background:#0d0f0ef5;border:1px solid #4a4d48;text-align:center;font-size:26px;line-height:1.5;white-space:pre-line}
+.rs .rs-ask button{min-width:200px;margin:26px 12px 0;padding:12px 24px;font:400 26px/1.2 Bender,'Microsoft YaHei',sans-serif;color:#e7e5d4;background:#1b1e1c;border:1px solid #5b5e57;cursor:pointer}
+.rs .rs-ask button:hover,.rs .rs-ask button:focus-visible{color:#000;background:#c5c3b2}
+/* 场景里的先后: 等级栏 → 名字 / 状态 → 人物。人物要盖住等级栏的半透明底 (否则脸上一块方形暗影)，但名字和状态的字留在人物上面，看得清 */
+.rs [data-pc-node=PlayerModelView]{z-index:-1}
+.rs [data-pc-node="Level Panel"]{z-index:-2}
+.rs #heal-all::after{content:"";position:absolute;inset:-16px -10px}

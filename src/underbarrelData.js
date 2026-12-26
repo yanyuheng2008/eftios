@@ -1,0 +1,245 @@
+// Generated from local 1.0.6.5 TestItemTemplates, registered items only. No new items or loot.
+export const tubes = {
+ "62e7e7bbe6da9612f743f1e0": {
+  "hosts": [
+   "5bf3e0490db83400196199af",
+   "5ac4cd105acfc40016339859",
+   "59ff346386f77477562ff5e2",
+   "5ab8e9fcd8ce870019439434",
+   "5ac66d2e5acfc43b321d4b53",
+   "5bf3e03b0db834001d2c4a9c",
+   "6499849fc93611967b034949",
+   "59e6152586f77473dc057aa1",
+   "689166b6c2d6fa42e7044756",
+   "ak74n",
+   "akm",
+   "5abcbc27d8ce8700182eceeb",
+   "59e6687d86f77411d949b251",
+   "5a0ec13bfcdbcb00165aa685",
+   "5ac66cb05acfc40198510a10"
+  ],
+  "ammo": [
+   "5656eb674bdc2d35148b457c"
+  ],
+  "linked": "639af924d0446708ee62294e",
+  "coi": 0.7,
+  "rpm": 30,
+  "zero": 25,
+  "stats": {
+   "ergo": -35,
+   "recoil": -8
+  },
+  "conflicts": [
+   "5c7fc87d2e221644f31c0298",
+   "5cda9bcfd7f00c0c0b53e900",
+   "59f8a37386f7747af3328f06",
+   "5a7dbfc1159bd40016548fde",
+   "619386379fb0c665d5490dbe",
+   "5c87ca002e221600114cb150",
+   "588226d124597767ad33f787",
+   "588226dd24597767ad33f789",
+   "588226e62459776e3e094af7",
+   "588226ef24597767af46e39c",
+   "59fc48e086f77463b1118392",
+   "5fce0cf655375d18a253eff0",
+   "5cf4fb76d7f00c065703d3ac",
+   "5b057b4f5acfc4771e1bd3e9",
+   "5c791e872e2216001219c40a",
+   "558032614bdc2de7118b4585",
+   "58c157be86f77403c74b2bb6",
+   "58c157c886f774032749fb06",
+   "5f6340d3ca442212f4047eb2",
+   "591af28e86f77414a27a9e1d",
+   "5c1cd46f2e22164bef5cfedb",
+   "5c1bc4812e22164bef5cfde7",
+   "5c1bc5612e221602b5429350",
+   "5c1bc5af2e221602b412949b",
+   "5c1bc5fb2e221602b1779b32",
+   "5c1bc7432e221602b412949d",
+   "5c1bc7752e221602b1779b34",
+   "615d8fd3290d254f5e6b2edc",
+   "5fc0f9b5d724d907e2077d82",
+   "5fc0f9cbd6fa9c00c571bb90",
+   "57cffb66245977632f391a99",
+   "57cffcd624597763133760c5",
+   "57cffcdd24597763f5110006",
+   "57cffce524597763b31685d8",
+   "5b237e425acfc4771e1be0b6",
+   "5cf656f2d7f00c06585fb6eb",
+   "5d4aab30a4b9365435358c55",
+   "5a9d6d13a2750c00164f6b03",
+   "5a9d6d21a2750c00137fa649",
+   "59e0bed186f774156f04ce84",
+   "5b7be4895acfc400170e2dd5",
+   "5cf4e3f3d7f00c06595bc7f0",
+   "5648ae314bdc2d3d1c8b457f",
+   "5d2c829448f0353a5c7d6674",
+   "5b800e9286f7747a8b04f3ff",
+   "5b80242286f77429445e0b47",
+   "59fb375986f7741b681b81a6",
+   "57cff947245977638e6f2a19",
+   "57cffd8224597763b03fc609",
+   "57cffddc24597763133760c6",
+   "57cffe0024597763b03fc60b",
+   "57cffe20245977632f391a9d",
+   "5c9a07572e221644f31c4b32",
+   "5c9a1c3a2e2216000e69fb6a",
+   "5c9a1c422e221600106f69f0",
+   "5f6331e097199b7db2128dc2",
+   "5c17664f2e2216398b5a7e3c",
+   "5efaf417aeb21837e749c7f2",
+   "64806bdd26c80811d408d37a",
+   "64807a29e5ffe165600abc97",
+   "65169d5b30425317755f8e25",
+   "648067db042be0705c0b3009",
+   "655df24fdf80b12750626d0a",
+   "655dccfdbdcc6b5df71382b6",
+   "651a8bf3a8520e48047bf708",
+   "651a8e529829226ceb67c319",
+   "661e52415be02310ed07a07a",
+   "661e52b5b099f32c28003586",
+   "661e52e29c8b4dadef008577",
+   "661e53149c8b4dadef008579",
+   "665d5d9e338229cfd6078da1",
+   "665edce564fb556f940ab32a"
+  ],
+  "timing": {
+   "into": 0.6667,
+   "out": 0.6667,
+   "load": 2.5,
+   "fire": 0.2
+  },
+  "positions": {
+   "5bf3e0490db83400196199af": 1,
+   "5ac4cd105acfc40016339859": 1,
+   "59ff346386f77477562ff5e2": 1,
+   "5ab8e9fcd8ce870019439434": 1,
+   "5ac66d2e5acfc43b321d4b53": 1,
+   "5bf3e03b0db834001d2c4a9c": 1,
+   "6499849fc93611967b034949": 1,
+   "59e6152586f77473dc057aa1": 1,
+   "689166b6c2d6fa42e7044756": 1,
+   "ak74n": 1,
+   "akm": 1,
+   "5abcbc27d8ce8700182eceeb": 1,
+   "59e6687d86f77411d949b251": 1,
+   "5a0ec13bfcdbcb00165aa685": 1,
+   "5ac66cb05acfc40198510a10": 1
+  }
+ },
+ "6357c98711fb55120211f7e1": {
+  "hosts": [
+   "55d3632e4bdc2d972f8b4569",
+   "68a63ac58e1fe612970728f2",
+   "63d3ce0446bd475bcb50f55f"
+  ],
+  "ammo": [
+   "5ede474b0c226a66f5402622",
+   "5ede475b549eed7c6d5c18fb",
+   "5ede4739e0350d05467f73e8",
+   "5f0c892565703e5c461894e9",
+   "5ede47405b097655935d7d16",
+   "5ede475339ee016e8c534742"
+  ],
+  "linked": "639c3fbbd0446708ee622ee9",
+  "coi": 0.6,
+  "rpm": 30,
+  "zero": 25,
+  "stats": {
+   "ergo": -41,
+   "recoil": -10
+  },
+  "conflicts": [
+   "637f57a68d137b27f70c4968",
+   "638f2003bbd47aeb9e0ff637",
+   "638f1ff84822287cad04be9d",
+   "6396aaa9a52ace83df0840ab",
+   "5c9a26332e2216001219ea70",
+   "5ea16acdfadf1d18c87b0784",
+   "5ea16ada09aa976f2e7a51be",
+   "637f57b78d137b27f70c496a",
+   "637f57c532b66e7e320a6676",
+   "637f57d2f5ef8c33840d36c4",
+   "5d4405f0a4b9361e6a4e6bd9",
+   "5c78f2792e221600106f4683",
+   "5c78f26f2e221601da3581d1",
+   "5c78f2612e221600114c9f0d",
+   "5c78f2492e221600114c9f04",
+   "6034e3e20ddce744014cb878",
+   "6034e3d953a60014f970617b",
+   "5c6d5d8b2e221644fc630b39",
+   "6034e3cb0ddce744014cb870",
+   "637f589af5ef8c33840d36d3",
+   "63969c9019971040b005049b",
+   "6087e0336d0bd7580617bb7a",
+   "595cfa8b86f77427437e845b",
+   "595cf16b86f77427440c32e2",
+   "5b2cfa535acfc432ff4db7a0",
+   "619b5db699fb192e7430664f",
+   "5c0e2f5cd174af02a012cfc9",
+   "59c1383d86f774290a37e0ca",
+   "63888bbd28e5cc32cc09d2b6",
+   "68a641452258a88280055616",
+   "68a63cb3e1fb670852024664",
+   "68a6413b54ef229c4d089238",
+   "68a63ce2e1fb670852024667",
+   "68caac360bfe742288085e16",
+   "68caac28f42a4476cf0be2ac",
+   "68cc2ae66e59cb54f4054f47",
+   "6895bd19d55f0ebf6a0c0306",
+   "68a5dc0c2cd64a8b58023b87",
+   "68a7000d7708ac5120060527",
+   "68a6fff085a17dc1cb008066",
+   "68c1707983e2d814b0093f7e",
+   "68c170e383e2d814b0093f87",
+   "640b20359ab20e15ee445fa9",
+   "63f4ba71f31d4a33b87bd046",
+   "68a6f3b27279296357007cd7",
+   "68a6fbb07279296357007ce2",
+   "68a6fbfdd31595bb360c73bd",
+   "68a5dc4eed35a7eac1048ff6"
+  ],
+  "timing": {
+   "into": 0.6667,
+   "out": 0.6667,
+   "load": 3.6667,
+   "fire": 0.2
+  },
+  "positions": {
+   "55d3632e4bdc2d972f8b4569": 2,
+   "68a63ac58e1fe612970728f2": 2,
+   "63d3ce0446bd475bcb50f55f": 2
+  }
+ }
+};
+// Template entries on host parts, independent of the launchers' own exclusions.
+export const launcherExclusions = [
+ [
+  "64807a29e5ffe165600abc97",
+  "62e7e7bbe6da9612f743f1e0"
+ ],
+ [
+  "64806bdd26c80811d408d37a",
+  "62e7e7bbe6da9612f743f1e0"
+ ],
+ [
+  "648067db042be0705c0b3009",
+  "62e7e7bbe6da9612f743f1e0"
+ ],
+ [
+  "647dd2b8a12ebf96c3031655",
+  "62e7e7bbe6da9612f743f1e0"
+ ],
+ [
+  "63f4ba71f31d4a33b87bd046",
+  "6357c98711fb55120211f7e1"
+ ],
+ [
+  "687128c4505fed5f370b1625",
+  "62e7e7bbe6da9612f743f1e0"
+ ],
+ [
+  "647def638295ebcb5b02f05b",
+  "6357c98711fb55120211f7e1"
+ ]
+];

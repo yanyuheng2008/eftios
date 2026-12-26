@@ -1,0 +1,148 @@
+/* 手机布局（mobileRaidLayout.js）：真实 CSS 像素，默认「中等」密度（一格 30–38 px、按钮 36 px），设置「背包界面大小」按 --ui 整体缩放。
+   素材与 PC 版相同（Tab Bar、SlotViewHeader、grid_cell、Slot Panel、搜索按钮、ItemContextMenu）。装备栏用原版 Gear Panel 整体缩放
+   （--gk / --ek），里面的文字按缩放倒数放大，保证手机上可读。 */
+/* 底色同 PC 版（pcRaid.css 开头）：后面是糊掉的战场，只有各栏自己盖一层黑 0.498 */
+#overlay.kit.m-raid{background:none;-webkit-backdrop-filter:blur(max(4px,.83vw));backdrop-filter:blur(max(4px,.83vw))}
+/* 面板铺到屏幕最底下（系统横条压在面板上），内容用 --safe-b 让开 */
+#overlay.kit .m-raid-stage{--ui:1;--btn:calc(36px * var(--ui));--pb:calc(6px + var(--safe-b,0px));height:calc(100% + var(--safe-b,0px));max-height:none;margin-bottom:calc(-1 * var(--safe-b,0px));padding:0;grid-template-rows:calc(42px * var(--ui)) minmax(0,1fr);background:none;font-family:Bender,'Microsoft YaHei',sans-serif}
+/* 顶栏 = PC Tab Bar；「装备 / 随身」两个页签用原版 tab 底、轮廓与遮罩 */
+#overlay.kit .m-raid-stage>.kit-header{height:calc(42px * var(--ui));gap:calc(5px * var(--ui));padding:0 4px;border:0;align-items:center;background:var(--pc-tab-bar) 0 0/100% 100%}
+#overlay.kit .m-raid-stage .kit-header :is(.kit-toggle,.kit-tab){position:relative;align-self:flex-end;height:var(--btn);min-height:0;min-width:calc(76px * var(--ui));margin:0;
+  padding:0 calc(26px * var(--ui)) 0 calc(10px * var(--ui));border:0;border-radius:0;justify-content:flex-start;color:#c5c3b2;font:calc(14px * var(--ui))/1 Bender,'Microsoft YaHei',sans-serif;
+  letter-spacing:0;text-shadow:none;background:var(--pc-tab-fill) 0 0/80px 100% repeat-x;-webkit-mask-box-image:var(--pc-tab-mask) 0 36 0 13 / 0 36px 0 13px stretch}
+#overlay.kit .m-raid-stage .kit-header :is(.kit-toggle,.kit-tab)::after{content:'';position:absolute;inset:0;pointer-events:none;
+  border-style:solid;border-width:0 33px 0 9px;border-image:var(--pc-tab-outline) 0 33 0 9 stretch}
+#overlay.kit .m-raid-stage .kit-header .kit-tab,
+#overlay.kit .m-raid-stage:not(.show-gear) .kit-header .kit-toggle[data-cmd=pack],
+#overlay.kit .m-raid-stage.show-gear .kit-header .kit-toggle[data-cmd=gear]{color:#000;background-image:var(--pc-tab-on-fill)}
+#overlay.kit .m-raid-stage .kit-header .kit-tab::after,
+#overlay.kit .m-raid-stage:not(.show-gear) .kit-header .kit-toggle[data-cmd=pack]::after,
+#overlay.kit .m-raid-stage.show-gear .kit-header .kit-toggle[data-cmd=gear]::after{border-image-source:var(--pc-tab-on-outline)}
+#overlay.kit .m-raid-stage .kit-tab .kit-title{font:calc(14px * var(--ui))/1 Bender,'Microsoft YaHei',sans-serif;letter-spacing:0}
+#overlay.kit .m-raid-stage .kit-tab .kit-gear-icon{width:calc(16px * var(--ui));height:calc(16px * var(--ui))}
+#overlay.kit[data-mode=loot] .m-raid-stage .kit-header .kit-tab{display:none}
+#overlay.kit[data-mode=loot] .m-raid-stage .kit-header .kit-toggle,
+#overlay.kit[data-mode=loot] .m-raid-stage .kit-header.choosing .kit-toggle{display:inline-flex}
+/* 三栏时装备和随身同时显示，不需要页签；改成和背包模式一样的「装备」标签 */
+#overlay.kit[data-mode=loot] .m-raid-stage.m-three .kit-header .kit-toggle,#overlay.kit[data-mode=loot] .m-raid-stage.using-box .kit-header .kit-toggle{display:none}
+#overlay.kit[data-mode=loot] .m-raid-stage.m-three .kit-header .kit-tab{display:flex}
+#overlay.kit .m-raid-stage .kit-header.choosing .kit-stats{display:flex}
+#overlay.kit .m-raid-stage .kit-header.choosing .kit-sort{display:inline-flex}
+#overlay.kit .m-raid-stage .kit-header.choosing .kit-tab{display:flex}
+#overlay.kit[data-mode=loot] .m-raid-stage:not(.m-three) .kit-header.choosing .kit-tab{display:none}
+#overlay.kit .m-raid-stage .kit-stats{gap:calc(8px * var(--ui));text-shadow:0 1px 2px #000,0 0 4px #000a}
+#overlay.kit .m-raid-stage .kit-stat b,#overlay.kit .m-raid-stage .kit-money{font:calc(13px * var(--ui))/1 Bender,'Microsoft YaHei',sans-serif}
+#overlay.kit .m-raid-stage .kit-stat .kit-icon,#overlay.kit .m-raid-stage .kit-stat .kit-sil.atlas{width:calc(14px * var(--ui));height:calc(14px * var(--ui))}
+@media (max-width:700px){#overlay.kit .m-raid-stage .kit-money,#overlay.kit .m-raid-stage .kit-meter{display:none}}
+#overlay.kit .m-raid-stage :is(.kit-header,.kit-bar) :is(.kit-sort,.kit-close,.kit-take){height:var(--btn);min-height:0;padding:0 calc(10px * var(--ui));border:0;border-radius:0;flex:none;
+  color:#c7d3d9;font:calc(14px * var(--ui))/1 Bender,'Microsoft YaHei',sans-serif;letter-spacing:0;background:#1a1e20;box-shadow:inset 0 0 0 1px #4f5658}
+#overlay.kit .m-raid-stage :is(.kit-sort,.kit-close,.kit-take):active{background:#3a4144}
+
+/* 栏位：三栏 = 装备 | 随身 | 对方；两栏 = 自己（随身 / 装备页签）| 对方；只开背包 = 装备 | 随身。列宽由 fit() 写在 grid-template-columns */
+#overlay.kit .m-raid-stage>.kit-content{display:grid;gap:6px;padding:4px 0 0;grid-template-rows:minmax(0,1fr);min-height:0}
+#overlay.kit .m-raid-stage .kit-pane{min-width:0;min-height:0;background:#0000007f;box-shadow:0 0 0 1px #c3ccd024}
+#overlay.kit[data-mode=bag] .m-raid-stage [data-pane=gear],#overlay.kit .m-raid-stage [data-pane=box]{grid-column:1;grid-row:1}
+#overlay.kit[data-mode=bag] .m-raid-stage [data-pane=pack]{grid-column:2;grid-row:1}
+#overlay.kit[data-mode=loot] .m-raid-stage :is([data-pane=gear],[data-pane=pack]){grid-column:1;grid-row:1}
+#overlay.kit[data-mode=loot] .m-raid-stage [data-pane=other]{grid-column:2;grid-row:1}
+#overlay.kit[data-mode=loot] .m-raid-stage:not(.m-three):not(.show-gear) [data-pane=gear],
+#overlay.kit[data-mode=loot] .m-raid-stage:not(.m-three).show-gear [data-pane=pack],
+#overlay.kit[data-mode=loot] .m-raid-stage:not(.m-three).using-box [data-pane=pack]{display:none}
+#overlay.kit[data-mode=loot] .m-raid-stage.m-three [data-pane=gear]{grid-column:1}
+#overlay.kit[data-mode=loot] .m-raid-stage.m-three [data-pane=pack]{grid-column:2}
+#overlay.kit[data-mode=loot] .m-raid-stage.m-three [data-pane=other]{grid-column:3}
+#overlay.kit[data-mode=loot] .m-raid-stage.m-three.using-box [data-pane=gear]{display:none}
+#overlay.kit .m-raid-stage [data-pane=box]{z-index:2;background:#0b0e0ff2}
+#overlay.kit .m-raid-stage .kit-scroll{padding:6px 6px var(--pb);scrollbar-width:thin;scrollbar-color:#7e888c #000}
+#overlay.kit .m-raid-stage .kit-scroll::-webkit-scrollbar{width:8px;height:8px}
+#overlay.kit .m-raid-stage .kit-scroll::-webkit-scrollbar-thumb{background:#7e888c}
+#overlay.kit .m-raid-stage [data-pane=gear]::before{display:none}
+#overlay.kit .m-raid-stage [data-pane=gear]>.kit-scroll{display:block;padding:6px 6px var(--pb)}
+#overlay.kit .m-raid-stage.m-tight [data-pane=other]>.kit-scroll{overflow-x:auto}
+
+/* 原版 Gear Panel / Gear Panel Template 整体缩放；槽名条与卡片文字按缩放倒数放大 */
+.m-gear{position:relative;margin:calc(10px * var(--ui)) auto 0;width:calc(494px * var(--gk));height:calc(650px * var(--gk))}
+.m-gear.enemy{width:calc(494px * var(--ek));height:calc(650px * var(--ek))}
+#overlay.kit .m-gear>.pc-source-gear{position:absolute;left:0;top:0;display:block;max-height:none;margin:0;transform:scale(var(--gk));transform-origin:0 0}
+#overlay.kit .m-gear.enemy>.pc-source-gear{transform:scale(var(--ek))}
+#overlay.kit .m-raid-stage .kit-gear::before{display:none}
+#overlay.kit .m-raid-stage .kit-gear>.pc-node{position:absolute}
+.m-gear{--k:var(--gk)}.m-gear.enemy{--k:var(--ek)}
+#overlay.kit .m-gear [data-pc-node=SlotViewHeader]{height:min(38px,calc(15px * var(--ui) / var(--k)))!important;top:calc(-2px - min(38px,calc(15px * var(--ui) / var(--k))))!important}
+#overlay.kit .m-gear [data-pc-node=SlotViewHeader] [data-pc-node=SlotName]{height:100%!important;top:0!important}
+#overlay.kit .m-gear [data-pc-node=SlotName]{left:0!important;width:100%!important}
+#overlay.kit .m-gear [data-pc-node=SlotName]>.pc-text{font-size:calc(10px * var(--ui) / var(--k))!important;align-items:center;white-space:nowrap;overflow:visible;padding-left:calc(3px / var(--k))}
+#overlay.kit .m-gear [data-pc-node=ArrowHolder]{display:none}
+#overlay.kit .m-raid-stage .m-gear .kit-slot .kit-name{font-size:calc(var(--fs) / var(--k));top:calc(2px / var(--k));right:calc(3px / var(--k))}
+#overlay.kit .m-raid-stage .m-gear .kit-slot>b{font-size:calc(var(--fs) * 1.1 / var(--k));bottom:calc(2px / var(--k));right:calc(3px / var(--k))}
+#overlay.kit .m-raid-stage .m-gear .kit-slot.worn-look .kit-name{font-size:calc(var(--fs) / var(--k))}
+
+/* 容器行：SlotViewHeader 标签在上，Slot Panel（2 格或 1 格见方）+ 格子；口袋与特殊装备栏放不下时换行 */
+#overlay.kit .m-raid-stage .kit-pack{gap:calc(8px * var(--ui));margin:0;width:auto}
+/* 随身栏按算好的宽度排，在栏里居中；m-split：左 胸挂 + 口袋，右 背包 + 安全箱 */
+#overlay.kit .m-raid-stage [data-pane=pack] .kit-pack{width:min(100%,var(--pack-w));margin:0 auto}
+#overlay.kit .m-raid-stage.m-split [data-pane=pack] .kit-pack{display:grid;grid-template-columns:var(--split);justify-content:space-between;align-items:start;gap:0}
+#overlay.kit .m-raid-stage .m-col{display:flex;flex-direction:column;gap:calc(8px * var(--ui));min-width:0}
+#overlay.kit .m-raid-stage .kit-row{gap:5px}
+#overlay.kit .m-raid-stage .kit-pockets{flex-wrap:wrap;gap:calc(8px * var(--ui)) 10px;max-width:100%}
+#overlay.kit .m-raid-stage .kit-sect>.kit-label,#overlay.kit .m-raid-stage .kit-container-head>.kit-label{position:relative;width:auto;min-width:calc(100px * var(--ui));max-width:100%;height:calc(20px * var(--ui));
+  padding:0 calc(20px * var(--ui)) 0 6px;margin-bottom:2px;border:0;justify-content:flex-start;color:#d1dbe0;text-shadow:none;font:calc(12px * var(--ui))/1 Bender,'Microsoft YaHei',sans-serif;text-transform:uppercase;
+  background:var(--pc-svh-l) left top/2px 100% no-repeat,var(--pc-svh-r) right top/2px 100% no-repeat,var(--pc-svh-m) 2px 0/calc(100% - 4px) 100% no-repeat}
+#overlay.kit .m-raid-stage .kit-sect>.kit-label[data-slot-menu]::after,#overlay.kit .m-raid-stage .kit-container-head>.kit-label[data-slot-menu]::after{content:'';position:absolute;right:1px;top:1px;
+  width:calc(18px * var(--ui));height:calc(18px * var(--ui));background:var(--pc-svh-arrow) center/contain no-repeat}
+#overlay.kit .m-raid-stage .pc-slot-panel{width:var(--tile);height:var(--tile)}
+#overlay.kit .m-raid-stage .pc-slot-art{transform:scale(var(--tile-k))}
+#overlay.kit .m-raid-stage .pc-slot-panel>.kit-tile.pc-live-slot{width:100%;height:100%}
+#overlay.kit .m-raid-stage .pc-slot-panel>.kit-deco{background:none;border:0}
+#overlay.kit .m-raid-stage .pc-slot-panel>.kit-deco::after{display:none}
+#overlay.kit .m-raid-stage .kit-special{gap:4px;width:auto;height:auto}
+#overlay.kit .m-raid-stage .kit-special .kit-slot{background:var(--pc-slot-fill) 0 0/var(--cell) var(--cell);border-color:#2a2c2c;box-shadow:none}
+.m-raid-stage .kit-board:not(.parted){background:var(--pc-grid) 0 0/var(--cell) var(--cell);box-shadow:0 0 0 1px #656a65}
+.m-raid-stage .kit-part{background:var(--pc-grid) -1px -1px/var(--cell) var(--cell)}
+
+/* 搜刮：顶部页眉（战利品 + 搜索 + 全部拿取），左侧分类栏，右侧格子 */
+#overlay.kit[data-mode=loot] .m-raid-stage [data-pane=other]:not(.kit-corpse){display:grid;grid-template:auto minmax(0,1fr)/calc(38px * var(--ui)) minmax(0,1fr)}
+#overlay.kit[data-mode=loot] .m-raid-stage [data-pane=other].covered:not(.kit-corpse){grid-template-columns:0 minmax(0,1fr)}
+/* 窄栏或界面调大时页眉换行，不横向溢出 */
+#overlay.kit .m-raid-stage [data-pane=other]>.kit-bar{grid-column:1 / 3;height:auto;min-height:calc(44px * var(--ui));padding:2px 5px;gap:4px;min-width:0;flex-wrap:wrap;align-items:center;border-bottom:1px solid #c6d3d33d}
+#overlay.kit .m-raid-stage [data-pane=other]>.kit-filters{grid-column:1;grid-row:2;width:calc(38px * var(--ui));max-height:none;overflow-y:auto;gap:2px;padding:3px 0}
+#overlay.kit .m-raid-stage [data-pane=other]>.kit-scroll{grid-column:2;grid-row:2;display:block}
+#overlay.kit .m-raid-stage .kit-filters button{width:calc(38px * var(--ui));height:var(--btn)}
+#overlay.kit .m-raid-stage [data-pane=other]>.kit-bar>.kit-label{flex:0 1 calc(110px * var(--ui));min-width:0;overflow:hidden;height:calc(30px * var(--ui));padding:0 0 0 7px;border:0;border-image:none;color:#c7d3d9;
+  font:calc(13px * var(--ui))/1 Bender,'Microsoft YaHei',sans-serif;text-transform:uppercase;background:var(--pc-loot-header) center/100% 100% no-repeat}
+#overlay.kit .m-raid-stage [data-pane=other]>.kit-bar>.kit-label>.kit-icon{display:none}
+#overlay.kit .m-raid-stage .kit-corpse>.kit-bar>.kit-label{background:url('../assets/frontend/eft/search/ToggleButton_Normal_Stripes.png') 0 0/9px 9px repeat,
+  url('../assets/frontend/eft/search/ToggleButton_Normal_Background.png') center/100% 100% no-repeat,#2b2f31;padding:0 7px;gap:6px}
+#overlay.kit .m-raid-stage .kit-bar>.kit-take{margin-left:auto;padding:0 calc(8px * var(--ui))}
+#overlay.kit .m-raid-stage .kit-search{align-items:center;gap:2px;font:calc(12px * var(--ui))/1 Bender,'Microsoft YaHei',sans-serif}
+#overlay.kit .m-raid-stage .kit-search-button{display:flex;align-items:center;height:var(--btn);min-height:0;padding:0;border:0;background:none;color:#c3cdd3;font:calc(12px * var(--ui))/1 Bender,'Microsoft YaHei',sans-serif}
+#overlay.kit .m-raid-stage .kit-search-button span{height:calc(32px * var(--ui));min-width:calc(72px * var(--ui));gap:5px;justify-content:flex-start;border-width:0 11px 0 26px}
+#overlay.kit .m-raid-stage .kit-search-stop{width:calc(32px * var(--ui));height:calc(32px * var(--ui))}
+#overlay.kit .m-raid-stage .kit-search time{height:calc(32px * var(--ui));min-width:calc(28px * var(--ui));font-size:calc(12px * var(--ui));padding-left:3px}
+#overlay.kit .m-raid-stage .kit-unsearched{background:url('../assets/frontend/eft/search/search_pattern.png') 0 0/var(--cell) var(--cell),
+  url('../assets/frontend/eft/search/search_panel_gradient.png') center/100% 100%;font-size:clamp(13px,calc(var(--cell)*.42),20px)}
+#overlay.kit .m-raid-stage .kit-corpse>.kit-scroll{direction:ltr;padding:6px 6px var(--pb)}
+#overlay.kit .m-raid-stage .kit-corpse .kit-pack{margin-top:calc(12px * var(--ui));gap:calc(10px * var(--ui));width:auto}
+#overlay.kit .m-raid-stage .kit-container-head{display:flex;align-items:flex-end;gap:4px;min-height:0;margin-bottom:2px;max-width:100%}
+#overlay.kit .m-raid-stage .kit-container-head>.kit-label{margin:0;min-width:0;flex:0 1 auto;overflow:hidden}
+#overlay.kit .m-raid-stage .kit-container-head>.kit-search{flex:none}
+#overlay.kit .m-raid-stage :is(.kit-corpse,[data-pane=pack],[data-pane=box]) .kit-unsearched{width:calc(4 * var(--cell));height:var(--tile);min-height:var(--cell)}
+#overlay.kit .m-raid-stage .kit-corpse [data-sect=enemy-pockets] .kit-unsearched{height:var(--cell)}
+#overlay.kit .m-raid-stage .kit-item .kit-name,#overlay.kit .m-raid-stage .kit-slot .kit-name{font-size:var(--fs)}
+#overlay.kit .m-raid-stage .kit-item>b,#overlay.kit .m-raid-stage .kit-slot>b{font-size:calc(var(--fs) * 1.1)}
+
+/* 操作菜单（ItemContextMenu 样式）：真实像素，行高 36×界面大小，竖着放不下排两列 */
+#overlay.kit.m-raid.kit-drag.kit-drag .pc-raid-menu,#overlay.kit.m-raid:has(>.wb) .pc-raid-menu{display:none}
+#overlay.kit .m-raid-menu{--ui:1;min-width:calc(140px * var(--ui));max-width:min(calc(250px * var(--ui)),calc(100vw - 16px))}
+#overlay.kit .m-raid-menu .kit-info{padding:5px calc(44px * var(--ui)) 5px 9px;min-height:var(--btn,36px)}
+#overlay.kit .m-raid-menu .kit-info strong{font-size:calc(13px * var(--ui));max-width:calc(190px * var(--ui))}
+#overlay.kit .m-raid-menu .kit-info span{font-size:calc(11px * var(--ui));max-width:calc(190px * var(--ui))}
+#overlay.kit .m-raid-menu .kit-deselect{width:calc(40px * var(--ui));height:calc(32px * var(--ui));right:2px;top:2px;background-size:10px 12px,100% 100%}
+#overlay.kit .m-raid-menu .kit-actions{gap:2px}
+#overlay.kit .m-raid-menu .kit-actions button{height:calc(36px * var(--ui));padding:0 14px 0 calc(38px * var(--ui));font-size:calc(14px * var(--ui))}
+#overlay.kit .m-raid-menu .kit-actions button:is([data-cmd=drop],[data-cmd=confirm])::before{left:calc(10px * var(--ui));top:calc(9px * var(--ui))}
+#overlay.kit .m-raid-menu.m-two-col{max-width:min(calc(400px * var(--ui)),calc(100vw - 16px))}
+#overlay.kit .m-raid-menu.m-two-col .kit-actions{display:grid;grid-template-columns:1fr 1fr}
+/* 打开的容器：顶部按钮也按触屏尺寸 */
+#overlay.kit .m-raid-stage [data-pane=box] .box-bar{height:calc(44px * var(--ui))}
+#overlay.kit .m-raid-stage [data-pane=box] .box-bar button{height:var(--btn);min-height:var(--btn);font-size:calc(13px * var(--ui))}

@@ -1,0 +1,25 @@
+=maps/customs
+cover_pc.bin	2423221	Wfq4ooj8
+cover_pc.json	346284	ZJgmXkcj
+cover_pc_inst.bin	3598372	no-XiEi3
+door_pc.bin	28454	o98D95Km
+door_pc.json	9302	e_CKfoxV
+door_pc_ball.bin	5752	xFlqYqlL
+door_pc_inst.bin	17480	d516VlbG
+isles.json	589	x5z4Tw8L
+lighting.json	2994	u72WX7-P
+lights.json	49143	uTbcbey5
+loot.json	949703	D6AuR64K
+manifest.json	160326	yB6rIJl8
+nav.bin	15083928	axCt8aW2
+pick.json	116627	sG6aDJz8
+room_lights.bin	1412033	K53mCjIU
+shot_pc.bin	25116982	Q7_Npxc9
+shot_pc.json	436228	k4MhB53H
+shot_pc_ball.bin	1453376	ZVzTRluq
+shot_pc_inst.bin	4418260	terZBVPe
+sky_daylight.jpg	120332	fxaIQ5qy
+spawns.json	16096	PgfYh5IR
+surface.json	454756	hFs8UWpY
+switches.json	944	IE370voP
+terrain.bin	1689520	io90nwhs

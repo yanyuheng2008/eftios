@@ -1,0 +1,41 @@
+/* PC source canvas: fixed square cells, original gear RectTransforms, independent scroll panes. */
+#overlay.pc-stash{padding:var(--safe-t,0px) var(--safe-r,0px) var(--safe-b,0px) var(--safe-l,0px);overflow:hidden;display:flex;align-items:center;justify-content:center}
+.kit-shell[data-pc-ready=false]{visibility:hidden;pointer-events:none}
+.pc-source-gear{position:relative;width:494px;height:702px;margin:0 auto}
+#overlay.kit .pc-live-slot{position:absolute;inset:0;width:100%;height:100%;pointer-events:auto;border-radius:0}
+#overlay.kit .pc-live-slot.empty{background:transparent;border:0;box-shadow:none}
+.pc-character .pc-skill-roles{position:absolute;top:48px;right:30px;display:flex;gap:12px;z-index:5}
+#overlay .pc-skill-roles button{min-width:90px;margin:0;padding:10px;font-size:18px}
+.pc-skill-roles button[aria-pressed=true]{outline:1px solid #c5c3b2}
+.pc-skills-list{position:relative;min-width:824px}
+.pc-skill-entry{pointer-events:auto}
+.pc-skill-caption{position:absolute;top:100%;left:0;right:-22px;font-size:18px}
+
+.pc-skill-entry [data-pc-node=Progress]>.pc-text{white-space:nowrap}
+.pc-skill-entry .pc-skill-effect{position:absolute;left:112px;top:24px;right:12px;font-size:15px;color:#989d91;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* level49 TaskBar：两端使用源按钮，中间的 Spacer 吸收剩余宽度。 */
+.pc-taskbar {--bar-scale:1;background:#000;border-top:1px solid #383b3c}
+.pc-taskbar [data-pc-node=Tabs] {
+  display:flex;gap:9px;padding:0 10px;position:absolute;inset:auto 0 0!important;
+  width:calc(100% / var(--bar-scale))!important;transform-origin:bottom left;transform:scale(var(--bar-scale));
+  background:#000;box-shadow:0 -1px #383b3c
+}
+.pc-taskbar [data-pc-node=Tabs] > .pc-node {position:relative;inset:auto!important;flex:none}
+.pc-taskbar [data-pc-node=Tabs] > [data-pc-node=Spacer] {flex:1}
+.pc-taskbar .pc-action {background:#54585b26;transition:background-color .25s}
+.pc-taskbar .pc-text {color:#c5c3b2!important;white-space:nowrap;overflow:visible}
+.pc-taskbar .pc-action:is([aria-current=true],:active) {background:#9f9d90;transition-duration:.1s}
+.pc-taskbar .pc-action:is([aria-current=true],:active) .pc-text {color:#000!important}
+.pc-taskbar .pc-action:is([aria-current=true],:active) [data-pc-node=Icon] {filter:brightness(0)}
+@media (hover:hover) {
+  .pc-taskbar .pc-action:hover {background:#9d9c90}
+  .pc-taskbar .pc-action:hover .pc-text {color:#000!important}
+  .pc-taskbar .pc-action:hover [data-pc-node=Icon] {filter:brightness(0)}
+}
+@media (max-height:560px) and (orientation:landscape) {
+  .touch .pc-taskbar {--bar-scale:1.65}
+  .touch .pc-taskbar .ml-badge>b {font-size:calc(var(--b) / var(--bar-scale))}
+  .touch #menu.mm .mm-ver {bottom:calc(var(--safe-b) + 5px + 48 * min(100vw / 1920,100vh / 1080))}
+  .touch #menu.mm [data-pc-node=ToggleGameModeButton] {transform:translateY(-19px)}
+}

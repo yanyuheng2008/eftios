@@ -1,0 +1,64 @@
+
+/* The merchant screen consumes PC RectTransforms without CSS column redesign. */
+#overlay.pc-trading{padding:var(--safe-t,0px) var(--safe-r,0px) var(--safe-b,0px) var(--safe-l,0px);overflow:hidden;background:#080a09;display:flex;align-items:center;justify-content:center;font-family:Bender,'Microsoft YaHei',sans-serif}
+.pc-stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:top left;overflow:hidden;color:#c5c3b2;background:#080a09;isolation:isolate}
+.pc-node{position:absolute;box-sizing:border-box;pointer-events:none;min-width:0;min-height:0}
+.pc-node[hidden]{display:none!important}.pc-graphic{position:absolute;inset:0;width:100%;height:100%;box-sizing:border-box;pointer-events:none}.pc-avatar{object-fit:cover}
+.pc-text{position:absolute;inset:0;width:100%;height:100%;display:flex;line-height:1.1;white-space:pre-wrap;overflow:hidden;pointer-events:none}
+/* 商人抬头是单行，实际字形可能比 Canvas 量出的宽度多一个小数像素。
+   仍使用原节点与点击框，只让标题按字形宽度排版。详情和任务正文仍可换行。 */
+.pc-stage[data-pc-screen=trade] :is([data-pc-node="Tab Bar"],[data-pc-node=Money]) .pc-text{
+  white-space:nowrap;min-width:max-content;overflow:visible
+}
+.pc-stage[data-pc-screen=trade] [data-pc-node=DialogueStartButton] .pc-text{left:50%;right:auto;transform:translateX(-50%)}
+.pc-stage[data-pc-screen=trade] [data-pc-node=Money] .pc-text{left:auto;right:0;align-items:center!important}
+.pc-action{pointer-events:auto;cursor:pointer;touch-action:manipulation}.pc-action:focus-visible{outline:1px solid #c5c3b2;outline-offset:-1px}
+.pc-action[aria-disabled=true]{cursor:default;opacity:.5}
+.pc-grid-scroll{position:absolute;inset:0;overflow:auto;pointer-events:auto;scrollbar-width:thin;scrollbar-color:#888b78 #101310;overscroll-behavior:contain;touch-action:pan-y}
+/* 只调手机商人页的任务详情。字号按缩放前的 1920×1080 画布计算。 */
+@media (pointer:coarse) and (max-height:540px), (pointer:coarse) and (max-width:540px){
+  [data-pc-scroll="quest-detail"] .pc-quest{font-size:22px;overflow-wrap:anywhere}
+  [data-pc-scroll="quest-detail"] .pc-quest :is(h4,.note,.why,.opt,button.pc-quest-hand){font-size:20px}
+}
+.pc-item-grid{position:relative;min-height:100%;background-image:linear-gradient(#74816a33 1px,transparent 1px),linear-gradient(90deg,#74816a33 1px,transparent 1px);background-size:63px 63px}
+.pc-item{position:absolute;box-sizing:border-box;border:1px solid #9faaa152;background:#5a675f42;color:#c5c3b2;padding:0;font:14px Bender,'Microsoft YaHei',sans-serif;text-align:left;overflow:hidden;cursor:pointer;touch-action:manipulation}
+.pc-item:hover,.pc-item[aria-pressed=true]{border-color:#b5b29b;background:#85847155}.pc-item.locked{opacity:.38}.pc-item .kit-icon{position:absolute;inset:12%;width:76%;height:76%;fill:#a9b3a5}.pc-item .kit-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.pc-item-label{position:absolute;left:3px;right:3px;top:2px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;z-index:1}.pc-item-value{position:absolute;right:3px;bottom:2px;font-size:14px;z-index:1}
+.pc-runtime-content{position:absolute;inset:0;pointer-events:auto;overflow:auto;color:#c5c3b2;font:18px Bender,'Microsoft YaHei',sans-serif}
+.pc-quantity{width:100%;height:100%;box-sizing:border-box;background:#181b17;border:1px solid #747b66;color:#c5c3b2;text-align:center;font:22px Bender;pointer-events:auto;user-select:text}
+.pc-loading{color:#c5c3b2;font:22px Bender,'Microsoft YaHei',sans-serif}.pc-ui-error{color:#d7b29c;font:18px Bender,'Microsoft YaHei',sans-serif}
+
+.pc-item-source{pointer-events:auto}.pc-item-locked{opacity:.45}.pc-item-source:hover{outline:1px solid #c5c3b2;outline-offset:-1px;z-index:2}.pc-selected-trader{outline:1px solid #c5c3b2;outline-offset:-1px}
+.pc-purchase-art{position:absolute;inset:0;pointer-events:none}.pc-purchase-art>.pc-avatar,.pc-item-source [data-pc-node=Image]>.pc-avatar{object-fit:contain}
+
+.pc-node[aria-disabled=true]{opacity:.45}
+
+.pc-art-placeholder{position:absolute;inset:22px 6px 6px;display:flex;align-items:center;justify-content:center;text-align:center;color:#aaa99a;font:16px Bender,'Microsoft YaHei',sans-serif;overflow:hidden;pointer-events:none}
+
+.pc-loading,.pc-ui-error{position:relative;z-index:10}
+.pc-loading[hidden]{display:none}
+
+#overlay .pc-load-back{position:absolute;left:50%;top:calc(50% + 50px);transform:translateX(-50%);z-index:11;min-width:90px;padding:10px 20px;margin:0;font:18px Bender,'Microsoft YaHei',sans-serif;color:#c5c3b2;background:#20261f;border:1px solid #747b66}
+#overlay .pc-load-back[hidden]{display:none}
+
+/* Loading is scoped to a single item; navigation and neighbouring cells stay live. */
+.pc-art-placeholder{white-space:nowrap}
+
+/* 商人页的物品格子 (pcGoodsGrid.js)：位置、颜色、字号取自离线端 trading_layout 预制体 */
+.pc-goods{scrollbar-width:none;contain:strict}.pc-goods::-webkit-scrollbar{display:none}
+.pc-goods .pc-item-source{background:#363636 content-box;padding:1px;overflow:hidden;contain:strict;box-shadow:inset 0 0 0 1px #53585a}
+.pc-goods .pc-item-source[aria-pressed=true]{box-shadow:inset 0 0 0 2px #e8e6d8,inset 0 0 14px #e8e6d855;z-index:2}
+.pc-cell-art{position:absolute;inset:1px;pointer-events:none}.pc-cell-art>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.pc-cell-price{position:absolute;left:3px;right:2px;top:2px;height:14px;display:flex;align-items:baseline;gap:2px;white-space:nowrap;overflow:hidden;color:#fff;font:13px/14px Bender,'Microsoft YaHei',sans-serif;pointer-events:none;text-shadow:0 0 2px #000,0 0 2px #000}
+.pc-cell-note{font-size:12px;flex:1;margin-left:3px;min-width:0;text-align:right;overflow:hidden;color:#d5d4c8}
+.pc-cell-count{position:absolute;right:3px;bottom:2px;color:#fff;font:13px/13px Bender,'Microsoft YaHei',sans-serif;pointer-events:none;text-shadow:0 0 2px #000,0 0 2px #000}
+.pc-barter .pc-cell-cur{width:15px;height:14px;background:center/contain no-repeat}
+/* 商人不收的、已经放上出售台的：25% (离线端 0x2becc00)；上了出售台的中间盖一个 icon_currency_barter */
+.pc-goods .pc-item-faint{background-color:#3636364d}.pc-item-faint>*,.pc-goods[data-pc-scroll=stash] .pc-owned[aria-pressed=true]>*{opacity:.25}
+.pc-goods[data-pc-scroll=stash] .pc-owned[aria-pressed=true]::after{content:'';position:absolute;inset:0;background:url(../assets/frontend/traders/pc-ui/sprites/resources.assets_5817.png) center/30px 32px no-repeat}
+.pc-spinner,.pc-spin>.pc-graphic{animation:pc-spin 1s linear infinite}@keyframes pc-spin{to{transform:rotate(360deg)}}
+.pc-spinner{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px;background:url(../assets/frontend/traders/pc-ui/sprites/resources.assets_4509.png) center/contain no-repeat;pointer-events:none}
+.pc-spinner.small{width:22px;height:22px;margin:-11px}
+
+[data-icon-state=missing]>.pc-spinner{display:none}
+/* 愿望单里的东西 (wishlist.js): 离线端 WishlistGlow 内发光 + WishlistIcon 18×14 */
+.pc-goods .wished::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:url(../assets/frontend/flea/eft_sprite_favorite-system_icons_1.png) left 1px top 36%/17px no-repeat,url(../assets/frontend/flea/eft_sprite_favorite-system_inner-glow.png) center/100% 100% no-repeat}

@@ -1,0 +1,21 @@
+=maps/shoreline
+cover_pc.bin	8099401	LeEXRXiD
+cover_pc.json	251819	O6sLPJ8D
+cover_pc_inst.bin	2541668	SCgsJY20
+door_pc.bin	33702	Qnugdx-r
+door_pc.json	22397	b0FLRPwQ
+door_pc_ball.bin	13752	bOKfMlnc
+door_pc_inst.bin	41800	1whKLZ69
+hazards.json	13339	jYrZn-1A
+isles.json	929	rs2MiE0m
+lights.json	19786	6gP0XhmJ
+loot.json	1100026	PL5yMJuM
+manifest.json	1215	O9ZKU6V5
+nav.bin	53652456	HjiuUItQ
+pick.json	147453	U6vGEA8m
+shot_pc.bin	44717088	IFcj83Ta
+shot_pc.json	301463	f5_2E3TB
+shot_pc_ball.bin	989728	UAEDXWXO
+shot_pc_inst.bin	3008764	cvAENTTU
+spawns.json	15617	aaccUrNr
+surface.json	2544959	XjK-ANf1

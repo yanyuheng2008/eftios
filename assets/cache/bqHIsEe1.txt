@@ -1,0 +1,24 @@
+=maps/labyrinth
+cover_pc.bin	371691	yFm7zvZN
+cover_pc.json	75882	0oUxtF8B
+cover_pc_inst.bin	841472	69HvIPwC
+door_pc.bin	12466	HH5kMM1f
+door_pc.json	3055	Fe88LDyd
+door_pc_ball.bin	1752	5qLWrE5s
+door_pc_inst.bin	5320	oJXQc_a7
+isles.json	49	M7F-S0H_
+lamps.gi.bin	734955	gSa9tccD
+lighting.json	1449	qyuSoFmA
+lights.json	48630	YO9euvOR
+loot.json	584577	3CAYEGkI
+manifest.json	1172	UV9Pp6K2
+nav.bin	306964	t3cYVNbz
+pick.json	8591	28rDRtKq
+shot_pc.bin	2332789	bwpwkHZ-
+shot_pc.json	91421	xScUUiLw
+shot_pc_ball.bin	325728	6u-UwvJK
+shot_pc_inst.bin	990204	J9EB2gOT
+sky.jpg	17011	717fkO4k
+spawns.json	1981	pNwTFtxu
+surface.json	159229	gj9gwRxB
+switches.json	70014	AZxF8q8P

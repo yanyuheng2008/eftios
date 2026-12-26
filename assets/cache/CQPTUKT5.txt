@@ -1,0 +1,24 @@
+=maps/streets
+cover_pc.bin	8680141	SpX85Ua3
+cover_pc.json	593067	MmQ6TcKr
+cover_pc_inst.bin	6424356	RZs25sUy
+door_pc.bin	96388	3sQnaZdE
+door_pc.json	59572	acLIkmjf
+door_pc_ball.bin	32500	jZgG2DwN
+door_pc_inst.bin	98800	V5dG3VY7
+extracts.source.json	3599	ozEq5fXB
+hazards.json	30016	jXfJMmsA
+isles.json	729	DCVtaH9u
+lights.json	563612	bvb3h6G0
+loot.json	2191435	PQNYIW_z
+manifest.json	1228	3tsSh4_j
+nav.bin	12650744	2oiZVWYs
+pick.json	318775	c7arueCL
+shot_pc.bin	55278709	5aKV0fIY
+shot_pc.json	919092	EmPpQ1ug
+shot_pc_ball.bin	3192076	Qumd7FfF
+shot_pc_inst.bin	9703908	8VxWo2bM
+spawns.json	26934	1RlAkAs6
+stationary.json	4174	_kHLFZZt
+surface.json	7873277	H0JOEi-j
+switches.json	8025	DEYjWwVT

@@ -1,0 +1,26 @@
+=maps/labs
+cover_pc.bin	1151643	T1J2xlih
+cover_pc.json	85384	g7QWCB4F
+cover_pc_inst.bin	887832	-EESzuIK
+door_pc.bin	65894	KjKiyMxk
+door_pc.json	26784	JGYYpjnK
+door_pc_ball.bin	14676	ZJRKh4HM
+door_pc_inst.bin	44612	ZddT6UtG
+emergency.json	5824	UoUANFDj
+isles.json	203	2nkjMJkl
+lamps.emergency.bin	1837788	XumfmGWL
+lamps.gi.bin	5552070	ESrbi13W
+lighting.json	43647	M-zyV0H0
+lights.json	35790	s9XmRAi7
+loot.json	575098	RFdqoZOp
+manifest.json	1175	tXlJimia
+nav.bin	1779316	-zbF8Pex
+pick.json	80228	6QqMG-v9
+shot_pc.bin	10493466	KFT26GnB
+shot_pc.json	134464	41zMnisM
+shot_pc_ball.bin	447276	M-U-pm_s
+shot_pc_inst.bin	1359716	vUEBwx6W
+sky.jpg	17011	717fkO4k
+spawns.json	10425	SmidJ99X
+surface.json	1444800	PAe6EMlc
+switches.json	17944	ut_Xci4t

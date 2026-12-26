@@ -1,0 +1,32 @@
+/* 账号弹窗 (accountView.js)。原版的登录在启动器里, 没有游戏内界面, 这里用本作公告弹窗的样子 */
+#account{position:fixed;inset:0;z-index:70;display:grid;place-items:center;overflow:auto;touch-action:pan-y;background:#050808d9;font-family:Bender,'Microsoft YaHei','PingFang SC',sans-serif;color:#e7e5d4;
+  padding:calc(var(--safe-t,0px) + 10px) calc(var(--safe-r,0px) + 10px) calc(var(--safe-b,0px) + 10px) calc(var(--safe-l,0px) + 10px)}
+#account *{touch-action:pan-y}
+#account article{box-sizing:border-box;width:min(520px,100%);max-height:100%;overflow:auto;background:#141715f7;border:1px solid #cbb8925c;padding:clamp(14px,3.2vmin,32px)}
+#account h2{margin:0 0 .5em;font-size:clamp(19px,3.4vmin,27px);font-weight:400;letter-spacing:.08em}
+#account h3{margin:1em 0 .4em;font-size:15px;font-weight:400;color:#c5b58f}
+#account p{margin:0 0 1em;font-size:15px;line-height:1.65;color:#cdcac2;text-align:left}
+#account button{min-width:0;min-height:44px;margin:0;font-size:16px;touch-action:manipulation}
+#account button:disabled{opacity:.5}
+#account .acc-big{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#account .acc-big button{min-height:56px;font-size:19px}
+#account .acc-skip{display:block;margin:12px auto 0;font-size:14px;color:#aaa698}
+#account label{display:block;margin:0 0 10px}
+#account label span{display:block;margin:0 0 4px;font-size:14px;color:#aaa698}
+#account input{box-sizing:border-box;width:100%;height:44px;padding:0 12px;border:1px solid #6b675a;border-radius:0;background:#0b0d0c;color:#f0eee2;font:17px/1 'Microsoft YaHei','PingFang SC',sans-serif;user-select:text;-webkit-user-select:text;touch-action:manipulation}
+#account input:focus{outline:2px solid #c9b891;outline-offset:-1px}
+#account .acc-note{font-size:13px;color:#a5a294}
+#account .acc-error{min-height:1.65em;margin:0 0 6px;color:#ef8a78}
+#account .acc-error.wait{color:#cdcac2}
+#account .acc-row{display:flex;justify-content:flex-end;gap:10px;margin-top:12px}
+#account .acc-row button{min-width:96px}
+#account .acc-pick{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#account .acc-pick button{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:5px;padding:12px;font-size:14px;letter-spacing:0;text-align:left}
+#account .acc-pick b{font-size:17px;font-weight:400;color:#e4d3a8}
+#account small{font-size:13px;color:#a5a294}
+#account .acc-list{max-height:min(270px,38vh);overflow:auto;border-top:1px solid #ffffff1f}
+#account .acc-save{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 2px;border-bottom:1px solid #ffffff1f}
+#account .acc-save div{display:flex;flex-direction:column;gap:2px;min-width:0}
+#account .acc-save b{font-size:14px;font-weight:400}
+#account .acc-save i{padding:0 12px;font-style:normal;font-size:14px;color:#c5b58f}
+#account .acc-save button{min-height:38px;padding:0 14px;font-size:14px;flex:none}

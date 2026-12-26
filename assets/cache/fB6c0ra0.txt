@@ -1,0 +1,24 @@
+=maps/lighthouse
+cover_pc.bin	5409870	neoPUxma
+cover_pc.json	270918	W8YLQAm7
+cover_pc_inst.bin	2707120	T4bTcEAY
+door_pc.bin	772852	f2FolNw1
+door_pc.json	18936	8_aB6rRa
+door_pc_ball.bin	13976	uqIdTGAY
+door_pc_inst.bin	42484	I7yooLws
+hazards.json	59061	ENvY1sk6
+isles.json	1722	n6aCCb1s
+lights.json	64841	MhSWomUQ
+loot.json	1005550	DQ1MeAWE
+manifest.json	1309	0SB8PVjC
+nav.bin	42912404	qyrCpW5U
+pick.json	115091	DJ-19dyY
+shot_pc.bin	39095286	BHL37myh
+shot_pc.json	344937	Fn7SnfpN
+shot_pc_ball.bin	1088000	UwjVlcE_
+shot_pc_inst.bin	3307520	f4brSh1t
+spawns.json	13957	7dKz7aSW
+stationary.json	3496	ufxY4o6z
+surface.json	2743175	T_Tehi-i
+switches.json	51232	HXaXCo65
+train.json	15889	Z5aTHcOL

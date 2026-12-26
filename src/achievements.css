@@ -1,0 +1,181 @@
+/* achievements.css - 「成就」「转生」两页、转生流程、右下角成就提示。
+   电脑 / 平板: 1920 宽参考画布里的像素, 数值照离线端节点 (analysis/achievements/RE.md)。手机 ([data-phone] / .phone): 真实像素另排。 */
+.ap-slot{pointer-events:auto}
+/* :where = 不占优先级, 下面的类才盖得住 */
+:where(.ap-slot,.ap-phone,.ob-screen) button{all:unset;box-sizing:border-box;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.ap-slot button:focus-visible,.ap-phone button:focus-visible,.ob-screen button:focus-visible,.ap-main[role=button]:focus-visible{outline:1px solid #c5c3b2;outline-offset:-1px}
+:where(.ap-slot,.ap-phone,.ob-screen) *{box-sizing:border-box}
+.ap-figure{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;pointer-events:none}
+.ap-badge{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.ap-error{color:#c5c3b2;padding:40px}
+
+/* ---- 成就 ---- */
+.ap-page{display:flex;flex-direction:column;gap:20px;color:#c5c3b2;font-size:16px;line-height:1.1}
+.ap-top{flex:none;width:1220px;height:118px;padding:15px 25px;display:flex;align-items:center;gap:60px;background:url('../assets/frontend/achievements/ui/back.png') 0 100%/100% 100%,url('../assets/frontend/achievements/ui/panel.png') 0 0/100% 100%}
+.ap-progress{flex:1;display:flex;flex-direction:column;gap:15px;min-width:0}
+.ap-upper{display:flex;align-items:flex-end;justify-content:space-between;height:53px}
+.ap-words{display:flex;flex-direction:column;gap:5px;align-self:center}
+.ap-title{font-size:24px;color:#c3cdcd}
+.ap-now{font-size:32px;line-height:1;white-space:nowrap}.ap-now b{font-size:48px;font-weight:400}
+.ap-by{width:128px;display:flex;flex-direction:column;gap:8px;white-space:nowrap}
+.ap-by .r1{color:#a98bc4}.ap-by .r2{color:#d9bb78}
+.ap-bar{position:relative;height:20px;padding:2px;border:1px solid #676767;background:#0b0c0c}
+.ap-fill{height:100%;background:#6a6a6a url('../assets/frontend/achievements/ui/barfill.png') 0 0/114px 100%;background-blend-mode:multiply}
+.ap-count{position:absolute;inset:0;display:grid;place-items:center;font-size:16px;text-shadow:0 1px 2px #000}
+.ap-list{flex:1;min-height:0;width:1220px;display:flex;flex-direction:column;border:1px solid #676767;background:#0a0b0bc7}
+.ap-head{flex:none;height:45px;padding:0 40px 0 30px;display:flex;align-items:center;gap:30px;border-bottom:1px solid #676767}
+.ap-head-main{flex:1;text-align:center}
+.ap-sort{width:150px;height:100%;border:0!important;background:none!important;box-shadow:none!important;display:flex!important;align-items:center;justify-content:center;gap:5px}.ap-sort:last-child{width:180px}
+.ap-sort::after{content:'';width:11px;height:9px;background:url('../assets/frontend/achievements/ui/sort.png') center/contain no-repeat;opacity:.25}
+.ap-sort.on{color:#fff}.ap-sort.on::after{opacity:1}.ap-sort.on.up::after{transform:scaleY(-1)}
+.ap-scroll{flex:1;min-height:0;margin:20px 8px 20px 25px;padding-right:15px;overflow-y:auto;display:flex;flex-direction:column;gap:22px;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#b6c1c7 #000}
+.ap-row{flex:none;position:relative;border:1px solid #676767;background:url('../assets/frontend/achievements/ui/rownoise.png'),var(--glow) 0 0/100% 100%,url('../assets/frontend/achievements/ui/rowtile.png'),url('../assets/frontend/achievements/ui/row.png') 0 0/100% 100%;--glow:url('../assets/frontend/achievements/ui/glow0.png')}
+.ap-row.r1{--glow:url('../assets/frontend/achievements/ui/glow1.png')}.ap-row.r2{--glow:url('../assets/frontend/achievements/ui/glow2.png')}
+.ap-row:not(.done){--glow:none}
+.ap-row.hidden-row{background:url('../assets/frontend/achievements/ui/hiddenrow.png') 0 0/100% 100%;opacity:.9}
+.ap-main{min-height:125px;padding:0 30px;display:flex;align-items:center;gap:30px}
+.ap-row.more>.ap-main{cursor:pointer}
+.ap-icon{position:relative;flex:none;display:block;width:98px;height:112px;background:var(--rs-sub0,url('../assets/frontend/achievements/ui/sub0.png')) center/100% 100%}
+.ap-icon::after{content:'';position:absolute;inset:0;background:var(--rs-frame0,url('../assets/frontend/achievements/ui/frame0.png')) center/100% 100%}
+.ap-icon.r1{background-image:var(--rs-sub1,url('../assets/frontend/achievements/ui/sub1.png'))}.ap-icon.r1::after{background-image:var(--rs-frame1,url('../assets/frontend/achievements/ui/frame1.png'))}
+.ap-icon.r2{background-image:var(--rs-sub2,url('../assets/frontend/achievements/ui/sub2.png'))}.ap-icon.r2::after{background-image:var(--rs-frame2,url('../assets/frontend/achievements/ui/frame2.png'))}
+.ap-icon img{position:absolute;inset:0;width:100%;height:100%}
+.ap-icon.off{opacity:.25}
+.ap-icon.plus{background:none;display:grid;place-items:center}.ap-icon.plus b{font-size:38px;font-weight:400;color:#fff}
+.ap-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}
+.ap-name{font-size:24px;color:#c5c3b2}.done .ap-name{color:#e4dfc4}
+.ap-desc{color:#a5a393}
+.ap-info .ap-bar{width:592px;max-width:100%}
+.done .ap-fill{background-color:#b98633}
+.ap-why{font-size:15px;color:#9a6f5a}
+.ap-rarity{width:150px;text-align:center;font-size:18px}.r1 .ap-rarity{color:#a98bc4}.r2 .ap-rarity{color:#d9bb78}
+.ap-date{width:180px;text-align:center;color:#67665a}.done .ap-date{color:#c5c3b2}.ap-date b,.ap-date span{display:block;font-weight:400}.ap-date span{margin-top:5px;color:#8c8b7c}
+.blocked .ap-main{opacity:.72}
+.ap-split{flex:none;padding:6px 0 0;text-align:center;color:#77766a}
+.ap-parts{padding:0 30px 18px 158px}.ap-parts-list+.ap-parts-title{margin-top:12px}.ap-parts-title{margin-bottom:9px;font-size:18px;color:#b6c1c7}.ap-note-line{margin-bottom:9px;color:#a5a393;line-height:1.35}
+.ap-parts-list{display:flex;flex-wrap:wrap;gap:6px}.ap-parts-list span{padding:6px 11px;background:#54585b3a;color:#a6b0b5}.ap-parts-list .ok{background:#559cc32d;color:#8fc3dc}.ap-parts-list .ok::before{content:'✓ '}.ap-parts-list .off{opacity:.45}
+
+/* ---- 转生 ---- */
+.pp-page{display:flex;flex-direction:column;color:#b4b49a;font-size:16px;line-height:1.15}
+.pp-tabs{flex:1;min-height:0;display:flex;gap:10px;padding:0 10px}
+.pp-col{display:flex;flex-direction:column;min-height:0;min-width:0;border-image:url('../assets/frontend/achievements/ui/p-borders.png') 51 18 51 18 fill;border-style:solid;border-width:0}
+.pp-cond{flex:1}.pp-rewards{flex:0 0 902px}.pp-detail{flex:0 0 600px}
+.pp-header{flex:none;height:60px;padding-left:12px;display:flex;align-items:center;font-size:24px;color:#b4b49a;background:url('../assets/frontend/achievements/ui/p-header.png') 0 0/100% 100%}
+.pp-cond-list,.pp-grid-scroll,.pp-desc{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#808080 #000}
+.pp-cond-list{flex:1;min-height:0;padding:20px 1px;display:flex;flex-direction:column;gap:17px;border:1px solid #3b3d37;border-top:0;background:var(--none,none),url('../assets/frontend/achievements/ui/p-back1.png');position:relative}
+.pp-cond-list::before{content:'';position:absolute;inset:10px;background:var(--icon) center/contain no-repeat;opacity:.05;pointer-events:none}
+.pp-cond-box{position:relative;flex:none;padding:12px 20px 12px 18px;background:url('../assets/frontend/achievements/ui/p-cond.png') 0 0/100% 100%}
+.pp-cond-name{margin-bottom:5px}.pp-cond-box.ok .pp-cond-name{color:#6dcbe7}
+.pp-cond-row{display:flex;align-items:flex-end;margin-top:3px;white-space:nowrap}.pp-cond-row b{font-size:20px}.pp-cond-row .d{flex:1;height:2px;margin:0 4px 4px;background:url('../assets/frontend/achievements/ui/p-dots.png')}
+.pp-cond-row i{font-style:normal}.pp-cond-row.ok .v{color:#6dcbe7}
+.pp-grid-scroll{flex:1;min-height:0;border:1px solid #3b3d37;border-top:0;background:url('../assets/frontend/achievements/ui/p-back1.png')}
+.pp-grid{display:grid;grid-template-columns:repeat(4,200px);grid-auto-rows:200px;grid-auto-flow:row dense;gap:20px;padding:20px}
+.pp-reward{position:relative;overflow:visible}.pp-reward.wide{grid-column:span 2}
+.pp-reward::before{content:'';position:absolute;inset:-9px;top:-9px;bottom:-19px;border:solid transparent;border-width:68px 76px 129px 79px;border-width:60px 70px 60px 70px;border-image:url('../assets/frontend/achievements/ui/p-rframe.png') 68 76 129 79 fill;border-image-width:68px 76px 129px 79px;pointer-events:none}
+.pp-reward.on::after{content:'';position:absolute;inset:-9px;border:solid transparent;border-image:url('../assets/frontend/achievements/ui/p-rselected.png') 93 89 97 87 fill;border-image-width:93px 89px 97px 87px;pointer-events:none}
+@media(hover:hover){.pp-reward:not(.on):hover::after{content:'';position:absolute;inset:-9px;border:solid transparent;border-image:url('../assets/frontend/achievements/ui/p-rhover.png') 80 70 78 73 fill;border-image-width:80px 70px 78px 73px;pointer-events:none}}
+.pp-reward img{position:absolute;left:4px;right:4px;top:46px;width:calc(100% - 8px);height:150px;object-fit:cover;background:url('../assets/frontend/achievements/ui/p-rback1.png') 0 0/42px 150px}
+.pp-reward.plain img,.pp-pic.plain img{object-fit:contain;padding:18px}
+.pp-reward .t,.pp-reward .n{position:absolute;right:10px;left:14px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;z-index:1}.pp-reward .t{top:6px}.pp-reward .n{top:23px;color:#edebd6}
+.pp-reward .tag{position:absolute;left:4px;bottom:4px;z-index:1;padding:3px 8px;background:#000000b8;color:#9a988a;font-style:normal;font-size:13px}
+.pp-reward.off img{filter:saturate(.45) brightness(.7)}
+.pp-detail{background:url('../assets/frontend/achievements/ui/p-back2.png') 0 0/100% 100%}
+.pp-pic{position:relative;flex:0 1 566px;min-height:120px;border:1px solid #3b3d37;border-top:0}.pp-pic img{width:100%;height:100%;object-fit:cover}
+.pp-pic-name{position:absolute;left:0;top:20px;width:100%;height:60px;padding:2px 0 0 15px;display:flex;flex-direction:column;justify-content:center;gap:3px;background:url('../assets/frontend/achievements/ui/p-rname.png') 0 0/100% 100%}.pp-pic-name b{font-size:20px;font-weight:400;color:#fef5c8}
+.pp-info{flex:none;height:60px;padding:0 15px;display:flex;align-items:center;gap:8px;border:1px solid #3b3d37;border-top:0;font-size:14px;color:#b0bac1}
+.pp-chip{min-width:48px;height:24px;padding:0 8px;display:grid;place-items:center;background:#33352f;color:#8c8b7c}.pp-chip.on{background:#9ab2bd;color:#000}
+.pp-desc{flex:1;min-height:0;padding:10px 14px;border:1px solid #3b3d37;border-top:0;background:url('../assets/frontend/achievements/ui/p-back1.png')}.pp-desc small{font-size:12px;color:#b0bac1}.pp-desc p{margin:6px 0 0;line-height:1.4;color:#c5c3b2;user-select:text;-webkit-user-select:text}
+.pp-claim{flex:none;height:46px;margin-top:8px;padding:3px;border:1px solid #3b3d37;background:#0c0d0c;font-size:17px;text-align:center}
+.pp-claim>*{width:100%;height:100%;display:grid!important;place-items:center}
+.pp-blocked{color:#e73636;background:url('../assets/frontend/achievements/ui/p-redgrid.png')}
+.pp-claimed{color:#919191}
+.pp-obtain{color:#c7d3d9;background:url('../assets/frontend/achievements/ui/p-apply.png')}.pp-obtain:active{color:#11100f;background-image:url('../assets/frontend/achievements/ui/p-applyhover.png')}
+@media(hover:hover){.pp-obtain:hover{color:#11100f;background-image:url('../assets/frontend/achievements/ui/p-applyhover.png')}}
+.pp-levels{flex:none;height:150px;display:flex;justify-content:center;border-bottom:1px solid #3b3d37;background:url('../assets/frontend/achievements/ui/p-topshadow.png') 0 0/32px 22px repeat-x,url('../assets/frontend/achievements/ui/p-back1.png')}
+.pp-level{position:relative;width:140px;height:150px;display:grid!important;place-items:center;opacity:.42}.pp-level img{position:relative;width:120px;height:140px;object-fit:contain}
+.pp-level.claimed,.pp-level.on{opacity:1}
+.pp-level.on::before{content:'';position:absolute;left:50%;top:0;width:291px;height:150px;transform:translateX(-50%);background:url('../assets/frontend/achievements/ui/p-highlight.png')}
+
+/* ---- 转生流程 (盖在最上面) ---- */
+.ob-screen{position:fixed;inset:0;z-index:60;background:#050606;overflow:hidden;font-family:inherit;color:#c5c3b2}
+.ob-stage{background:#050606 var(--bg) center/cover no-repeat!important;display:flex;flex-direction:column;align-items:center;font-size:16px;line-height:1.2}
+.ob-caption{flex:none;padding-top:15px;text-align:center}.ob-caption h1{margin:0;font-size:42px;font-weight:400;line-height:1.1;color:#fffce6}.ob-caption h2{margin:5px 0 0;font-size:18px;font-weight:400}
+.ob-icons{flex:none;height:294px;display:flex;justify-content:center;gap:150px}.ob-icons>*{width:294px;height:294px;object-fit:contain}.ob-icons .side{opacity:.35;transform:scale(.62)}
+.ob-gold{flex:none;align-self:stretch;min-height:100px;padding:6px;display:flex;flex-direction:column;justify-content:center;gap:4px;text-align:center;color:#000;background:url('../assets/frontend/achievements/ui/o-gold.png') center/100% 153%}.ob-gold p{margin:0;white-space:pre-line;line-height:1.25}
+.ob-block{flex:1;min-height:0;width:860px;margin-top:14px;display:flex;flex-direction:column;box-shadow:0 0 44px #000}
+.ob-logo{flex:none;height:60px;display:grid;place-items:center;background:linear-gradient(#0006,#0000 40%),#636658}.ob-logo img{height:100%}
+.ob-cols{flex:1;min-height:0;display:flex;border:1px solid #383a35}
+.ob-col{flex:1;min-width:0;display:flex;flex-direction:column}.ob-col.save{background:#080c0ef2;border-right:1px solid #383a35}.ob-col.lost{background:#0e0806f2}
+.ob-col-head{flex:none;height:38px;display:grid;place-items:center;color:#a0a188;background:#ffffff0a}
+.ob-col ul{flex:1;min-height:0;margin:0;padding:10px 18px;list-style:none;overflow-y:auto}.ob-col li{padding:5px 0 5px 14px;position:relative;font-size:18px}.ob-col li::before{content:'•';position:absolute;left:0}.ob-col small{display:block;margin-top:2px;font-size:14px;opacity:.72}
+.ob-col.save li{color:#63b2ce}.ob-col.lost li{color:#d9493f}
+.ob-tip{flex:none;padding:10px;text-align:center;font-size:15px;color:#a5a393}
+.ob-buttons{flex:none;min-height:114px;padding-bottom:40px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.ob-button{min-width:250px;height:56px;padding:0 20px;display:grid!important;place-items:center;font-size:36px;color:#e7e5d4;border:solid transparent;border-width:0}
+.ob-button:nth-child(2){font-size:28px;height:46px}
+.ob-button:active{color:#000;background:url('../assets/frontend/achievements/ui/button.png') center/100% 100%}
+@media(hover:hover){.ob-button:hover{color:#000;background:url('../assets/frontend/achievements/ui/button.png') center/100% 100%}}
+.ob-transfer-icon{flex:none;width:200px;height:200px;margin-top:-6px;object-fit:contain}
+.ob-transfer{flex:1;min-height:0;align-self:stretch;margin-top:-180px;padding:0 84px;display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none}.ob-transfer>*{pointer-events:auto}
+.ob-carry{width:530px}.ob-stash{width:700px;height:100%;display:flex;flex-direction:column}
+.ob-bar{flex:none;min-height:50px;padding:0 12px;display:flex;align-items:center;gap:12px;background:#33352f;color:#b2b196}.ob-bar b{font-size:22px;font-weight:400}.ob-bar span{color:#8b8a78}
+.ob-allow{margin-left:auto!important;padding:7px 12px!important;border:1px solid #595b52!important;color:#b2b196}.ob-allow.on{background:#b2b196!important;color:#11100f}
+.ob-carry-box{padding:10px;background:#0d0d0df0}.ob-scroll{flex:1;min-height:0;padding:10px;overflow-y:auto;background:#0a0b0be6;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#b6c1c7 #000}
+.ob-grid{--c:63px;position:relative;background:url('../assets/frontend/achievements/ui/cell.png') 0 0/var(--c) var(--c)}.ob-carry-box .ob-grid,.ob-scroll .ob-grid{--c:inherit}
+.ob-sub{padding:12px 0 6px;color:#8b8a78}
+.ob-item{position:absolute!important;overflow:hidden;border:1px solid #454a4b!important;background:#1b2023d9!important}.ob-item.no{opacity:.3}.ob-item.on{border-color:#d9bb78!important;background:#4c3f22d9!important}.ob-item.on .ob-art{opacity:.45}
+.ob-art{position:absolute;left:-1px;top:-1px;transform-origin:0 0}.ob-art img{width:100%;height:100%;object-fit:contain;padding:4%}
+.ob-item-name{position:absolute;right:2px;top:1px;left:2px;text-align:right;font-size:11px;white-space:nowrap;overflow:hidden;color:#cfcdbc;text-shadow:0 1px 1px #000}.ob-item-count{position:absolute;right:3px;bottom:1px;font-size:12px;font-style:normal;text-shadow:0 1px 1px #000}
+.ob-ask{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:#000000b8}
+.ob-ask-card{width:640px;max-width:94%;padding:24px 28px;border:1px solid #676767;background:#0d0e0e}.ob-ask-card h3{margin:0 0 12px;font-size:24px;font-weight:400;color:#fffce6}.ob-ask-card p{margin:0 0 12px;line-height:1.5;font-size:17px}
+.ob-ask-foot{display:flex;justify-content:flex-end;gap:12px;margin-top:18px}.ob-ask-foot button{padding:12px 26px!important;border:1px solid #676767!important;font-size:18px}.ob-ask-foot .danger{border-color:#a33a30!important;background:#5a1812!important;color:#ffe9dc}
+.ob-anim{position:relative;flex:1;align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center}.ob-anim video{height:min(960px,100%);aspect-ratio:1;mix-blend-mode:screen}
+.ob-final{width:400px;height:420px;object-fit:contain}.ob-done{text-align:center}.ob-done h1{margin:10px 0 12px;font-size:42px;font-weight:400;color:#fffce6}.ob-done p{max-width:900px;margin:0 0 26px;padding:0 20px;font-size:18px;line-height:1.5}.ob-done .ob-button{display:inline-grid!important}
+
+/* ---- 右下角提示 (500×50) ---- */
+.ap-note{--k:1;position:fixed;right:var(--safe-r,0px);bottom:calc(var(--safe-b,0px) + 64px);z-index:70;width:500px;max-width:92vw;min-height:50px;display:flex;align-items:stretch;color:#fff;background:#000000c9;font-size:16px;line-height:1.35;pointer-events:none;transform:translateX(105%);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.ap-note.on{transform:none}
+.ap-note::before{content:'';position:absolute;inset:0;background:var(--rs-note-glow0,url('../assets/frontend/achievements/ui/note-glow0.png')) 60px 0/173px 100% no-repeat,var(--rs-note-bg,url('../assets/frontend/achievements/ui/note-bg.png')) 60px 0/calc(100% - 60px) 100% no-repeat}
+.ap-note.r1::before{background-image:var(--rs-note-glow1,url('../assets/frontend/achievements/ui/note-glow1.png')),var(--rs-note-bg,url('../assets/frontend/achievements/ui/note-bg.png'))}.ap-note.r2::before{background-image:var(--rs-note-glow2,url('../assets/frontend/achievements/ui/note-glow2.png')),var(--rs-note-bg,url('../assets/frontend/achievements/ui/note-bg.png'))}
+.ap-note-left{position:relative;flex:none;width:60px;display:grid;place-items:center;background:var(--rs-note-back,url('../assets/frontend/achievements/ui/note-back.png')) center/100% 100%}.ap-note-left .ap-icon{width:35px;height:40px}
+.ap-note-text{position:relative;min-width:0;padding:3px 10px;display:flex;flex-direction:column;justify-content:center}.ap-note-text b{font-weight:400;color:#b6ac93}.ap-note-text span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* ---- 手机 (真实像素) ---- */
+.ap-phone{position:absolute;inset:0;display:flex;flex-direction:column;padding:var(--safe-t,0px) var(--safe-r,0px) var(--safe-b,0px) var(--safe-l,0px);background:#070908;color:#c5c3b2;font-size:13px}
+.ap-phone.in-raid{padding:0;background:none}
+.ap-phone-head{flex:none;height:38px;display:flex;align-items:stretch;gap:2px;background:#15181a;overflow-x:auto;scrollbar-width:none}
+.ap-phone-head .ap-tab{padding:0 14px;display:grid;place-items:center;white-space:nowrap;color:#9fa9ad}.ap-phone-head .ap-tab[aria-selected=true]{background:linear-gradient(#c9ced1,#8f989c);color:#0c0e0f}.ap-phone-head .ap-back{margin-left:auto;padding:0 18px;display:grid;place-items:center;font-size:15px}
+.ap-phone-body{flex:1;min-height:0;position:relative}
+.ap-page[data-phone]{height:100%;gap:6px;padding:6px 8px;font-size:12px}
+[data-phone] .ap-top,[data-phone] .ap-list{width:100%}
+[data-phone] .ap-top{height:auto;padding:7px 12px;gap:16px}[data-phone] .ap-progress{gap:5px}[data-phone] .ap-upper{height:auto}[data-phone] .ap-words{gap:3px}[data-phone] .ap-title{font-size:15px}[data-phone] .ap-now{font-size:15px}[data-phone] .ap-now b{font-size:24px}
+[data-phone] .ap-by{width:auto;flex-direction:column;gap:3px}[data-phone] .ap-bar{height:14px}[data-phone] .ap-bar.big{height:9px}[data-phone] .ap-count{font-size:11px}
+[data-phone] .ap-head{height:32px;padding:0 14px;gap:10px}[data-phone] .ap-sort{width:76px}[data-phone] .ap-sort:last-child{width:92px}
+[data-phone] .ap-scroll{margin:6px 3px 6px 6px;padding-right:5px;gap:7px}
+[data-phone] .ap-main{min-height:66px;padding:5px 8px;gap:10px}[data-phone] .ap-icon{width:46px;height:53px}[data-phone] .ap-icon.plus b{font-size:18px}
+[data-phone] .ap-info{gap:3px}[data-phone] .ap-name{font-size:15px}[data-phone] .ap-desc{line-height:1.25}[data-phone] .ap-why{font-size:12px}[data-phone] .ap-info .ap-bar{width:100%}
+[data-phone] .ap-rarity{width:76px;font-size:12px}[data-phone] .ap-date{width:92px;font-size:12px}[data-phone] .ap-date span{margin-top:2px}
+[data-phone] .ap-parts{padding:0 10px 10px 64px}[data-phone] .ap-parts-title{font-size:13px;margin-bottom:5px}[data-phone] .ap-parts-list span{padding:3px 7px}
+.ap-phone .pp-page{height:100%;font-size:12px}
+.ap-phone .pp-levels{height:52px;gap:4px}.ap-phone .pp-level{width:66px;height:52px}.ap-phone .pp-level img{width:44px;height:48px}.ap-phone .pp-level.on::before{width:100px;height:52px;background-size:100% 100%}
+.ap-phone .pp-tabs{gap:6px;padding:6px}.ap-phone .pp-cond{flex:1 1 0}.ap-phone .pp-rewards{flex:1.7 1 0}.ap-phone .pp-detail{flex:1.15 1 0}
+.ap-phone .pp-header{height:28px;font-size:14px;padding-left:8px}
+.ap-phone .pp-cond-list{padding:6px 1px;gap:6px}.ap-phone .pp-cond-box{padding:6px 8px}.ap-phone .pp-cond-name{margin-bottom:2px}.ap-phone .pp-cond-row b{font-size:13px}.ap-phone .pp-cond-row .d{margin:0 3px 3px}
+.ap-phone .pp-grid{grid-template-columns:repeat(4,1fr);grid-auto-rows:84px;gap:6px;padding:6px}
+.ap-phone .pp-reward{border:1px solid #41443d!important;overflow:hidden}.ap-phone .pp-reward::before,.ap-phone .pp-reward.on::after,.ap-phone .pp-reward:hover::after{display:none}.ap-phone .pp-reward.on{border-color:#d9bb78!important}
+.ap-phone .pp-reward img{left:0;right:0;top:0;width:100%;height:100%}.ap-phone .pp-reward.plain img{padding:26px 6px 6px}
+.ap-phone .pp-reward .t{top:2px;left:4px;right:4px;font-size:10px;text-shadow:0 1px 2px #000}.ap-phone .pp-reward .n{top:14px;left:4px;right:4px;font-size:11px;text-shadow:0 1px 2px #000,0 0 4px #000}.ap-phone .pp-reward .tag{left:0;bottom:0;padding:1px 4px;font-size:10px}
+.ap-phone .pp-pic{flex:1 1 0;min-height:60px}.ap-phone .pp-pic-name{top:4px;height:36px;padding-left:8px;gap:0}.ap-phone .pp-pic-name b{font-size:13px}.ap-phone .pp-info{height:26px;padding:0 8px;font-size:12px}.ap-phone .pp-chip{height:18px;min-width:38px}.ap-phone .pp-desc{flex:1 1 0;padding:5px 8px}.ap-phone .pp-desc small{display:none}.ap-phone .pp-desc p{margin:0}
+.ap-phone .pp-claim{height:38px;margin:0 6px 6px;font-size:14px}
+.ob-stage.phone{position:absolute;inset:0;padding:var(--safe-t,0px) var(--safe-r,0px) var(--safe-b,0px) var(--safe-l,0px);font-size:12px}
+.phone .ob-caption{padding-top:5px;display:flex;align-items:baseline;gap:10px}.phone .ob-caption h1{font-size:20px}.phone .ob-caption h2{margin:0;font-size:12px}
+.phone .ob-icons{position:absolute;left:calc(var(--safe-l,0px) + 12px);top:44px;height:auto;gap:0}.phone .ob-icons>*{width:110px;height:120px}.phone .ob-icons .side{display:none}
+.phone .ob-gold{min-height:0;padding:5px;gap:0;margin-top:4px}.phone .ob-gold p{white-space:normal}
+.phone .ob-block{width:min(560px,calc(100% - 270px));margin-top:6px}.phone .ob-logo{height:24px}.phone .ob-col-head{height:22px}.phone .ob-col ul{padding:4px 10px}.phone .ob-col li{padding:2px 0 2px 11px;font-size:13px}.phone .ob-col small{margin:0;font-size:11px}
+.phone .ob-tip{padding:4px;font-size:11px}
+.phone .ob-buttons{min-height:0;padding:2px 0 6px;flex-direction:row-reverse;gap:14px}.phone .ob-button,.phone .ob-button:nth-child(2){min-width:130px;height:36px;font-size:18px;background:#ffffff12;border:1px solid #595b52!important}
+.phone .ob-transfer-icon{display:none}.phone .ob-transfer{margin-top:4px;padding:0 8px;gap:8px;align-items:stretch}.phone .ob-carry{flex:1 1 0;width:auto;display:flex;flex-direction:column}.phone .ob-stash{flex:1.25 1 0;width:auto}
+.phone .ob-bar{min-height:30px;padding:0 8px;gap:8px}.phone .ob-bar b{font-size:14px}.phone .ob-allow{padding:4px 8px!important}.phone .ob-carry-box,.phone .ob-scroll{padding:5px}.phone .ob-item-name{font-size:9px}.phone .ob-item-count{font-size:10px}
+.phone .ob-ask-card{width:520px;padding:14px 18px}.phone .ob-ask-card h3{font-size:18px;margin-bottom:8px}.phone .ob-ask-card p{font-size:13px;margin-bottom:8px}.phone .ob-ask-foot{margin-top:8px}.phone .ob-ask-foot button{padding:9px 20px!important;font-size:14px}
+.phone .ob-anim video{height:96%}.phone .ob-final{width:170px;height:180px}.phone .ob-done h1{margin:2px 0 6px;font-size:22px}.phone .ob-done p{margin-bottom:12px;font-size:13px}
+@media(max-height:520px),(max-width:760px){.ap-note{width:340px;font-size:13px;bottom:calc(var(--safe-b,0px) + 10px)}}

@@ -1,0 +1,49 @@
+=throwables
+5448be9a4bdc2dfd2f8b456a.bin	54592	ho4WnrbZ
+5710c24ad2720bc3458b45a3.bin	79900	_cf35s7m
+58d3db5386f77426186285a0.bin	136536	Aj-g4TN7
+5a0c27731526d80618476ac4.bin	107410	WH588W-9
+5a2a57cfc4a2826c6e06d44a.bin	102944	V4M5SMCK
+5e32f56fcb6d5863cc5e5ee4.bin	70260	LGthhs62
+5e340dcdcb6d5863cc5e5efb.bin	139848	dcS03RnS
+617aa4dd8166f034d57de9c5.bin	109362	tX1sqDNM
+617fd91e5539a84ec44ce155.bin	118172	DmHq6gKW
+618a431df1eb8e24b8741deb.bin	118824	nucAwh2L
+619256e5f8af2c1a4e1f5d92.bin	183558	eSRA7p7N
+66dae7cbeb28f0f96809f325.bin	184516	XnsXbbVW
+67b49e7335dec48e3e05e057.bin	79900	_cf35s7m
+audio.json	34298	FEAPdFNn
+=throwables/cube
+patron_cubemap_metall.jpg	3660	7XwdiTUX
+patron_cubemap_metall_matte.jpg	3042	GhSLRTGt
+=throwables
+models.json	15751	LESvAsm8
+=throwables/tex
+PC_rgd_5_dif_9df911ca.astc	87560	JvRDHAoL	p
+PC_rgd_5_dif_9df911ca.webp	158500	CMC2vIjc	d
+PC_weapon_grenade_chattabka_vog17_LOD0_diff_1c24d5a9.astc	87560	9w7h54Xi	p
+PC_weapon_grenade_chattabka_vog17_LOD0_diff_1c24d5a9.webp	185522	DQg_I6ag	d
+PC_weapon_grenade_chattabka_vog25_LOD0_diff_76ce5e41.astc	87560	5lMm7QMX	p
+PC_weapon_grenade_chattabka_vog25_LOD0_diff_76ce5e41.webp	166282	muryf0rh	d
+PC_weapon_grenade_f1_LOD0_diff_accbabe2.astc	87560	snUJE_Hd	p
+PC_weapon_grenade_f1_LOD0_diff_accbabe2.webp	170006	TW84X8U-	d
+PC_weapon_grenade_m67_LOD0_diff_37534b1d.astc	87560	HxH-PJ2B	p
+PC_weapon_grenade_m67_LOD0_diff_37534b1d.webp	187204	G_b73ToV	d
+PC_weapon_grenade_m7920_LOD0_diff_4389cf7f.astc	87560	TRwZYN5S	p
+PC_weapon_grenade_m7920_LOD0_diff_4389cf7f.webp	152178	zbXLMyb5	d
+PC_weapon_grenade_rdg2_LOD0_diff_a88fc5da.astc	43880	Hrtn9Hij	p
+PC_weapon_grenade_rdg2_LOD0_diff_a88fc5da.webp	103494	u_ciPwtP	d
+PC_weapon_grenade_rgn_LOD0_diff_c797c5d3.astc	87560	iY9tczvT	p
+PC_weapon_grenade_rgn_LOD0_diff_c797c5d3.webp	148306	9ZVi7Lue	d
+PC_weapon_grenade_rgo_LOD0_diff_11f3e31b.astc	87560	gdWdIhSl	p
+PC_weapon_grenade_rgo_LOD0_diff_11f3e31b.webp	138512	e0BtoLZ5	d
+PC_weapon_grenade_v40_LOD0_diff_663fc5df.astc	87560	GNgfch_H	p
+PC_weapon_grenade_v40_LOD0_diff_663fc5df.webp	141576	xZFVxwQS	d
+PC_weapon_grenade_zarya_LOD0_diff_c326ae15.astc	87560	j_FmYTKc	p
+PC_weapon_grenade_zarya_LOD0_diff_c326ae15.webp	163962	owu9Ij8a	d
+PC_weapon_m18_LOD0_diff_e3c6c5f2.astc	87560	OITcMVIr	p
+PC_weapon_m18_LOD0_diff_e3c6c5f2.webp	129074	s-8tmbj_	d
+=throwables
+throw.json	63455	YM26zlop
+throwfx.json	21437	4Zk0F95p
+throwfx.webp	849442	33-d7UH_
