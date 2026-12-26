@@ -480,6 +480,8 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				DEFINES_MODULE = YES;
+				PRODUCT_MODULE_NAME = GameCore;
+				PRODUCT_NAME = GameCore;
 				SKIP_INSTALL = YES;
 				SWIFT_VERSION = 6.0;
 			};
@@ -489,6 +491,8 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				DEFINES_MODULE = YES;
+				PRODUCT_MODULE_NAME = GameCore;
+				PRODUCT_NAME = GameCore;
 				SKIP_INSTALL = YES;
 				SWIFT_VERSION = 6.0;
 			};

@@ -20,6 +20,14 @@ jobs:
       - name: Show Xcode version
         run: xcodebuild -version
 
+      - name: Show GameCore resolved build settings
+        run: |
+          xcodebuild \
+            -project ios/TKFShell.xcodeproj \
+            -target GameCore \
+            -configuration Debug \
+            -showBuildSettings | grep -E "PRODUCT_MODULE_NAME|PRODUCT_NAME" || true
+
       - name: Build unsigned for simulator
         run: |
           set -o pipefail
