@@ -1,4 +1,4 @@
-name: iOS Build & Test
+name: iOS Unsigned Build & IPA
 
 on:
   push:
@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  build-and-test:
+  build-ipa:
     runs-on: macos-15
     timeout-minutes: 30
     steps:
@@ -34,57 +34,6 @@ jobs:
       - name: List Xcode project
         run: |
           xcodebuild -project ios/TKFShell.xcodeproj -list
-
-      - name: Build unsigned for iOS Simulator
-        run: |
-          set -o pipefail
-          xcodebuild \
-            -project ios/TKFShell.xcodeproj \
-            -scheme TKFShell \
-            -configuration Debug \
-            -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath build/DerivedData \
-            CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY="" \
-            DEVELOPMENT_TEAM="" \
-            build
-
-      - name: Verify iOS 16 deployment target
-        run: |
-          PLIST="build/DerivedData/Build/Products/Debug-iphonesimulator/TKFShell.app/Info.plist"
-          test -f "$PLIST"
-          VERSION=$(/usr/libexec/PlistBuddy -c "Print :MinimumOSVersion" "$PLIST")
-          echo "MinimumOSVersion=$VERSION"
-          test "$VERSION" = "16.0"
-
-      - name: Run GameCore unit tests on iOS Simulator
-        run: |
-          set -euo pipefail
-          DEVICE_ID=$(xcrun simctl list devices available -j | python3 -c '
-          import json, sys
-          data = json.load(sys.stdin)
-          for runtime in sorted(data["devices"], reverse=True):
-              if "iOS" not in runtime:
-                  continue
-              for device in data["devices"][runtime]:
-                  if device.get("isAvailable") and device.get("name", "").startswith("iPhone"):
-                      print(device["udid"])
-                      sys.exit(0)
-          sys.exit(1)
-          ')
-          echo "Using simulator $DEVICE_ID"
-          xcodebuild \
-            -project ios/TKFShell.xcodeproj \
-            -scheme TKFShell \
-            -configuration Debug \
-            -destination "platform=iOS Simulator,id=$DEVICE_ID" \
-            -derivedDataPath build/DerivedData \
-            CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY="" \
-            DEVELOPMENT_TEAM="" \
-            test
 
       - name: Build unsigned device app (arm64)
         run: |

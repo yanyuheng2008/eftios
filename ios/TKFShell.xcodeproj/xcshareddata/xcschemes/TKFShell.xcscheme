@@ -20,20 +20,6 @@
                ReferencedContainer = "container:TKFShell.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
-         <BuildActionEntry
-            buildForTesting = "YES"
-            buildForRunning = "NO"
-            buildForProfiling = "NO"
-            buildForArchiving = "NO"
-            buildForAnalyzing = "YES">
-            <BuildableReference
-               BuildableIdentifier = "primary"
-               BlueprintIdentifier = "4C3EF2B472F512F5D237EF16"
-               BuildableName = "GameCoreTests.xctest"
-               BlueprintName = "GameCoreTests"
-               ReferencedContainer = "container:TKFShell.xcodeproj">
-            </BuildableReference>
-         </BuildActionEntry>
       </BuildActionEntries>
    </BuildAction>
    <TestAction

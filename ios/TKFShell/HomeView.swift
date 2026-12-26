@@ -3,6 +3,8 @@ import GameCore
 
 struct HomeView: View {
     @ObservedObject var model: AuthViewModel
+    @State private var showAssets = false
+    @State private var showCloudSave = false
 
     var body: some View {
         VStack(spacing: 16) {
@@ -25,6 +27,18 @@ struct HomeView: View {
                     .foregroundColor(.red)
                     .multilineTextAlignment(.center)
             }
+            HStack(spacing: 10) {
+                Button("素材下载") {
+                    showAssets = true
+                }
+                .buttonStyle(.bordered)
+                .disabled(model.session == nil)
+                Button("云存档同步") {
+                    showCloudSave = true
+                }
+                .buttonStyle(.bordered)
+                .disabled(model.session == nil)
+            }
             Button("刷新账号状态") {
                 Task { await model.refreshAccount() }
             }
@@ -41,5 +55,13 @@ struct HomeView: View {
         }
         .padding(24)
         .frame(maxWidth: 420)
+        .sheet(isPresented: $showAssets) {
+            AssetCacheView(gateCookie: model.gateCookie)
+        }
+        .sheet(isPresented: $showCloudSave) {
+            if let session = model.session {
+                CloudSaveView(session: session, gateCookie: model.gateCookie ?? "")
+            }
+        }
     }
 }

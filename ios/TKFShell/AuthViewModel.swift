@@ -20,6 +20,8 @@ final class AuthViewModel: ObservableObject {
 
     private let service: AuthService
 
+    var gateCookie: String? { service.gateCookie }
+
     init() {
         let store = KeychainCredentialStore()
         let http = URLSessionHTTPClient(timeout: 15)

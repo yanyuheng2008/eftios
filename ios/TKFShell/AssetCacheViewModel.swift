@@ -1,0 +1,143 @@
+import Foundation
+import SwiftUI
+import GameCore
+
+@MainActor
+final class AssetCacheViewModel: ObservableObject {
+    struct SetOption: Identifiable, Equatable {
+        let id: String
+        let title: String
+    }
+
+    @Published private(set) var manifest: AssetManifest?
+    @Published private(set) var sets: [SetOption] = []
+    @Published var selectedSetId: String?
+    @Published private(set) var isRefreshing = false
+    @Published private(set) var isDownloading = false
+    @Published private(set) var progress: AssetDownloadProgress?
+    @Published private(set) var message = ""
+    @Published private(set) var errorMessage: String?
+
+    private let library: AssetLibrary
+    private let gateCookieProvider: () -> String?
+    private var downloadTask: Task<Void, Never>?
+
+    init(gateCookieProvider: @escaping () -> String?) {
+        self.gateCookieProvider = gateCookieProvider
+        let support = FileManager.default.urls(for: .applicationSupportDirectory,
+                                               in: .userDomainMask).first
+            ?? FileManager.default.temporaryDirectory
+        let cache = AssetCacheStore(rootURL: support.appendingPathComponent("TKFShellAssets", isDirectory: true))
+        let http = URLSessionHTTPClient(timeout: 20)
+        let downloader = URLSessionAssetFileDownloader()
+        let assetsURL = URL(string: "https://tkf.windyc.cymru/assets/")!
+        library = AssetLibrary(assetsBaseURL: assetsURL, http: http,
+                               fileDownloader: downloader, cache: cache)
+    }
+
+    var selectedSet: AssetSetDescriptor? {
+        guard let selectedSetId = selectedSetId else { return nil }
+        guard let manifest = manifest else { return nil }
+        return manifest.sets[selectedSetId]
+    }
+
+    var progressFraction: Double {
+        guard let progress = progress, progress.totalBytes > 0 else { return 0 }
+        return min(1, max(0, Double(progress.completedBytes) / Double(progress.totalBytes)))
+    }
+
+    func start() async {
+        if manifest == nil, let cached = try? library.cachedManifest() {
+            apply(cached)
+            message = "已载入本机清单"
+        }
+        await refreshManifest()
+    }
+
+    func refreshManifest() async {
+        guard !isRefreshing, !isDownloading else { return }
+        isRefreshing = true
+        errorMessage = nil
+        message = "正在获取素材清单…"
+        do {
+            let updated = try await library.refreshManifest(gateCookie: gateCookieProvider())
+            apply(updated)
+            message = "素材清单已更新"
+        } catch {
+            if let cached = try? library.cachedManifest() {
+                apply(cached)
+                message = "网络不可用，已使用本机清单"
+            }
+            errorMessage = text(for: error)
+        }
+        isRefreshing = false
+    }
+
+    func startDownload() {
+        guard !isDownloading, !isRefreshing,
+              let manifest = manifest, let setName = selectedSetId else { return }
+        isDownloading = true
+        errorMessage = nil
+        progress = nil
+        message = "准备下载…"
+        let gate = gateCookieProvider()
+        downloadTask = Task { [weak self] in
+            guard let self = self else { return }
+            await self.performDownload(setName: setName, manifest: manifest, gateCookie: gate)
+        }
+    }
+
+    func pause() {
+        guard isDownloading else { return }
+        message = "正在暂停…"
+        downloadTask?.cancel()
+    }
+
+    private func performDownload(setName: String, manifest: AssetManifest,
+                                 gateCookie: String?) async {
+        do {
+            let summary = try await library.downloadSet(
+                name: setName,
+                manifest: manifest,
+                gateCookie: gateCookie,
+                phone: true
+            ) { [weak self] event in
+                Task { @MainActor in
+                    self?.progress = event
+                }
+            }
+            message = "下载完成：新增 \(summary.downloadedFiles) 个，已缓存跳过 \(summary.skippedFiles) 个，共 \(summary.totalFiles) 个"
+        } catch let error as AssetError {
+            if error == .cancelled {
+                message = "已暂停，已下载部分会保留，可点继续下载。"
+            } else {
+                errorMessage = error.errorDescription ?? "下载失败"
+            }
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+        isDownloading = false
+        downloadTask = nil
+    }
+
+    private func apply(_ manifest: AssetManifest) {
+        self.manifest = manifest
+        let options = manifest.sets.map { id, descriptor in
+            SetOption(id: id, title: descriptor.title ?? id)
+        }.sorted { lhs, rhs in
+            lhs.title == rhs.title ? lhs.id < rhs.id : lhs.title < rhs.title
+        }
+        sets = options
+        if let selected = selectedSetId, options.contains(where: { $0.id == selected }) {
+            return
+        }
+        selectedSetId = options.first?.id
+    }
+
+    private func text(for error: Error) -> String {
+        if let assetError = error as? AssetError, let description = assetError.errorDescription {
+            return description
+        }
+        return error.localizedDescription
+    }
+}
