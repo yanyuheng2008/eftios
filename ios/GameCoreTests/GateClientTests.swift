@@ -29,7 +29,6 @@ final class GateClientTests: XCTestCase {
         XCTAssertEqual(request.method, "POST")
         XCTAssertEqual(request.path, "gate")
         XCTAssertEqual(request.headers["Content-Type"], "application/x-www-form-urlencoded")
-        XCTAssertFalse(request.followRedirects)
         let body = try XCTUnwrap(request.body)
         XCTAssertEqual(String(decoding: body, as: UTF8.self), "code=TEST-CODE-123")
     }
@@ -75,6 +74,22 @@ final class GateClientTests: XCTestCase {
         XCTAssertEqual(
             GateResponseParser.evaluate(statusCode: 400, headers: [:]),
             .invalid
+        )
+        XCTAssertEqual(
+            GateResponseParser.evaluate(
+                statusCode: 401,
+                headers: [:],
+                finalURL: URL(string: "https://game.example/?gate=wrong")
+            ),
+            .wrongCode
+        )
+        XCTAssertEqual(
+            GateResponseParser.evaluate(
+                statusCode: 200,
+                headers: [:],
+                finalURL: URL(string: "https://game.example/")
+            ),
+            .passed
         )
     }
 

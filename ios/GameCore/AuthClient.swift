@@ -4,11 +4,13 @@ public struct HTTPResponse: Sendable, Equatable {
     public let statusCode: Int
     public let body: Data
     public let headers: [String: String]
+    public let finalURL: URL?
 
-    public init(statusCode: Int, body: Data, headers: [String: String] = [:]) {
+    public init(statusCode: Int, body: Data, headers: [String: String] = [:], finalURL: URL? = nil) {
         self.statusCode = statusCode
         self.body = body
         self.headers = headers
+        self.finalURL = finalURL
     }
 }
 

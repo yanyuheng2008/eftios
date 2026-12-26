@@ -1,18 +1,6 @@
 import Foundation
 import GameCore
 
-private final class NoRedirectDelegate: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
-    func urlSession(
-        _ session: URLSession,
-        task: URLSessionTask,
-        willPerformHTTPRedirection response: HTTPURLResponse,
-        newRequest request: URLRequest,
-        completionHandler: @escaping (URLRequest?) -> Void
-    ) {
-        completionHandler(nil)
-    }
-}
-
 final class URLSessionAuthTransport: AuthTransport, @unchecked Sendable {
     private let session: URLSession
 
@@ -32,13 +20,7 @@ final class URLSessionAuthTransport: AuthTransport, @unchecked Sendable {
         for (name, value) in request.headers {
             urlRequest.setValue(value, forHTTPHeaderField: name)
         }
-        let data: Data
-        let response: URLResponse
-        if request.followRedirects {
-            (data, response) = try await session.data(for: urlRequest)
-        } else {
-            (data, response) = try await session.data(for: urlRequest, delegate: NoRedirectDelegate())
-        }
+        let (data, response) = try await session.data(for: urlRequest)
         guard let http = response as? HTTPURLResponse else {
             throw AuthError.invalidResponse
         }
@@ -48,6 +30,11 @@ final class URLSessionAuthTransport: AuthTransport, @unchecked Sendable {
                 headers[key] = value
             }
         }
-        return HTTPResponse(statusCode: http.statusCode, body: data, headers: headers)
+        return HTTPResponse(
+            statusCode: http.statusCode,
+            body: data,
+            headers: headers,
+            finalURL: http.url
+        )
     }
 }

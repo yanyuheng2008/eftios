@@ -44,8 +44,7 @@ public enum GateRequestBuilder {
                 "Accept": "text/html,application/json",
                 "Content-Type": "application/x-www-form-urlencoded"
             ],
-            body: Data(bodyText.utf8),
-            followRedirects: false
+            body: Data(bodyText.utf8)
         )
     }
 }
@@ -58,7 +57,23 @@ public enum GateResult: Equatable, Sendable {
 }
 
 public enum GateResponseParser {
-    public static func evaluate(statusCode: Int, headers: [String: String]) -> GateResult {
+    public static func evaluate(
+        statusCode: Int,
+        headers: [String: String],
+        finalURL: URL? = nil
+    ) -> GateResult {
+        if let finalURL,
+           let components = URLComponents(url: finalURL, resolvingAgainstBaseURL: false),
+           let gate = components.queryItems?.first(where: { $0.name == "gate" })?.value {
+            switch gate {
+            case "wrong":
+                return .wrongCode
+            case "slow":
+                return .rateLimited
+            default:
+                return .invalid
+            }
+        }
         if (200..<300).contains(statusCode) {
             return .passed
         }
@@ -140,7 +155,11 @@ public actor GateClient {
         } catch {
             throw GateError.offline
         }
-        switch GateResponseParser.evaluate(statusCode: response.statusCode, headers: response.headers) {
+        switch GateResponseParser.evaluate(
+            statusCode: response.statusCode,
+            headers: response.headers,
+            finalURL: response.finalURL
+        ) {
         case .passed:
             return
         case .wrongCode:

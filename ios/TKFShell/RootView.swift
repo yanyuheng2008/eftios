@@ -2,6 +2,7 @@ import Foundation
 import SwiftUI
 import GameCore
 
+@MainActor
 struct RootView: View {
     @StateObject private var gateModel = GateViewModel.live()
     @StateObject private var loginModel = LoginViewModel.live()

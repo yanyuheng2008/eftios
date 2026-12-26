@@ -1,6 +1,7 @@
 import SwiftUI
 import GameCore
 
+@MainActor
 struct LoginView: View {
     @ObservedObject var model: LoginViewModel
     var onRequestGate: (() -> Void)?
@@ -51,7 +52,8 @@ struct LoginView: View {
         }
         Section {
             Button("退出登录") {
-                Task { await model.logout() }
+                let clientModel = model
+                Task { await clientModel.logout() }
             }
             .disabled(model.busy)
         }
@@ -97,7 +99,8 @@ struct LoginView: View {
         }
         Section {
             Button {
-                Task { await model.submit() }
+                let clientModel = model
+                Task { await clientModel.submit() }
             } label: {
                 HStack {
                     Spacer()

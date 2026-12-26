@@ -5,20 +5,17 @@ public struct APIRequest: Sendable, Equatable {
     public let path: String
     public let headers: [String: String]
     public let body: Data?
-    public let followRedirects: Bool
 
     public init(
         method: String,
         path: String,
         headers: [String: String],
-        body: Data?,
-        followRedirects: Bool = true
+        body: Data?
     ) {
         self.method = method
         self.path = path
         self.headers = headers
         self.body = body
-        self.followRedirects = followRedirects
     }
 }
 

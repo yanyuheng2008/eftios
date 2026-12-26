@@ -1,5 +1,6 @@
 import SwiftUI
 
+@MainActor
 struct GateView: View {
     @ObservedObject var model: GateViewModel
     let onPassed: () -> Void
@@ -32,11 +33,8 @@ struct GateView: View {
                 }
                 Section {
                     Button {
-                        Task {
-                            if await model.submit() {
-                                onPassed()
-                            }
-                        }
+                        let clientModel = model
+                        Task { _ = await clientModel.submit() }
                     } label: {
                         HStack {
                             Spacer()
@@ -55,6 +53,11 @@ struct GateView: View {
                 }
             }
             .navigationTitle("访问验证")
+            .onChange(of: model.passed) { passed in
+                if passed {
+                    onPassed()
+                }
+            }
         }
     }
 }

@@ -7,6 +7,7 @@ final class GateViewModel: ObservableObject {
     @Published var code = ""
     @Published private(set) var busy = false
     @Published var message: String?
+    @Published private(set) var passed = false
     @Published private(set) var configurationProblem: String?
 
     private let client: GateClient?
@@ -38,6 +39,7 @@ final class GateViewModel: ObservableObject {
         do {
             try await client.submit(code: code)
             code = ""
+            passed = true
             return true
         } catch {
             if let gateError = error as? GateError, let text = gateError.errorDescription {
