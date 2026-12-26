@@ -120,10 +120,16 @@ final class AssetCacheViewModel: ObservableObject {
 
     private func apply(_ manifest: AssetManifest) {
         self.manifest = manifest
-        let options = manifest.sets.map { entry -> SetOption in
-            SetOption(id: entry.key, title: entry.value.title ?? entry.key)
-        }.sorted { lhs, rhs in
-            lhs.title == rhs.title ? lhs.id < rhs.id : lhs.title < rhs.title
+        var options: [SetOption] = []
+        for (id, descriptor) in manifest.sets {
+            let title = descriptor.title ?? id
+            options.append(SetOption(id: id, title: title))
+        }
+        options.sort { (lhs: SetOption, rhs: SetOption) -> Bool in
+            if lhs.title != rhs.title {
+                return lhs.title < rhs.title
+            }
+            return lhs.id < rhs.id
         }
         sets = options
         if let selected = selectedSetId, options.contains(where: { $0.id == selected }) {
