@@ -1,30 +1,26 @@
-import Foundation
 import SwiftUI
-import GameCore
 
-@MainActor
 struct RootView: View {
-    @StateObject private var gateModel = GateViewModel.live()
-    @StateObject private var loginModel = LoginViewModel.live()
-    @State private var gatePassed = RootView.initialGatePassed()
+    @StateObject private var model = AuthViewModel()
 
     var body: some View {
-        if gatePassed {
-            LoginView(model: loginModel, onRequestGate: {
-                gatePassed = false
-            })
-        } else {
-            GateView(model: gateModel, onPassed: {
-                gatePassed = true
-            })
+        ZStack {
+            Color(red: 0.055, green: 0.063, blue: 0.07)
+                .ignoresSafeArea()
+            switch model.phase {
+            case .loading:
+                ProgressView()
+                    .tint(.white)
+            case .gate:
+                GateView(model: model)
+            case .account:
+                AccountView(model: model, expiredUsername: nil)
+            case .expired:
+                AccountView(model: model, expiredUsername: model.expiredUsername)
+            case .signedIn:
+                HomeView(model: model)
+            }
         }
-    }
-
-    private static func initialGatePassed() -> Bool {
-        guard let baseURL = AppConfiguration.apiBaseURL else {
-            return false
-        }
-        let cookies = HTTPCookieStorage.shared.cookies(for: baseURL) ?? []
-        return GateCookiePolicy.hasValidGateCookie(in: cookies, for: baseURL)
+        .preferredColorScheme(.dark)
     }
 }

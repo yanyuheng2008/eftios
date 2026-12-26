@@ -1,61 +1,49 @@
 import SwiftUI
 
-@MainActor
 struct GateView: View {
-    @ObservedObject var model: GateViewModel
-    let onPassed: () -> Void
+    @ObservedObject var model: AuthViewModel
+    @State private var code = ""
 
     var body: some View {
-        NavigationStack {
-            Form {
-                if let problem = model.configurationProblem {
-                    Section {
-                        Text(problem)
-                            .foregroundStyle(.red)
+        VStack(spacing: 18) {
+            Text("风味搜打撤")
+                .font(.system(size: 34, weight: .bold))
+                .foregroundColor(Color(red: 0.78, green: 0.66, blue: 0.35))
+            Text("请输入访问码")
+                .font(.headline)
+                .foregroundColor(.secondary)
+            TextField("访问码", text: $code)
+                .textInputAutocapitalization(.characters)
+                .autocorrectionDisabled()
+                .textFieldStyle(.roundedBorder)
+                .disabled(model.isBusy)
+                .onSubmit(submit)
+            if let error = model.errorMessage {
+                Text(error)
+                    .font(.footnote)
+                    .foregroundColor(.red)
+                    .multilineTextAlignment(.center)
+            }
+            Button(action: submit) {
+                Group {
+                    if model.isBusy {
+                        ProgressView()
+                    } else {
+                        Text("进入").frame(maxWidth: .infinity)
                     }
-                }
-                Section {
-                    Text("请输入访问码")
-                        .font(.headline)
-                }
-                Section {
-                    TextField("访问码", text: $model.code)
-                        .textInputAutocapitalization(.characters)
-                        .autocorrectionDisabled()
-                        .textContentType(.oneTimeCode)
-                }
-                if let message = model.message {
-                    Section {
-                        Text(message)
-                            .foregroundStyle(.red)
-                            .accessibilityLabel("错误")
-                    }
-                }
-                Section {
-                    Button {
-                        let clientModel = model
-                        Task { _ = await clientModel.submit() }
-                    } label: {
-                        HStack {
-                            Spacer()
-                            if model.busy {
-                                ProgressView()
-                            }
-                            Text("进入")
-                                .bold()
-                            Spacer()
-                        }
-                    }
-                    .disabled(
-                        model.busy ||
-                        model.code.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                    )
                 }
             }
-            .navigationTitle("访问验证")
-            .onAppear {
-                model.onPassed = onPassed
-            }
+            .buttonStyle(.borderedProminent)
+            .controlSize(.large)
+            .disabled(model.isBusy || code.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
         }
+        .padding(24)
+        .frame(maxWidth: 420)
+    }
+
+    private func submit() {
+        let value = code.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !value.isEmpty, !model.isBusy else { return }
+        Task { await model.unlockGate(value) }
     }
 }

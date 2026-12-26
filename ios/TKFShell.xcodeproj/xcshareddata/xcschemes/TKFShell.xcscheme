@@ -14,9 +14,23 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "1A0000000000000000000701"
+               BlueprintIdentifier = "E92819776D1D900150F17949"
                BuildableName = "TKFShell.app"
                BlueprintName = "TKFShell"
+               ReferencedContainer = "container:TKFShell.xcodeproj">
+            </BuildableReference>
+         </BuildActionEntry>
+         <BuildActionEntry
+            buildForTesting = "YES"
+            buildForRunning = "NO"
+            buildForProfiling = "NO"
+            buildForArchiving = "NO"
+            buildForAnalyzing = "YES">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "4C3EF2B472F512F5D237EF16"
+               BuildableName = "GameCoreTests.xctest"
+               BlueprintName = "GameCoreTests"
                ReferencedContainer = "container:TKFShell.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
@@ -32,7 +46,7 @@
             skipped = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "1A0000000000000000000703"
+               BlueprintIdentifier = "4C3EF2B472F512F5D237EF16"
                BuildableName = "GameCoreTests.xctest"
                BlueprintName = "GameCoreTests"
                ReferencedContainer = "container:TKFShell.xcodeproj">
@@ -54,7 +68,7 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "1A0000000000000000000701"
+            BlueprintIdentifier = "E92819776D1D900150F17949"
             BuildableName = "TKFShell.app"
             BlueprintName = "TKFShell"
             ReferencedContainer = "container:TKFShell.xcodeproj">
@@ -71,7 +85,7 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "1A0000000000000000000701"
+            BlueprintIdentifier = "E92819776D1D900150F17949"
             BuildableName = "TKFShell.app"
             BlueprintName = "TKFShell"
             ReferencedContainer = "container:TKFShell.xcodeproj">

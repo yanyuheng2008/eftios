@@ -1,11 +1,6 @@
 import Foundation
 
-public enum AccountKind: String, Sendable, Codable, Equatable {
-    case login
-    case register
-}
-
-public struct DeviceIdentity: Sendable, Codable, Equatable {
+public struct DeviceIdentity: Codable, Equatable {
     public let id: String
     public let name: String
 
@@ -15,98 +10,102 @@ public struct DeviceIdentity: Sendable, Codable, Equatable {
     }
 }
 
-public struct AuthSession: Sendable, Codable, Equatable {
+public struct GateCredential: Codable, Equatable {
+    public let value: String
+
+    public init(value: String) {
+        self.value = value
+    }
+}
+
+public struct AuthSession: Codable, Equatable {
     public let subject: String
     public let token: String
-    public let name: String
+    public let username: String
     public let nickname: String
+    public let epoch: Int
 
-    public init(subject: String, token: String, name: String = "", nickname: String = "") {
+    public init(subject: String, token: String, username: String, nickname: String, epoch: Int) {
         self.subject = subject
         self.token = token
-        self.name = name
+        self.username = username
         self.nickname = nickname
+        self.epoch = epoch
     }
-}
 
-public enum AuthError: Error, Equatable, Sendable {
-    case invalidConfiguration(String)
-    case invalidInput(String)
-    case alreadyAuthenticated
-    case notAuthenticated
-    case server(status: Int, code: String?, message: String)
-    case unauthorizedExpired
-    case invalidResponse
-    case offline
-    case storage(String)
-}
-
-extension AuthError: LocalizedError {
-    public var errorDescription: String? {
-        switch self {
-        case .invalidConfiguration(let message):
-            return message
-        case .invalidInput(let message):
-            return message
-        case .alreadyAuthenticated:
-            return "当前已经登录，请先退出原账号。"
-        case .notAuthenticated:
-            return "请先登录。"
-        case .server(_, _, let message):
-            return message
-        case .unauthorizedExpired:
-            return "登录失效了，请重新登录。"
-        case .invalidResponse:
-            return "服务器返回的登录数据不完整，请稍后重试。"
-        case .offline:
-            return "未收到服务器确认，请联网后重试。"
-        case .storage(let message):
-            return message
-        }
+    public var isValid: Bool {
+        Self.isValidSubject(subject) && !token.isEmpty
     }
-}
 
-public enum AuthPolicy {
-    public static let maxFieldLength = 64
-
-    public static func isValidSubject(_ subject: String) -> Bool {
-        let bytes = Array(subject.utf8)
-        guard bytes.count == 32 else { return false }
-        return bytes.allSatisfy { byte in
+    public static func isValidSubject(_ value: String) -> Bool {
+        guard value.utf8.count == 32 else { return false }
+        return value.utf8.allSatisfy { byte in
             (byte >= 48 && byte <= 57) || (byte >= 97 && byte <= 102)
         }
     }
+}
 
-    public static func normalizedAccountName(_ value: String) -> String {
-        value.trimmingCharacters(in: .whitespacesAndNewlines)
+public struct AccountProfile: Equatable {
+    public let subject: String
+    public let username: String?
+    public let nickname: String?
+    public let epoch: Int?
+    public let hasCloudSave: Bool
+
+    public init(subject: String, username: String? = nil, nickname: String? = nil,
+                epoch: Int? = nil, hasCloudSave: Bool = false) {
+        self.subject = subject
+        self.username = username
+        self.nickname = nickname
+        self.epoch = epoch
+        self.hasCloudSave = hasCloudSave
     }
+}
 
-    public static func validateInput(
-        kind: AccountKind,
-        name: String,
-        password: String,
-        confirmation: String? = nil
-    ) throws -> (name: String, password: String) {
-        let normalized = normalizedAccountName(name)
-        guard !normalized.isEmpty else {
-            throw AuthError.invalidInput("请输入账号。")
-        }
-        guard normalized.count <= maxFieldLength else {
-            throw AuthError.invalidInput("账号不能超过 \(maxFieldLength) 个字符。")
-        }
-        guard !password.isEmpty else {
-            throw AuthError.invalidInput("请输入密码。")
-        }
-        guard password.count <= maxFieldLength else {
-            throw AuthError.invalidInput("密码不能超过 \(maxFieldLength) 个字符。")
-        }
-        if kind == .register, let confirmation, confirmation != password {
-            throw AuthError.invalidInput("两次输入的密码不一样。")
-        }
-        return (normalized, password)
-    }
+public enum AuthStatus: Equatable {
+    case gateRequired
+    case signedOut
+    case signedIn(AuthSession)
+    case expired(username: String?)
+}
 
-    public static func shouldInvalidateSession(status: Int, errorCode: String?) -> Bool {
-        status == 401 && errorCode == "expired"
+public enum AuthError: Error, Equatable, LocalizedError {
+    case network(String)
+    case server(code: String?, message: String, status: Int)
+    case invalidAccessCode
+    case emptyAccessCode
+    case gateRequired
+    case invalidResponse
+    case sessionExpired
+    case rateLimited
+    case missingCredential
+    case validation(String)
+    case storage(String)
+
+    public var errorDescription: String? {
+        switch self {
+        case .network(let message):
+            return "网络连接失败：\(message)"
+        case .server(_, let message, _):
+            return message
+        case .invalidAccessCode:
+            return "访问码不对，请检查后重试。"
+        case .emptyAccessCode:
+            return "请输入访问码。"
+        case .gateRequired:
+            return "访问码已失效，请重新输入访问码。"
+        case .invalidResponse:
+            return "服务器返回的数据不完整或格式不对。"
+        case .sessionExpired:
+            return "登录已失效，请重新登录。"
+        case .rateLimited:
+            return "尝试次数过多，请稍后再试。"
+        case .missingCredential:
+            return "当前没有可用的登录会话。"
+        case .validation(let message):
+            return message
+        case .storage(let message):
+            return "本地凭据保存失败：\(message)"
+        }
     }
 }
