@@ -24,9 +24,7 @@ final class AssetCacheViewModel: ObservableObject {
 
     init(gateCookieProvider: @escaping () -> String?) {
         self.gateCookieProvider = gateCookieProvider
-        let support = FileManager.default.urls(for: .applicationSupportDirectory,
-                                               in: .userDomainMask).first
-            ?? FileManager.default.temporaryDirectory
+        let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first ?? FileManager.default.temporaryDirectory
         let cache = AssetCacheStore(rootURL: support.appendingPathComponent("TKFShellAssets", isDirectory: true))
         let http = URLSessionHTTPClient(timeout: 20)
         let downloader = URLSessionAssetFileDownloader()
@@ -122,8 +120,8 @@ final class AssetCacheViewModel: ObservableObject {
 
     private func apply(_ manifest: AssetManifest) {
         self.manifest = manifest
-        let options = manifest.sets.map { id, descriptor in
-            SetOption(id: id, title: descriptor.title ?? id)
+        let options = manifest.sets.map { entry -> SetOption in
+            SetOption(id: entry.key, title: entry.value.title ?? entry.key)
         }.sorted { lhs, rhs in
             lhs.title == rhs.title ? lhs.id < rhs.id : lhs.title < rhs.title
         }

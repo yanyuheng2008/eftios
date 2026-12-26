@@ -19,9 +19,7 @@ final class CloudSaveViewModel: ObservableObject {
     init(session: AuthSession, gateCookie: String) {
         self.session = session
         self.gateCookie = gateCookie
-        let support = FileManager.default.urls(for: .applicationSupportDirectory,
-                                               in: .userDomainMask).first
-            ?? FileManager.default.temporaryDirectory
+        let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first ?? FileManager.default.temporaryDirectory
         let store = FileSaveDataStore(
             rootURL: support.appendingPathComponent("TKFShellSave", isDirectory: true)
         )

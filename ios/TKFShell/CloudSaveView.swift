@@ -11,7 +11,15 @@ struct CloudSaveView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        VStack(spacing: 0) {
+            HStack {
+                Text("云存档同步")
+                    .font(.title2.bold())
+                Spacer()
+                Button("完成") { dismiss() }
+            }
+            .padding()
+
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     Text("账号：\(model.session.username)（\(model.session.nickname)）")
@@ -28,7 +36,7 @@ struct CloudSaveView: View {
                         }
                         .padding(12)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Color.secondary.opacity(0.12))
+                        .background(Color.gray.opacity(0.2))
                         .clipShape(RoundedRectangle(cornerRadius: 10))
                     } else if model.busy {
                         HStack(spacing: 8) {
@@ -102,12 +110,6 @@ struct CloudSaveView: View {
                     }
                 }
                 .padding(16)
-            }
-            .navigationTitle("云存档同步")
-            .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button("完成") { dismiss() }
-                }
             }
         }
         .task {

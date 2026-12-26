@@ -59,9 +59,17 @@ struct HomeView: View {
             AssetCacheView(gateCookie: model.gateCookie)
         }
         .sheet(isPresented: $showCloudSave) {
-            if let session = model.session {
-                CloudSaveView(session: session, gateCookie: model.gateCookie ?? "")
-            }
+            cloudSaveSheet
+        }
+    }
+
+    @ViewBuilder
+    private var cloudSaveSheet: some View {
+        if let session = model.session {
+            CloudSaveView(session: session, gateCookie: model.gateCookie ?? "")
+        } else {
+            Text("请先登录")
+                .padding(24)
         }
     }
 }

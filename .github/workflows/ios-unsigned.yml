@@ -38,6 +38,7 @@ jobs:
       - name: Build unsigned device app (arm64)
         run: |
           set -o pipefail
+          mkdir -p build
           xcodebuild \
             -project ios/TKFShell.xcodeproj \
             -scheme TKFShell \
@@ -49,9 +50,51 @@ jobs:
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
             DEVELOPMENT_TEAM="" \
-            build
+            build 2>&1 | tee build/xcodebuild.log
+
+      - name: Publish build errors to annotations and summary
+        if: failure()
+        run: |
+          python3 - <<'PY'
+          import os, re
+          log_path = 'build/xcodebuild.log'
+          if not os.path.exists(log_path):
+              print('No build log found')
+              raise SystemExit(0)
+          text = open(log_path, errors='replace').read()
+          lines = text.splitlines()
+          errors = [line for line in lines if ('error:' in line or 'BUILD FAILED' in line or 'fatal error:' in line)]
+          print('\n'.join(errors))
+          summary_lines = ['## Xcode build errors', '', '```text']
+          summary_lines.extend(errors[:300])
+          summary_lines.append('```')
+          summary_path = os.environ.get('GITHUB_STEP_SUMMARY')
+          if summary_path:
+              with open(summary_path, 'a', encoding='utf-8') as f:
+                  f.write('\n'.join(summary_lines) + '\n')
+          pattern = re.compile(r'^(/.*?):(\d+):(\d+): error: (.*)$')
+          for line in lines:
+              match = pattern.match(line.strip())
+              if not match:
+                  continue
+              path, line_no, column, message = match.groups()
+              relative = path
+              if '/ios/' in path:
+                  relative = 'ios/' + path.split('/ios/', 1)[1]
+              message = message.replace('%', '%25').replace('\r', '').replace('\n', '%0A')
+              print(f'::error file={relative},line={line_no},col={column},title=Swift compile error::{message}')
+          PY
+
+      - name: Upload full Xcode build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xcodebuild-log
+          path: build/xcodebuild.log
+          if-no-files-found: warn
 
       - name: Package unsigned IPA for TrollStore
+        if: success()
         run: |
           set -euo pipefail
           APP="build/DerivedData/Build/Products/Release-iphoneos/TKFShell.app"
@@ -67,6 +110,7 @@ jobs:
           shasum -a 256 build/TKFShell-unsigned.ipa
 
       - name: Upload unsigned IPA artifact
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: TKFShell-unsigned-ipa

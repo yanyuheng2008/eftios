@@ -10,7 +10,15 @@ struct AssetCacheView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        VStack(spacing: 0) {
+            HStack {
+                Text("素材下载")
+                    .font(.title2.bold())
+                Spacer()
+                Button("完成") { dismiss() }
+            }
+            .padding()
+
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     if model.isRefreshing {
@@ -19,6 +27,7 @@ struct AssetCacheView: View {
                             Text("正在获取素材清单…")
                         }
                     }
+
                     if let manifest = model.manifest {
                         Text("清单版本：\(manifest.id)")
                             .font(.footnote)
@@ -34,19 +43,21 @@ struct AssetCacheView: View {
                     }
 
                     if !model.sets.isEmpty {
-                        Picker("素材组", selection: Binding(
-                            get: { model.selectedSetId ?? "" },
-                            set: { newValue in model.selectedSetId = newValue.isEmpty ? nil : newValue }
-                        )) {
-                            ForEach(model.sets) { option in
-                                Text(option.title).tag(option.id)
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 8) {
+                                ForEach(model.sets) { option in
+                                    Button(option.id == model.selectedSetId ? "✓ \(option.title)" : option.title) {
+                                        model.selectedSetId = option.id
+                                    }
+                                    .buttonStyle(.bordered)
+                                    .disabled(model.isDownloading)
+                                }
                             }
                         }
-                        .pickerStyle(.menu)
-                        .disabled(model.isDownloading)
                     }
 
-                    if let setName = model.selectedSetId, let set = model.manifest?.sets[setName] {
+                    if let setName = model.selectedSetId,
+                       let set = model.manifest?.sets[setName] {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(set.title ?? setName)
                                 .font(.headline)
@@ -61,7 +72,7 @@ struct AssetCacheView: View {
                         }
                         .padding(12)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Color.secondary.opacity(0.12))
+                        .background(Color.gray.opacity(0.2))
                         .clipShape(RoundedRectangle(cornerRadius: 10))
                     }
 
@@ -112,12 +123,6 @@ struct AssetCacheView: View {
                     }
                 }
                 .padding(16)
-            }
-            .navigationTitle("素材下载")
-            .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button("完成") { dismiss() }
-                }
             }
         }
         .task {
