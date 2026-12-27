@@ -76,6 +76,7 @@ public enum AssetError: Error, Equatable, LocalizedError {
     case downloadIncomplete(expected: Int64, actual: Int64)
     case cancelled
     case cache(String)
+    case resource(String)
     case invalidResponse
 
     public var errorDescription: String? {
@@ -104,6 +105,8 @@ public enum AssetError: Error, Equatable, LocalizedError {
             return "下载已取消，已下载部分会保留。"
         case .cache(let message):
             return "本地素材缓存错误：\(message)"
+        case .resource(let message):
+            return "资源加载失败：\(message)"
         case .invalidResponse:
             return "素材服务器返回的数据格式不对。"
         }

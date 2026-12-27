@@ -1,0 +1,77 @@
+# 搜打撤 Lite 资源清单（精简版 / 给 LLM）
+
+- 站点：https://tkf.windyc.cymru/
+- 发布版本：`xdta09oO`
+- 访问门口令：`TQHGC-UCZ2T`（`root`/`shell`/`parts` 从站点源下载需已通过访问验证的会话 cookie；`asset`/`dir_shard` 走镜像，请求需带 `Origin: https://tkf.windyc.cymru` 和 `Referer: https://tkf.windyc.cymru/`）
+- 机器可读清单：`/root/tkf_resources.tsv.gz`（9.6 MB，gzip TSV，字段：`kind<TAB>path<TAB>size<TAB>chunks`）
+- 原始清单：`/root/tkf-links/root_index.json`、`/root/tkf-links/asset_manifest.json`
+
+## URL 规则
+
+- `chunks` 是逗号分隔的 SHA-256 列表，按顺序下载；每个 chunk 的 URL 为：
+  `BASEobjects/<hash前2位>/<hash>.pkg`
+- `kind=root|shell|parts`：`BASE=https://tkf.windyc.cymru/`
+- `kind=asset|dir_shard`：`BASE` 按下表镜像顺序尝试。
+- `dir_shard` 是目录索引分片；`asset` 是实际资源文件分块。一个文件可能有多个分块，解密后按 `chunks` 顺序拼接；`size` 是拼接后的明文字节数。
+
+## 下载源
+
+| 顺序 | 类型 | BASE |
+|---:|---|---|
+| 1 | 当前启用镜像 | `https://43.143.47.44/bafd0bb0c8efb5b66a3414916b056853/assets/` |
+| 2 | 当前启用镜像 | `https://106.55.230.145/63f98421a8e6204291e502b5ac77a1d3/assets/` |
+| - | 配置中备用镜像 | `https://47.106.222.56/4c6e11f4745be2ca9fea0e7fc2d8615e/assets/` |
+| 3 | 回退源 | `https://149.41.128.48/eedda0cefc721b0d2c3760a6ba95a4a5/` |
+
+## 清单统计
+
+| kind | 条数 | 分块数 | 未压缩大小 | 说明 |
+|---|---:|---:|---:|---|
+| root | 1 | 1 | 31.45 KiB | 根索引包 |
+| shell | 169 | 170 | 13.79 MiB | 主程序/页面/脚本 |
+| parts | 61 | 64 | 26.12 MiB | assets/cache 缓存片段 |
+| dir_shard | 94 | 97 | 26.23 MiB | 目录索引分片（JSON） |
+| asset | 198901 | 203649 | 47.24 GiB | 实际游戏资源 |
+
+## 使用方式（给 LLM 的命令）
+
+```bash
+# 查某个资源（示例）
+gzip -dc /root/tkf_resources.tsv.gz | grep -P '^asset\tassets/weapons/weapons\.json\t'
+
+# 列出某目录下全部资源
+gzip -dc /root/tkf_resources.tsv.gz | awk -F'\t' '$1=="asset" && $2 ~ /^assets\/maps_pc\/labs\// {print}'
+
+# 构造某 chunk 的主镜像 URL
+BASE='https://43.143.47.44/bafd0bb0c8efb5b66a3414916b056853/assets/'; H='<64位hash>'; echo "${BASE}objects/${H:0:2}/${H}.pkg"
+```
+
+## assets 资源分类统计（按路径前两段）
+
+| 路径前缀 | 文件数 | 分块数 | 未压缩大小 |
+|---|---:|---:|---:|
+| `assets/maps_pc` | 136766 | 141015 | 42.99 GiB |
+| `assets/weapons` | 15998 | 16005 | 959.73 MiB |
+| `assets/maps` | 364 | 731 | 892.24 MiB |
+| `assets/audio` | 19512 | 19518 | 672.47 MiB |
+| `assets/hideout` | 2112 | 2149 | 496.12 MiB |
+| `assets/items` | 13695 | 13697 | 438.87 MiB |
+| `assets/characters` | 2444 | 2456 | 308.56 MiB |
+| `assets/fpanim` | 392 | 431 | 294.83 MiB |
+| `assets/frontend` | 3282 | 3284 | 128.36 MiB |
+| `assets/music` | 23 | 50 | 76.65 MiB |
+| `assets/planmaps` | 3752 | 3752 | 36.17 MiB |
+| `assets/useitems` | 307 | 307 | 25.34 MiB |
+| `assets/grip8` | 158 | 158 | 13.14 MiB |
+| `assets/throwables` | 53 | 53 | 6.20 MiB |
+| `assets/quests` | 22 | 22 | 2.94 MiB |
+| `assets/supply48982` | 8 | 8 | 969.34 KiB |
+| `assets/icons` | 3 | 3 | 477.72 KiB |
+| `assets/equip` | 8 | 8 | 453.67 KiB |
+| `assets/hitfx` | 2 | 2 | 127.44 KiB |
+
+## 分块包格式（解密时参考）
+
+- 文件头 9 字节：`SDC1`（4B）+ 版本/压缩标记（1B，1 表示 gzip）+ 明文长度（4B 大端）
+- 接下来 12B 是 AES-GCM IV，剩余为密文+tag；AAD 为前 9 字节头；明文总长等于清单中的 `size`
+- 分块明文最大 2 MiB；多分块按 `chunks` 顺序拼接

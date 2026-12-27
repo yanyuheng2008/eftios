@@ -37,9 +37,7 @@ public struct AssetDownloadSummary: Equatable {
 }
 
 public final class AssetLibrary {
-    private let assetsBaseURL: URL
-    private let http: HTTPClient
-    private let fileDownloader: AssetFileDownloader
+    private let resources: ResourceClient
     public let cache: AssetCacheStore
     private let maxAttempts: Int
     private let retryDelayNanoseconds: UInt64
@@ -47,25 +45,31 @@ public final class AssetLibrary {
     public init(assetsBaseURL: URL, http: HTTPClient, fileDownloader: AssetFileDownloader,
                 cache: AssetCacheStore, maxAttempts: Int = 3,
                 retryDelayNanoseconds: UInt64 = 250_000_000) {
-        var base = assetsBaseURL
-        if !base.absoluteString.hasSuffix("/"),
-           let fixed = URL(string: base.absoluteString + "/") {
-            base = fixed
+        let strings = assetsBaseURL.absoluteString
+        let siteString: String
+        if strings.hasSuffix("/assets/") {
+            siteString = String(strings.dropLast("assets/".count))
+        } else {
+            siteString = "https://tkf.windyc.cymru/"
         }
-        self.assetsBaseURL = base
-        self.http = http
-        self.fileDownloader = fileDownloader
+        let siteURL = URL(string: siteString) ?? URL(string: "https://tkf.windyc.cymru/")!
+        let resourceCache = cache.rootURL.appendingPathComponent("resource-cache", isDirectory: true)
+        self.resources = ResourceClient(siteBaseURL: siteURL, http: http,
+                                        cacheDirectory: resourceCache)
         self.cache = cache
         self.maxAttempts = max(1, maxAttempts)
         self.retryDelayNanoseconds = retryDelayNanoseconds
     }
 
     public func refreshManifest(gateCookie: String?) async throws -> AssetManifest {
-        let text = try await fetchText(relativePath: "manifest.json", expectedHash: nil,
-                                       manifest: nil, gateCookie: gateCookie)
+        let data = try await resources.fetchShellData(path: "assets/manifest.json",
+                                                      gateCookie: gateCookie)
+        guard let text = String(data: data, encoding: .utf8) else {
+            throw AssetError.invalidManifest("清单不是 UTF-8 文本")
+        }
         let manifest: AssetManifest
         do {
-            manifest = try AssetManifestParser.parseRoot(Data(text.utf8))
+            manifest = try AssetManifestParser.parseRoot(data)
         } catch let error as AssetError {
             throw error
         } catch {
@@ -90,13 +94,8 @@ public final class AssetLibrary {
                                           file: descriptor.file, manifest: manifest) {
             return parsed
         }
-        let text = try await fetchText(
-            relativePath: "cache/" + descriptor.file,
-            expectedHash: manifest.integrity[descriptor.file],
-            manifest: manifest,
-            gateCookie: gateCookie,
-            hashLabel: descriptor.file
-        )
+        let text = try await resources.fetchPartText(file: descriptor.file,
+                                                     gateCookie: gateCookie)
         let parsed = try validatePart(text, descriptor: descriptor,
                                       file: descriptor.file, manifest: manifest)
         try cache.savePartText(text, file: descriptor.file)
@@ -123,7 +122,8 @@ public final class AssetLibrary {
             if let existing = rowsCache[partName] {
                 rows = existing
             } else {
-                rows = try await loadPart(name: partName, manifest: manifest, gateCookie: gateCookie)
+                rows = try await loadPart(name: partName, manifest: manifest,
+                                          gateCookie: gateCookie)
                 rowsCache[partName] = rows
             }
             for entry in rows.values.sorted(by: { $0.path < $1.path }) {
@@ -132,14 +132,16 @@ public final class AssetLibrary {
         }
 
         if let shared = descriptor.shared {
-            let paths = try await loadSharedPaths(file: shared, manifest: manifest, gateCookie: gateCookie)
+            let paths = try await loadSharedPaths(file: shared, manifest: manifest,
+                                                  gateCookie: gateCookie)
             for path in paths {
                 let partName = AssetManifestParser.partName(forPath: path)
                 let rows: [String: AssetEntry]
                 if let existing = rowsCache[partName] {
                     rows = existing
                 } else if manifest.parts[partName] != nil {
-                    rows = try await loadPart(name: partName, manifest: manifest, gateCookie: gateCookie)
+                    rows = try await loadPart(name: partName, manifest: manifest,
+                                              gateCookie: gateCookie)
                     rowsCache[partName] = rows
                 } else {
                     rows = [:]
@@ -156,7 +158,8 @@ public final class AssetLibrary {
     public func downloadSet(name: String, manifest: AssetManifest, gateCookie: String?,
                             phone: Bool = true,
                             progress: ((AssetDownloadProgress) -> Void)? = nil) async throws -> AssetDownloadSummary {
-        let files = try await resolveSet(name: name, manifest: manifest, gateCookie: gateCookie, phone: phone)
+        let files = try await resolveSet(name: name, manifest: manifest,
+                                         gateCookie: gateCookie, phone: phone)
         let totalFiles = files.count
         let totalBytes = files.reduce(Int64(0)) { $0 + $1.size }
         var completedFiles = 0
@@ -164,7 +167,6 @@ public final class AssetLibrary {
         var downloadedFiles = 0
         var completedBytes: Int64 = 0
         var downloadedBytes: Int64 = 0
-        let bases = candidateBases(manifest: manifest)
 
         func report(currentPath: String?, currentFileBytes: Int64) {
             progress?(AssetDownloadProgress(
@@ -191,38 +193,19 @@ public final class AssetLibrary {
 
             let partialURL = cache.partialURL(for: entry.path, fingerprint: entry.fingerprint)
             try cache.prepareParentDirectory(for: partialURL)
-            if cache.fileSize(at: partialURL) > entry.size {
-                cache.remove(partialURL)
-            }
 
             var downloaded = false
             var lastError: Error?
-            attemptLoop: for attempt in 0..<maxAttempts {
+            for attempt in 0..<maxAttempts {
                 if Task.isCancelled { throw AssetError.cancelled }
-                let offset = cache.fileSize(at: partialURL)
-                if offset == entry.size {
-                    try cache.commit(path: entry.path, entry: entry, from: partialURL)
-                    downloaded = true
-                    break attemptLoop
-                }
-
-                let base = bases[attempt % bases.count]
-                let url = append(base: base, relativePath: entry.path)
-                var headers: [String: String] = ["Accept": "*/*"]
-                if let cookie = gateCookie, !cookie.isEmpty,
-                   sameOrigin(base, assetsBaseURL) {
-                    headers["Cookie"] = "\(GateService.cookieName)=\(cookie)"
-                }
-                if offset > 0 {
-                    headers["Range"] = "bytes=\(offset)-"
-                }
-                let request = HTTPRequest(method: "GET", url: url, headers: headers)
-
                 do {
-                    let result = try await fileDownloader.download(
-                        request, to: partialURL, resumeFrom: offset
-                    ) { current in
-                        let clamped = max(0, min(current, entry.size))
+                    try await resources.downloadAsset(
+                        relativePath: entry.path,
+                        expectedSize: entry.size,
+                        gateCookie: gateCookie,
+                        to: partialURL
+                    ) { written in
+                        let clamped = max(0, min(written, entry.size))
                         progress?(AssetDownloadProgress(
                             totalFiles: totalFiles,
                             completedFiles: completedFiles,
@@ -232,27 +215,9 @@ public final class AssetLibrary {
                             currentFileBytes: clamped
                         ))
                     }
-                    if Task.isCancelled { throw AssetError.cancelled }
-                    if result.statusCode == 401 || result.statusCode == 403 {
-                        throw AssetError.gateRequired
-                    }
-                    if result.statusCode != 200 && result.statusCode != 206 {
-                        if result.statusCode == 416 {
-                            cache.remove(partialURL)
-                            throw AssetError.downloadIncomplete(expected: entry.size, actual: offset)
-                        }
-                        throw AssetError.http(status: result.statusCode, message: nil)
-                    }
-                    let actual = cache.fileSize(at: partialURL)
-                    guard actual == entry.size else {
-                        if actual > entry.size { cache.remove(partialURL) }
-                        throw AssetError.downloadIncomplete(expected: entry.size, actual: actual)
-                    }
                     try cache.commit(path: entry.path, entry: entry, from: partialURL)
                     downloaded = true
-                    break attemptLoop
-                } catch is CancellationError {
-                    throw AssetError.cancelled
+                    break
                 } catch let error as AssetError {
                     if error == .gateRequired || error == .cancelled { throw error }
                     lastError = error
@@ -260,7 +225,6 @@ public final class AssetLibrary {
                     if Task.isCancelled { throw AssetError.cancelled }
                     lastError = AssetError.network(error.localizedDescription)
                 }
-
                 if attempt + 1 < maxAttempts, retryDelayNanoseconds > 0 {
                     try? await Task.sleep(nanoseconds: retryDelayNanoseconds)
                 }
@@ -318,13 +282,7 @@ public final class AssetLibrary {
            let paths = try? validateShared(cached, file: file, manifest: manifest) {
             return paths
         }
-        let text = try await fetchText(
-            relativePath: "cache/" + file,
-            expectedHash: manifest.integrity[file],
-            manifest: manifest,
-            gateCookie: gateCookie,
-            hashLabel: file
-        )
+        let text = try await resources.fetchPartText(file: file, gateCookie: gateCookie)
         let paths = try validateShared(text, file: file, manifest: manifest)
         try cache.savePartText(text, file: file)
         return paths
@@ -337,104 +295,5 @@ public final class AssetLibrary {
             guard actual == expected else { throw AssetError.hashMismatch(file: file) }
         }
         return try AssetManifestParser.parseSharedPaths(text)
-    }
-
-    private func fetchText(relativePath: String, expectedHash: String?,
-                           manifest: AssetManifest?, gateCookie: String?,
-                           hashLabel: String? = nil) async throws -> String {
-        let bases = candidateBases(manifest: manifest)
-        var lastError: Error?
-        for attempt in 0..<maxAttempts {
-            if Task.isCancelled { throw AssetError.cancelled }
-            let base = bases[attempt % bases.count]
-            let url = append(base: base, relativePath: relativePath)
-            do {
-                let data = try await sendData(url: url, base: base, gateCookie: gateCookie)
-                guard let text = String(data: data, encoding: .utf8), !text.isEmpty else {
-                    throw AssetError.invalidResponse
-                }
-                if let expectedHash = expectedHash {
-                    let actual = AssetHashing.sha256Hex(data)
-                    guard actual == expectedHash.lowercased() else {
-                        throw AssetError.hashMismatch(file: hashLabel ?? relativePath)
-                    }
-                }
-                return text
-            } catch let error as AssetError {
-                if error == .gateRequired || error == .cancelled { throw error }
-                lastError = error
-            } catch {
-                if Task.isCancelled { throw AssetError.cancelled }
-                lastError = AssetError.network(error.localizedDescription)
-            }
-            if attempt + 1 < maxAttempts, retryDelayNanoseconds > 0 {
-                try? await Task.sleep(nanoseconds: retryDelayNanoseconds)
-            }
-        }
-        throw lastError ?? AssetError.invalidResponse
-    }
-
-    private func sendData(url: URL, base: URL, gateCookie: String?) async throws -> Data {
-        var headers: [String: String] = ["Accept": "*/*"]
-        if let cookie = gateCookie, !cookie.isEmpty, sameOrigin(base, assetsBaseURL) {
-            headers["Cookie"] = "\(GateService.cookieName)=\(cookie)"
-        }
-        let response: HTTPResponse
-        do {
-            response = try await http.send(HTTPRequest(method: "GET", url: url, headers: headers))
-        } catch let error as AuthError {
-            throw AssetError.network(error.localizedDescription)
-        } catch {
-            throw AssetError.network(error.localizedDescription)
-        }
-        if response.statusCode == 401 || response.statusCode == 403 {
-            throw AssetError.gateRequired
-        }
-        guard (200...299).contains(response.statusCode) else {
-            throw AssetError.http(status: response.statusCode, message: nil)
-        }
-        return response.body
-    }
-
-    private func candidateBases(manifest: AssetManifest?) -> [URL] {
-        var seen = Set<String>()
-        var result: [URL] = []
-        func add(_ url: URL) {
-            let key = url.absoluteString
-            if seen.insert(key).inserted { result.append(url) }
-        }
-        add(assetsBaseURL)
-        for raw in manifest?.mirrors ?? [] {
-            guard raw.hasSuffix("/"),
-                  let url = URL(string: raw),
-                  url.scheme?.lowercased() == "https",
-                  url.user == nil,
-                  url.password == nil,
-                  url.query == nil,
-                  url.fragment == nil else {
-                continue
-            }
-            if sameOrigin(url, assetsBaseURL) { continue }
-            add(url)
-        }
-        return result
-    }
-
-    private func append(base: URL, relativePath: String) -> URL {
-        var url = base
-        for component in relativePath.split(separator: "/") {
-            url.appendPathComponent(String(component))
-        }
-        return url
-    }
-
-    private func sameOrigin(_ lhs: URL, _ rhs: URL) -> Bool {
-        let lHost = lhs.host?.lowercased() ?? ""
-        let rHost = rhs.host?.lowercased() ?? ""
-        let lScheme = lhs.scheme?.lowercased() ?? ""
-        let rScheme = rhs.scheme?.lowercased() ?? ""
-        let lPort = lhs.port ?? (lScheme == "https" ? 443 : 80)
-        let rPort = rhs.port ?? (rScheme == "https" ? 443 : 80)
-        return lHost == rHost && lScheme == rScheme && lPort == rPort
     }
 }

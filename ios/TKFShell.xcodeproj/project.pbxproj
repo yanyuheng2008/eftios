@@ -55,6 +55,7 @@
 		B5FC78709990C4758D7B3FD4 /* HomeAssetLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD49499AE928F1B5010D83BF /* HomeAssetLoader.swift */; };
 		EF8D8189A4F3F813C89901F7 /* MainMenuComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA85B8618D82E395B7E8488D /* MainMenuComponents.swift */; };
 		DB8345B5A40E07CF9DC19A0A /* MainSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1DC81AC666D36BE48C01ACF7 /* MainSettingsView.swift */; };
+		C51023CB534CD613892B5345 /* ResourceClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC7455DB1D2598EF6A0B5515 /* ResourceClient.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -124,6 +125,7 @@
 		FD49499AE928F1B5010D83BF /* HomeAssetLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeAssetLoader.swift; sourceTree = "<group>"; };
 		CA85B8618D82E395B7E8488D /* MainMenuComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainMenuComponents.swift; sourceTree = "<group>"; };
 		1DC81AC666D36BE48C01ACF7 /* MainSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainSettingsView.swift; sourceTree = "<group>"; };
+		EC7455DB1D2598EF6A0B5515 /* ResourceClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResourceClient.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -187,6 +189,7 @@
 				C07247212B25B4FFEC91313F /* SaveDataStore.swift */,
 				B1586F9FEFB616010897679C /* CloudSaveService.swift */,
 				83FF520FE9933984D2C3A31B /* OfflineProfile.swift */,
+				EC7455DB1D2598EF6A0B5515 /* ResourceClient.swift */,
 			);
 			path = GameCore;
 			sourceTree = "<group>";
@@ -354,6 +357,7 @@
 				CFE5E735C25DFE518252BE83 /* SaveDataStore.swift in Sources */,
 				2C39E2F97F48C4570AD610F8 /* CloudSaveService.swift in Sources */,
 				4F80603D728176253DEC87D8 /* OfflineProfile.swift in Sources */,
+				C51023CB534CD613892B5345 /* ResourceClient.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

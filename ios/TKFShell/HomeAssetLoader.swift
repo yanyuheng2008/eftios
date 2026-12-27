@@ -10,11 +10,15 @@ final class HomeAssetLoader: ObservableObject {
     @Published private(set) var logo: UIImage?
 
     private let cacheDirectory: URL
+    private let resources: ResourceClient
     private var loadedKey = ""
 
     init() {
         let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first ?? FileManager.default.temporaryDirectory
         cacheDirectory = support.appendingPathComponent("TKFShellHomeCache", isDirectory: true)
+        let http = URLSessionHTTPClient(timeout: 30)
+        let resourceCache = cacheDirectory.appendingPathComponent("resources", isDirectory: true)
+        resources = ResourceClient(http: http, cacheDirectory: resourceCache)
     }
 
     func load(gateCookie: String?) async {
@@ -35,19 +39,12 @@ final class HomeAssetLoader: ObservableObject {
             return image
         }
         guard let cookie = gateCookie, !cookie.isEmpty else { return nil }
-        guard let url = URL(string: "https://tkf.windyc.cymru/assets/" + path) else { return nil }
-        let http = URLSessionHTTPClient(timeout: 20)
-        let headers: [String: String] = [
-            "Accept": "*/*",
-            "Cookie": "\(GateService.cookieName)=\(cookie)"
-        ]
+        let fullPath = path.hasPrefix("assets/") ? path : "assets/" + path
         do {
-            let response = try await http.send(HTTPRequest(method: "GET", url: url, headers: headers))
-            guard response.statusCode == 200, let image = UIImage(data: response.body) else {
-                return nil
-            }
+            let data = try await resources.fetchAssetData(fullPath: fullPath, gateCookie: cookie)
+            guard let image = UIImage(data: data) else { return nil }
             try? FileManager.default.createDirectory(at: cacheDirectory, withIntermediateDirectories: true)
-            try? response.body.write(to: localURL, options: .atomic)
+            try? data.write(to: localURL, options: .atomic)
             return image
         } catch {
             return nil
