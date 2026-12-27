@@ -6,12 +6,19 @@ public struct AssetEntry: Equatable {
     public let size: Int64
     public let fingerprint: String
     public let kind: String?
+    public let sha256: String?
 
-    public init(path: String, size: Int64, fingerprint: String, kind: String? = nil) {
+    public init(path: String, size: Int64, fingerprint: String, kind: String? = nil,
+                sha256: String? = nil) {
         self.path = path
         self.size = size
         self.fingerprint = fingerprint
         self.kind = kind
+        self.sha256 = sha256
+    }
+
+    public var contentKey: String {
+        sha256 ?? fingerprint
     }
 }
 
@@ -45,18 +52,21 @@ public struct AssetManifest: Equatable {
     public let shell: String?
     public let partial: Bool
     public let mirrors: [String]
+    public let resourceHash: String?
     public let integrity: [String: String]
     public let parts: [String: AssetPartDescriptor]
     public let sets: [String: AssetSetDescriptor]
 
     public init(version: Int, id: String, shell: String? = nil, partial: Bool = false,
-                mirrors: [String] = [], integrity: [String: String] = [:],
+                mirrors: [String] = [], resourceHash: String? = nil,
+                integrity: [String: String] = [:],
                 parts: [String: AssetPartDescriptor], sets: [String: AssetSetDescriptor]) {
         self.version = version
         self.id = id
         self.shell = shell
         self.partial = partial
         self.mirrors = mirrors
+        self.resourceHash = resourceHash
         self.integrity = integrity
         self.parts = parts
         self.sets = sets
@@ -116,6 +126,18 @@ public enum AssetError: Error, Equatable, LocalizedError {
 public enum AssetHashing {
     public static func sha256Hex(_ data: Data) -> String {
         SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+    }
+
+    public static func sha256Hex(fileAt url: URL) throws -> String {
+        let handle = try FileHandle(forReadingFrom: url)
+        defer { try? handle.close() }
+        var hasher = SHA256()
+        while true {
+            let data = handle.readData(ofLength: 1024 * 1024)
+            if data.isEmpty { break }
+            hasher.update(data: data)
+        }
+        return hasher.finalize().map { String(format: "%02x", $0) }.joined()
     }
 }
 
@@ -178,6 +200,7 @@ public enum AssetManifestParser {
             shell: dto.shell,
             partial: partial,
             mirrors: dto.mirrors ?? [],
+            resourceHash: dto.resourceHash,
             integrity: integrity,
             parts: parts,
             sets: sets
@@ -203,7 +226,7 @@ public enum AssetManifestParser {
                 continue
             }
             let fields = line.split(separator: "\t", omittingEmptySubsequences: false).map(String.init)
-            guard fields.count == 3 || fields.count == 4,
+            guard fields.count == 3 || fields.count == 4 || fields.count == 5,
                   !fields[0].isEmpty,
                   let size = Int64(fields[1]), size >= 0,
                   !fields[2].isEmpty else {
@@ -211,8 +234,21 @@ public enum AssetManifestParser {
             }
             let path = directory + fields[0]
             try validateAssetPath(path)
-            let kind = fields.count == 4 && !fields[3].isEmpty ? fields[3] : nil
-            rows[path] = AssetEntry(path: path, size: size, fingerprint: fields[2], kind: kind)
+            let kind: String?
+            if fields.count >= 4 && !fields[3].isEmpty {
+                kind = fields[3]
+            } else {
+                kind = nil
+            }
+            var sha256: String?
+            if fields.count == 5 {
+                guard isValidHexSHA256(fields[4]) else {
+                    throw AssetError.invalidPart("条目 SHA-256 无效：\(line)")
+                }
+                sha256 = fields[4]
+            }
+            rows[path] = AssetEntry(path: path, size: size, fingerprint: fields[2],
+                                    kind: kind, sha256: sha256)
         }
         guard !rows.isEmpty else { throw AssetError.invalidPart("没有素材条目") }
         return rows
@@ -328,6 +364,7 @@ private struct RootDTO: Decodable {
     let shell: String?
     let partial: Bool?
     let mirrors: [String]?
+    let resourceHash: String?
     let integrity: [String: String]?
     let parts: [String: [JSONValue]]
     let sets: [String: SetDTO]

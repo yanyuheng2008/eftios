@@ -191,7 +191,7 @@ public final class AssetLibrary {
                 continue
             }
 
-            let partialURL = cache.partialURL(for: entry.path, fingerprint: entry.fingerprint)
+            let partialURL = cache.partialURL(for: entry.path, fingerprint: entry.contentKey)
             try cache.prepareParentDirectory(for: partialURL)
 
             var downloaded = false
@@ -214,6 +214,13 @@ public final class AssetLibrary {
                             currentPath: entry.path,
                             currentFileBytes: clamped
                         ))
+                    }
+                    if let expectedSHA = entry.sha256 {
+                        let actualSHA = try AssetHashing.sha256Hex(fileAt: partialURL)
+                        guard actualSHA == expectedSHA else {
+                            cache.remove(partialURL)
+                            throw AssetError.hashMismatch(file: entry.path)
+                        }
                     }
                     try cache.commit(path: entry.path, entry: entry, from: partialURL)
                     downloaded = true

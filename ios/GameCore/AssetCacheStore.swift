@@ -81,7 +81,7 @@ public final class AssetCacheStore {
         ensureIndexLoadedLocked()
         _ = path
         guard let meta = index[path],
-              meta.fingerprint == entry.fingerprint,
+              meta.fingerprint == entry.contentKey,
               meta.size == entry.size else {
             return false
         }
@@ -117,7 +117,7 @@ public final class AssetCacheStore {
                 try fileManager.removeItem(at: finalURL)
             }
             try fileManager.moveItem(at: partialURL, to: finalURL)
-            index[path] = CachedAsset(fingerprint: entry.fingerprint, size: entry.size)
+            index[path] = CachedAsset(fingerprint: entry.contentKey, size: entry.size)
             try persistIndexLocked()
         } catch {
             throw AssetError.cache(error.localizedDescription)
@@ -132,7 +132,7 @@ public final class AssetCacheStore {
             try fileManager.createDirectory(at: finalURL.deletingLastPathComponent(),
                                             withIntermediateDirectories: true)
             try data.write(to: finalURL, options: .atomic)
-            index[path] = CachedAsset(fingerprint: entry.fingerprint, size: entry.size)
+            index[path] = CachedAsset(fingerprint: entry.contentKey, size: entry.size)
             try persistIndexLocked()
         } catch {
             throw AssetError.cache(error.localizedDescription)
