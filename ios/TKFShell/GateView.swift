@@ -9,7 +9,7 @@ struct GateView: View {
             Text("风味搜打撤")
                 .font(.system(size: 34, weight: .bold))
                 .foregroundColor(Color(red: 0.78, green: 0.66, blue: 0.35))
-            Text("请输入访问码")
+            Text("登录前需要输入访问码")
                 .font(.headline)
                 .foregroundColor(.secondary)
             TextField("访问码", text: $code)
@@ -36,6 +36,11 @@ struct GateView: View {
             .buttonStyle(.borderedProminent)
             .controlSize(.large)
             .disabled(model.isBusy || code.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            Button("先不登录，离线游玩") {
+                model.cancelGate()
+            }
+            .buttonStyle(.bordered)
+            .disabled(model.isBusy)
         }
         .padding(24)
         .frame(maxWidth: 420)

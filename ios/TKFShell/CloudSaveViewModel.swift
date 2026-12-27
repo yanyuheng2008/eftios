@@ -20,9 +20,11 @@ final class CloudSaveViewModel: ObservableObject {
         self.session = session
         self.gateCookie = gateCookie
         let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first ?? FileManager.default.temporaryDirectory
-        let store = FileSaveDataStore(
-            rootURL: support.appendingPathComponent("TKFShellSave", isDirectory: true)
-        )
+        let saveRoot = support
+            .appendingPathComponent("TKFShellSave", isDirectory: true)
+            .appendingPathComponent("accounts", isDirectory: true)
+            .appendingPathComponent(session.subject, isDirectory: true)
+        let store = FileSaveDataStore(rootURL: saveRoot)
         let http = URLSessionHTTPClient(timeout: 15)
         let api = CloudSaveAPIClient(baseURL: AppConfiguration.baseURL, http: http)
         let device = DeviceIdentity(id: AppConfiguration.deviceID(),

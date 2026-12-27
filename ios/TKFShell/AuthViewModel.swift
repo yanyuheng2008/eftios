@@ -6,21 +6,20 @@ import GameCore
 final class AuthViewModel: ObservableObject {
     enum Phase: Equatable {
         case loading
+        case guest
         case gate
         case account
         case signedIn
-        case expired
     }
 
     @Published private(set) var phase: Phase = .loading
     @Published private(set) var session: AuthSession?
+    @Published private(set) var gateCookie: String?
     @Published private(set) var expiredUsername: String?
     @Published private(set) var isBusy = false
     @Published var errorMessage: String?
 
     private let service: AuthService
-
-    var gateCookie: String? { service.gateCookie }
 
     init() {
         let store = KeychainCredentialStore()
@@ -28,10 +27,34 @@ final class AuthViewModel: ObservableObject {
         let baseURL = AppConfiguration.baseURL
         let gateService = GateService(baseURL: baseURL, http: http)
         let api = AuthAPIClient(baseURL: baseURL, http: http)
-        let device = DeviceIdentity(id: AppConfiguration.deviceID(), name: AppConfiguration.deviceName)
-        service = AuthService(gateService: gateService, api: api, store: store, device: device)
+        let device = DeviceIdentity(id: AppConfiguration.deviceID(),
+                                    name: AppConfiguration.deviceName)
+        service = AuthService(gateService: gateService, api: api,
+                              store: store, device: device)
         service.load()
-        apply(service.status)
+        syncFromService()
+        phase = session == nil ? .guest : .signedIn
+    }
+
+    func continueOffline() {
+        errorMessage = nil
+        if session == nil {
+            phase = .guest
+        }
+    }
+
+    func requestLogin() {
+        errorMessage = nil
+        if gateCookie == nil {
+            phase = .gate
+        } else {
+            phase = .account
+        }
+    }
+
+    func cancelGate() {
+        errorMessage = nil
+        phase = .guest
     }
 
     func unlockGate(_ code: String) async {
@@ -39,10 +62,29 @@ final class AuthViewModel: ObservableObject {
         defer { isBusy = false }
         do {
             try await service.unlockGate(accessCode: code)
+            syncFromService()
+            phase = .account
         } catch {
             errorMessage = message(for: error)
+            syncFromService()
         }
-        apply(service.status)
+    }
+
+    func unlockGateOnly(_ code: String) async -> Bool {
+        guard begin() else { return false }
+        defer { isBusy = false }
+        do {
+            try await service.unlockGate(accessCode: code)
+            syncFromService()
+            if session == nil {
+                phase = .guest
+            }
+            return true
+        } catch {
+            errorMessage = message(for: error)
+            syncFromService()
+            return false
+        }
     }
 
     func login(username: String, password: String) async {
@@ -50,10 +92,12 @@ final class AuthViewModel: ObservableObject {
         defer { isBusy = false }
         do {
             try await service.login(username: username, password: password)
+            syncFromService()
+            phase = session == nil ? .guest : .signedIn
         } catch {
             errorMessage = message(for: error)
+            syncFromService()
         }
-        apply(service.status)
     }
 
     func register(username: String, password: String, confirmation: String) async {
@@ -64,10 +108,12 @@ final class AuthViewModel: ObservableObject {
                 username: username, password: password, confirmation: confirmation
             )
             try await service.register(username: values.0, password: values.1)
+            syncFromService()
+            phase = session == nil ? .guest : .signedIn
         } catch {
             errorMessage = message(for: error)
+            syncFromService()
         }
-        apply(service.status)
     }
 
     func refreshAccount() async {
@@ -78,7 +124,8 @@ final class AuthViewModel: ObservableObject {
         } catch {
             errorMessage = message(for: error)
         }
-        apply(service.status)
+        syncFromService()
+        phase = session == nil ? .guest : .signedIn
     }
 
     func logout() async {
@@ -86,10 +133,12 @@ final class AuthViewModel: ObservableObject {
         defer { isBusy = false }
         do {
             try await service.logout()
+            syncFromService()
+            phase = .guest
         } catch {
             errorMessage = message(for: error)
+            syncFromService()
         }
-        apply(service.status)
     }
 
     func clearError() {
@@ -103,21 +152,13 @@ final class AuthViewModel: ObservableObject {
         return true
     }
 
-    private func apply(_ status: AuthStatus) {
+    private func syncFromService() {
         session = service.session
-        switch status {
-        case .gateRequired:
-            phase = .gate
-            expiredUsername = nil
-        case .signedOut:
-            phase = .account
-            expiredUsername = nil
-        case .signedIn:
-            phase = .signedIn
-            expiredUsername = nil
-        case .expired(let username):
-            phase = .expired
+        gateCookie = service.gateCookie
+        if case .expired(let username) = service.status {
             expiredUsername = username
+        } else {
+            expiredUsername = nil
         }
     }
 

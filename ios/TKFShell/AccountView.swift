@@ -19,7 +19,7 @@ struct AccountView: View {
             Text(mode == .login ? "登录账号" : "注册账号")
                 .font(.title2.bold())
             if let expiredUsername = expiredUsername {
-                Text("「\(expiredUsername)」的登录失效了，重新登录后继续。")
+                Text("「\(expiredUsername)」的登录失效了，重新登录后继续，或先离线游玩。")
                     .font(.footnote)
                     .foregroundColor(.orange)
                     .multilineTextAlignment(.center)
@@ -67,6 +67,11 @@ struct AccountView: View {
             .buttonStyle(.borderedProminent)
             .controlSize(.large)
             .disabled(!canSubmit)
+            Button("先不登录，离线游玩") {
+                model.continueOffline()
+            }
+            .buttonStyle(.bordered)
+            .disabled(model.isBusy)
         }
         .padding(24)
         .frame(maxWidth: 420)

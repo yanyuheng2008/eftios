@@ -44,16 +44,32 @@ final class AssetCacheViewModel: ObservableObject {
         return min(1, max(0, Double(progress.completedBytes) / Double(progress.totalBytes)))
     }
 
+    var hasGate: Bool {
+        gateCookieProvider() != nil
+    }
+
     func start() async {
         if manifest == nil, let cached = try? library.cachedManifest() {
             apply(cached)
-            message = "已载入本机清单"
+            message = "已载入本机素材清单"
+        }
+        if !hasGate {
+            message = "离线模式：显示本机已缓存清单，联网刷新需要访问码。"
+            return
         }
         await refreshManifest()
     }
 
     func refreshManifest() async {
         guard !isRefreshing, !isDownloading else { return }
+        guard hasGate else {
+            if let cached = try? library.cachedManifest() {
+                apply(cached)
+            }
+            errorMessage = nil
+            message = "需要先在主页输入访问码，才能联网刷新素材清单。"
+            return
+        }
         isRefreshing = true
         errorMessage = nil
         message = "正在获取素材清单…"
@@ -72,7 +88,7 @@ final class AssetCacheViewModel: ObservableObject {
     }
 
     func startDownload() {
-        guard !isDownloading, !isRefreshing,
+        guard !isDownloading, !isRefreshing, hasGate,
               let manifest = manifest, let setName = selectedSetId else { return }
         isDownloading = true
         errorMessage = nil

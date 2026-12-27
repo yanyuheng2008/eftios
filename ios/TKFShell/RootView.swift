@@ -11,11 +11,11 @@ struct RootView: View {
             case .loading:
                 ProgressView()
                     .tint(.white)
+            case .guest:
+                HomeView(model: model)
             case .gate:
                 GateView(model: model)
             case .account:
-                AccountView(model: model, expiredUsername: nil)
-            case .expired:
                 AccountView(model: model, expiredUsername: model.expiredUsername)
             case .signedIn:
                 HomeView(model: model)

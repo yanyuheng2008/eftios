@@ -28,6 +28,11 @@ struct AssetCacheView: View {
                         }
                     }
 
+                    if !model.hasGate {
+                        Text("离线模式：仅显示本机缓存；下载素材请先在主页输入访问码。")
+                            .font(.footnote)
+                            .foregroundColor(.orange)
+                    }
                     if let manifest = model.manifest {
                         Text("清单版本：\(manifest.id)")
                             .font(.footnote)
@@ -118,7 +123,7 @@ struct AssetCacheView: View {
                                 model.startDownload()
                             }
                             .buttonStyle(.borderedProminent)
-                            .disabled(model.isRefreshing || model.manifest == nil || model.selectedSetId == nil)
+                            .disabled(model.isRefreshing || !model.hasGate || model.manifest == nil || model.selectedSetId == nil)
                         }
                     }
                 }

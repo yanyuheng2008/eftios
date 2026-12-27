@@ -47,6 +47,11 @@
 		E3758AE7960A11466D7F3F7E /* AssetCacheView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4EBA9026AB671671709B291 /* AssetCacheView.swift */; };
 		6A5506F18902485B211EDB84 /* CloudSaveViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A462555E72377A82527BCC8 /* CloudSaveViewModel.swift */; };
 		7D9DA96D0CCA74AF00F4A808 /* CloudSaveView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90F88EB1779068D5CB85A6C7 /* CloudSaveView.swift */; };
+		4F80603D728176253DEC87D8 /* OfflineProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83FF520FE9933984D2C3A31B /* OfflineProfile.swift */; };
+		EFE14621081890359F339EE6 /* FileOfflineProfileStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 066CF19BE9E2F6DF25BC621E /* FileOfflineProfileStore.swift */; };
+		9441FC73389979B05A6FAE32 /* OfflineProfileViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A9BAF42C1CFAE8E49E96061 /* OfflineProfileViewModel.swift */; };
+		B45E7835B421D4124C9D0090 /* OfflineProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B30979D70EF094835BA8615 /* OfflineProfileView.swift */; };
+		5E3A47C20D144265E28DC73E /* GatePromptView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 260CA7D8394D2E18D7606FF8 /* GatePromptView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -108,6 +113,11 @@
 		B4EBA9026AB671671709B291 /* AssetCacheView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssetCacheView.swift; sourceTree = "<group>"; };
 		9A462555E72377A82527BCC8 /* CloudSaveViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudSaveViewModel.swift; sourceTree = "<group>"; };
 		90F88EB1779068D5CB85A6C7 /* CloudSaveView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudSaveView.swift; sourceTree = "<group>"; };
+		83FF520FE9933984D2C3A31B /* OfflineProfile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineProfile.swift; sourceTree = "<group>"; };
+		066CF19BE9E2F6DF25BC621E /* FileOfflineProfileStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileOfflineProfileStore.swift; sourceTree = "<group>"; };
+		3A9BAF42C1CFAE8E49E96061 /* OfflineProfileViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineProfileViewModel.swift; sourceTree = "<group>"; };
+		1B30979D70EF094835BA8615 /* OfflineProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineProfileView.swift; sourceTree = "<group>"; };
+		260CA7D8394D2E18D7606FF8 /* GatePromptView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GatePromptView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -170,6 +180,7 @@
 				3D6D972C853E306759E0B1ED /* CloudSaveAPIClient.swift */,
 				C07247212B25B4FFEC91313F /* SaveDataStore.swift */,
 				B1586F9FEFB616010897679C /* CloudSaveService.swift */,
+				83FF520FE9933984D2C3A31B /* OfflineProfile.swift */,
 			);
 			path = GameCore;
 			sourceTree = "<group>";
@@ -206,6 +217,10 @@
 				B4EBA9026AB671671709B291 /* AssetCacheView.swift */,
 				9A462555E72377A82527BCC8 /* CloudSaveViewModel.swift */,
 				90F88EB1779068D5CB85A6C7 /* CloudSaveView.swift */,
+				066CF19BE9E2F6DF25BC621E /* FileOfflineProfileStore.swift */,
+				3A9BAF42C1CFAE8E49E96061 /* OfflineProfileViewModel.swift */,
+				1B30979D70EF094835BA8615 /* OfflineProfileView.swift */,
+				260CA7D8394D2E18D7606FF8 /* GatePromptView.swift */,
 			);
 			path = TKFShell;
 			sourceTree = "<group>";
@@ -329,6 +344,7 @@
 				939AEA75924F00BC72A5D58A /* CloudSaveAPIClient.swift in Sources */,
 				CFE5E735C25DFE518252BE83 /* SaveDataStore.swift in Sources */,
 				2C39E2F97F48C4570AD610F8 /* CloudSaveService.swift in Sources */,
+				4F80603D728176253DEC87D8 /* OfflineProfile.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -349,6 +365,10 @@
 				E3758AE7960A11466D7F3F7E /* AssetCacheView.swift in Sources */,
 				6A5506F18902485B211EDB84 /* CloudSaveViewModel.swift in Sources */,
 				7D9DA96D0CCA74AF00F4A808 /* CloudSaveView.swift in Sources */,
+				EFE14621081890359F339EE6 /* FileOfflineProfileStore.swift in Sources */,
+				9441FC73389979B05A6FAE32 /* OfflineProfileViewModel.swift in Sources */,
+				B45E7835B421D4124C9D0090 /* OfflineProfileView.swift in Sources */,
+				5E3A47C20D144265E28DC73E /* GatePromptView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
