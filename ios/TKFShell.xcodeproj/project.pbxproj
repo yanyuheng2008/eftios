@@ -52,6 +52,9 @@
 		9441FC73389979B05A6FAE32 /* OfflineProfileViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A9BAF42C1CFAE8E49E96061 /* OfflineProfileViewModel.swift */; };
 		B45E7835B421D4124C9D0090 /* OfflineProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B30979D70EF094835BA8615 /* OfflineProfileView.swift */; };
 		5E3A47C20D144265E28DC73E /* GatePromptView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 260CA7D8394D2E18D7606FF8 /* GatePromptView.swift */; };
+		B5FC78709990C4758D7B3FD4 /* HomeAssetLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD49499AE928F1B5010D83BF /* HomeAssetLoader.swift */; };
+		EF8D8189A4F3F813C89901F7 /* MainMenuComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA85B8618D82E395B7E8488D /* MainMenuComponents.swift */; };
+		DB8345B5A40E07CF9DC19A0A /* MainSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1DC81AC666D36BE48C01ACF7 /* MainSettingsView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -118,6 +121,9 @@
 		3A9BAF42C1CFAE8E49E96061 /* OfflineProfileViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineProfileViewModel.swift; sourceTree = "<group>"; };
 		1B30979D70EF094835BA8615 /* OfflineProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineProfileView.swift; sourceTree = "<group>"; };
 		260CA7D8394D2E18D7606FF8 /* GatePromptView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GatePromptView.swift; sourceTree = "<group>"; };
+		FD49499AE928F1B5010D83BF /* HomeAssetLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeAssetLoader.swift; sourceTree = "<group>"; };
+		CA85B8618D82E395B7E8488D /* MainMenuComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainMenuComponents.swift; sourceTree = "<group>"; };
+		1DC81AC666D36BE48C01ACF7 /* MainSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainSettingsView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -221,6 +227,9 @@
 				3A9BAF42C1CFAE8E49E96061 /* OfflineProfileViewModel.swift */,
 				1B30979D70EF094835BA8615 /* OfflineProfileView.swift */,
 				260CA7D8394D2E18D7606FF8 /* GatePromptView.swift */,
+				FD49499AE928F1B5010D83BF /* HomeAssetLoader.swift */,
+				CA85B8618D82E395B7E8488D /* MainMenuComponents.swift */,
+				1DC81AC666D36BE48C01ACF7 /* MainSettingsView.swift */,
 			);
 			path = TKFShell;
 			sourceTree = "<group>";
@@ -369,6 +378,9 @@
 				9441FC73389979B05A6FAE32 /* OfflineProfileViewModel.swift in Sources */,
 				B45E7835B421D4124C9D0090 /* OfflineProfileView.swift in Sources */,
 				5E3A47C20D144265E28DC73E /* GatePromptView.swift in Sources */,
+				B5FC78709990C4758D7B3FD4 /* HomeAssetLoader.swift in Sources */,
+				EF8D8189A4F3F813C89901F7 /* MainMenuComponents.swift in Sources */,
+				DB8345B5A40E07CF9DC19A0A /* MainSettingsView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
