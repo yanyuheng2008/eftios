@@ -30,9 +30,23 @@ struct AssetCacheView: View {
                         }
                     }
                     if model.isImporting {
-                        HStack(spacing: 8) {
-                            ProgressView()
-                            Text("正在导入 ZIP 资源包…")
+                        if let progress = model.importProgress {
+                            VStack(alignment: .leading, spacing: 6) {
+                                ProgressView(value: progress.overallFraction)
+                                Text("第 \(progress.archiveIndex)/\(progress.archiveCount) 个包 · \(progress.completedFiles)/\(progress.totalFiles) 个条目 · \(formatBytes(progress.completedBytes)) / \(formatBytes(progress.totalBytes))")
+                                    .font(.footnote)
+                                if !progress.currentEntry.isEmpty {
+                                    Text(progress.currentEntry)
+                                        .font(.caption2)
+                                        .foregroundColor(.secondary)
+                                        .lineLimit(1)
+                                }
+                            }
+                        } else {
+                            HStack(spacing: 8) {
+                                ProgressView()
+                                Text("正在准备导入 ZIP 资源包…")
+                            }
                         }
                     }
 
@@ -155,7 +169,7 @@ struct AssetCacheView: View {
             case .success(let urls):
                 Task { await model.importZips(urls) }
             case .failure(let error):
-                print(error.localizedDescription)
+                Task { await model.reportImportError(error.localizedDescription) }
             }
         }
     }

@@ -15,6 +15,7 @@ final class AssetCacheViewModel: ObservableObject {
     @Published private(set) var isRefreshing = false
     @Published private(set) var isDownloading = false
     @Published private(set) var isImporting = false
+    @Published private(set) var importProgress: ZipImportProgress?
     @Published private(set) var progress: AssetDownloadProgress?
     @Published private(set) var message = ""
     @Published private(set) var errorMessage: String?
@@ -116,6 +117,7 @@ final class AssetCacheViewModel: ObservableObject {
             return
         }
         isImporting = true
+        importProgress = nil
         errorMessage = nil
         message = "正在导入 \(accepted.count) 个资源包…"
         var scopedURLs: [URL] = []
@@ -131,8 +133,16 @@ final class AssetCacheViewModel: ObservableObject {
             isImporting = false
         }
         do {
-            let importer = ZipResourceImporter()
-            let summary = try importer.importArchives(at: accepted, into: library.cache)
+            let cacheRoot = library.cache.rootURL
+            let summary = try await Task.detached(priority: .userInitiated) { [weak self] in
+                let cache = AssetCacheStore(rootURL: cacheRoot)
+                let importer = ZipResourceImporter()
+                return try importer.importArchives(at: accepted, into: cache) { progress in
+                    Task { @MainActor in
+                        self?.importProgress = progress
+                    }
+                }
+            }.value
             message = "导入完成：素材 \(summary.assetFiles) 个，分清单 \(summary.partFiles) 个，清单 \(summary.manifestFiles) 个，跳过 \(summary.skippedEntries) 个，共 \(summary.totalBytes) 字节（已合并到现有缓存）"
             if let cached = try? library.cachedManifest() {
                 apply(cached)
@@ -142,6 +152,11 @@ final class AssetCacheViewModel: ObservableObject {
         } catch {
             errorMessage = error.localizedDescription
         }
+        importProgress = nil
+    }
+
+    func reportImportError(_ text: String) async {
+        errorMessage = text
     }
 
     private func isArchiveName(_ name: String) -> Bool {

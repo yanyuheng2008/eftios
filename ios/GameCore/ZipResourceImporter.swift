@@ -18,6 +18,46 @@ public struct ZipImportSummary: Equatable {
     }
 }
 
+public struct ZipImportProgress: Equatable {
+    public let archiveIndex: Int
+    public let archiveCount: Int
+    public let archiveName: String
+    public let currentEntry: String
+    public let completedFiles: Int
+    public let totalFiles: Int
+    public let completedBytes: Int64
+    public let totalBytes: Int64
+
+    public init(archiveIndex: Int, archiveCount: Int, archiveName: String,
+                currentEntry: String, completedFiles: Int, totalFiles: Int,
+                completedBytes: Int64, totalBytes: Int64) {
+        self.archiveIndex = archiveIndex
+        self.archiveCount = archiveCount
+        self.archiveName = archiveName
+        self.currentEntry = currentEntry
+        self.completedFiles = completedFiles
+        self.totalFiles = totalFiles
+        self.completedBytes = completedBytes
+        self.totalBytes = totalBytes
+    }
+
+    public var archiveFraction: Double {
+        if totalBytes > 0 {
+            return min(1, max(0, Double(completedBytes) / Double(totalBytes)))
+        }
+        if totalFiles > 0 {
+            return min(1, max(0, Double(completedFiles) / Double(totalFiles)))
+        }
+        return 0
+    }
+
+    public var overallFraction: Double {
+        guard archiveCount > 0 else { return 0 }
+        let base = Double(max(0, archiveIndex - 1)) / Double(archiveCount)
+        return min(1, max(0, base + archiveFraction / Double(archiveCount)))
+    }
+}
+
 public enum ZipImportError: Error, Equatable, LocalizedError {
     case invalidArchive(String)
     case unsupported(String)
@@ -42,18 +82,20 @@ public final class ZipResourceImporter {
     public init() {}
 
     public func importArchive(at zipURL: URL, into cache: AssetCacheStore,
-                              progress: ((String, Int, Int) -> Void)? = nil) throws -> ZipImportSummary {
+                              progress: ((ZipImportProgress) -> Void)? = nil) throws -> ZipImportSummary {
         let archiveData: Data
         do {
             archiveData = try Data(contentsOf: zipURL, options: [.mappedIfSafe])
         } catch {
             throw ZipImportError.invalidArchive(error.localizedDescription)
         }
-        return try importArchiveData(archiveData, into: cache, progress: progress)
+        return try importArchiveData(archiveData, archiveName: zipURL.lastPathComponent,
+                                     archiveIndex: 1, archiveCount: 1,
+                                     into: cache, progress: progress)
     }
 
     public func importArchives(at zipURLs: [URL], into cache: AssetCacheStore,
-                               progress: ((String, Int, Int) -> Void)? = nil) throws -> ZipImportSummary {
+                               progress: ((ZipImportProgress) -> Void)? = nil) throws -> ZipImportSummary {
         guard !zipURLs.isEmpty else {
             return ZipImportSummary(assetFiles: 0, partFiles: 0, manifestFiles: 0,
                                     skippedEntries: 0, totalBytes: 0)
@@ -70,12 +112,23 @@ public final class ZipResourceImporter {
                     throw ZipImportError.invalidArchive(error.localizedDescription)
                 }
             }
-            return try importArchiveData(combined, into: cache, progress: progress)
+            return try importArchiveData(combined, archiveName: "分卷资源包",
+                                         archiveIndex: 1, archiveCount: 1,
+                                         into: cache, progress: progress)
         }
         var summary = ZipImportSummary(assetFiles: 0, partFiles: 0, manifestFiles: 0,
                                        skippedEntries: 0, totalBytes: 0)
-        for url in sorted {
-            let part = try importArchive(at: url, into: cache, progress: progress)
+        for (index, url) in sorted.enumerated() {
+            let data: Data
+            do {
+                data = try Data(contentsOf: url, options: [.mappedIfSafe])
+            } catch {
+                throw ZipImportError.invalidArchive(error.localizedDescription)
+            }
+            let part = try importArchiveData(data, archiveName: url.lastPathComponent,
+                                             archiveIndex: index + 1,
+                                             archiveCount: sorted.count,
+                                             into: cache, progress: progress)
             summary = ZipImportSummary(
                 assetFiles: summary.assetFiles + part.assetFiles,
                 partFiles: summary.partFiles + part.partFiles,
@@ -101,24 +154,41 @@ public final class ZipResourceImporter {
         return false
     }
 
-    private func importArchiveData(_ archiveData: Data, into cache: AssetCacheStore,
-                                   progress: ((String, Int, Int) -> Void)?) throws -> ZipImportSummary {
+    private func importArchiveData(_ archiveData: Data, archiveName: String,
+                                   archiveIndex: Int, archiveCount: Int,
+                                   into cache: AssetCacheStore,
+                                   progress: ((ZipImportProgress) -> Void)?) throws -> ZipImportSummary {
         let entries = try ZipArchiveParser.entries(in: archiveData)
         var assetFiles = 0
         var partFiles = 0
         var manifestFiles = 0
         var skipped = 0
-        var totalBytes: Int64 = 0
+        var processedBytes: Int64 = 0
+        var expectedBytes: Int64 = 0
+        for entry in entries {
+            expectedBytes += Int64(entry.uncompressedSize)
+        }
+        progress?(ZipImportProgress(archiveIndex: archiveIndex, archiveCount: archiveCount,
+                                    archiveName: archiveName, currentEntry: "",
+                                    completedFiles: 0, totalFiles: entries.count,
+                                    completedBytes: 0, totalBytes: expectedBytes))
 
         for (index, entry) in entries.enumerated() {
-            progress?(entry.name, index + 1, entries.count)
+            progress?(ZipImportProgress(archiveIndex: archiveIndex, archiveCount: archiveCount,
+                                        archiveName: archiveName, currentEntry: entry.name,
+                                        completedFiles: index, totalFiles: entries.count,
+                                        completedBytes: processedBytes, totalBytes: expectedBytes))
             if entry.isDirectory {
                 skipped += 1
+                progress?(ZipImportProgress(archiveIndex: archiveIndex, archiveCount: archiveCount,
+                                            archiveName: archiveName, currentEntry: entry.name,
+                                            completedFiles: index + 1, totalFiles: entries.count,
+                                            completedBytes: processedBytes, totalBytes: expectedBytes))
                 continue
             }
             let normalized = try normalizeEntryPath(entry.name)
             let data = try ZipArchiveParser.extract(entry, from: archiveData)
-            totalBytes += Int64(data.count)
+            processedBytes += Int64(data.count)
             let destination = classify(path: normalized)
             switch destination {
             case .manifest:
@@ -139,10 +209,14 @@ public final class ZipResourceImporter {
             case .skip:
                 skipped += 1
             }
+            progress?(ZipImportProgress(archiveIndex: archiveIndex, archiveCount: archiveCount,
+                                        archiveName: archiveName, currentEntry: entry.name,
+                                        completedFiles: index + 1, totalFiles: entries.count,
+                                        completedBytes: processedBytes, totalBytes: expectedBytes))
         }
         return ZipImportSummary(assetFiles: assetFiles, partFiles: partFiles,
                                 manifestFiles: manifestFiles, skippedEntries: skipped,
-                                totalBytes: totalBytes)
+                                totalBytes: processedBytes)
     }
 
     private enum Destination {
