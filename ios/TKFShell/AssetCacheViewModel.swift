@@ -14,6 +14,7 @@ final class AssetCacheViewModel: ObservableObject {
     @Published var selectedSetId: String?
     @Published private(set) var isRefreshing = false
     @Published private(set) var isDownloading = false
+    @Published private(set) var isImporting = false
     @Published private(set) var progress: AssetDownloadProgress?
     @Published private(set) var message = ""
     @Published private(set) var errorMessage: String?
@@ -61,7 +62,7 @@ final class AssetCacheViewModel: ObservableObject {
     }
 
     func refreshManifest() async {
-        guard !isRefreshing, !isDownloading else { return }
+        guard !isRefreshing, !isDownloading, !isImporting else { return }
         guard hasGate else {
             if let cached = try? library.cachedManifest() {
                 apply(cached)
@@ -88,7 +89,7 @@ final class AssetCacheViewModel: ObservableObject {
     }
 
     func startDownload() {
-        guard !isDownloading, !isRefreshing, hasGate,
+        guard !isDownloading, !isRefreshing, !isImporting, hasGate,
               let manifest = manifest, let setName = selectedSetId else { return }
         isDownloading = true
         errorMessage = nil
@@ -105,6 +106,30 @@ final class AssetCacheViewModel: ObservableObject {
         guard isDownloading else { return }
         message = "正在暂停…"
         downloadTask?.cancel()
+    }
+
+    func importZip(_ url: URL) async {
+        guard !isImporting, !isDownloading, !isRefreshing else { return }
+        isImporting = true
+        errorMessage = nil
+        message = "正在导入 ZIP 资源包…"
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer {
+            if scoped { url.stopAccessingSecurityScopedResource() }
+            isImporting = false
+        }
+        do {
+            let importer = ZipResourceImporter()
+            let summary = try importer.importArchive(at: url, into: library.cache)
+            message = "导入完成：素材 \(summary.assetFiles) 个，分清单 \(summary.partFiles) 个，清单 \(summary.manifestFiles) 个，跳过 \(summary.skippedEntries) 个，共 \(summary.totalBytes) 字节"
+            if let cached = try? library.cachedManifest() {
+                apply(cached)
+            }
+        } catch let error as ZipImportError {
+            errorMessage = error.errorDescription ?? "ZIP 导入失败"
+        } catch {
+            errorMessage = error.localizedDescription
+        }
     }
 
     private func performDownload(setName: String, manifest: AssetManifest,

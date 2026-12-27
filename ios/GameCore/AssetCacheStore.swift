@@ -10,6 +10,16 @@ public struct CachedAsset: Codable, Equatable {
     }
 }
 
+public struct AssetCacheStats: Equatable {
+    public let fileCount: Int
+    public let totalBytes: Int64
+
+    public init(fileCount: Int, totalBytes: Int64) {
+        self.fileCount = fileCount
+        self.totalBytes = totalBytes
+    }
+}
+
 public final class AssetCacheStore {
     public let rootURL: URL
     private let fileManager: FileManager
@@ -142,6 +152,35 @@ public final class AssetCacheStore {
     public func cachedData(path: String, entry: AssetEntry) -> Data? {
         guard isCached(path: path, entry: entry) else { return nil }
         return try? Data(contentsOf: contentURL(for: path))
+    }
+
+    @discardableResult
+    public func importAsset(path: String, data: Data) throws -> CachedAsset {
+        lock.lock(); defer { lock.unlock() }
+        ensureIndexLoadedLocked()
+        let finalURL = contentURL(for: path)
+        let sha = AssetHashing.sha256Hex(data)
+        do {
+            try fileManager.createDirectory(at: finalURL.deletingLastPathComponent(),
+                                            withIntermediateDirectories: true)
+            try data.write(to: finalURL, options: .atomic)
+            let meta = CachedAsset(fingerprint: sha, size: Int64(data.count))
+            index[path] = meta
+            try persistIndexLocked()
+            return meta
+        } catch {
+            throw AssetError.cache(error.localizedDescription)
+        }
+    }
+
+    public func cacheStats() -> AssetCacheStats {
+        lock.lock(); defer { lock.unlock() }
+        ensureIndexLoadedLocked()
+        var bytes: Int64 = 0
+        for meta in index.values {
+            bytes += meta.size
+        }
+        return AssetCacheStats(fileCount: index.count, totalBytes: bytes)
     }
 
     public func clear() throws {

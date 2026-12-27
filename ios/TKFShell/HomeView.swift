@@ -8,7 +8,7 @@ struct HomeView: View {
 
     @State private var showSettings = false
     @State private var showCloudSave = false
-    @State private var showOfflineProfile = false
+    @State private var showCharacter = false
     @State private var showLogoutConfirm = false
     @State private var noticeTitle = ""
     @State private var noticeMessage = ""
@@ -53,8 +53,8 @@ struct HomeView: View {
                     .padding(24)
             }
         }
-        .sheet(isPresented: $showOfflineProfile) {
-            OfflineProfileView(model: offlineModel)
+        .fullScreenCover(isPresented: $showCharacter) {
+            CharacterView(auth: model, offline: offlineModel)
         }
         .alert(noticeTitle, isPresented: $showNotice) {
             Button("知道了", role: .cancel) {}
@@ -112,7 +112,7 @@ struct HomeView: View {
                 showUnavailable("逃离塔科夫", "战局与选图模块尚未移植到 iOS。")
             }
             MainMenuButton(title: "角色", primary: false) {
-                showOfflineProfile = true
+                showCharacter = true
             }
             MainMenuButton(title: "交易", primary: false) {
                 showUnavailable("交易", "商人 / 跳蚤市场模块尚未移植到 iOS。")
@@ -154,7 +154,7 @@ struct HomeView: View {
         case .menu:
             break
         case .character:
-            showOfflineProfile = true
+            showCharacter = true
         case .settings:
             showSettings = true
         case .hideout:

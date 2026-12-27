@@ -1,0 +1,279 @@
+import Foundation
+import Compression
+
+public struct ZipImportSummary: Equatable {
+    public let assetFiles: Int
+    public let partFiles: Int
+    public let manifestFiles: Int
+    public let skippedEntries: Int
+    public let totalBytes: Int64
+
+    public init(assetFiles: Int, partFiles: Int, manifestFiles: Int,
+                skippedEntries: Int, totalBytes: Int64) {
+        self.assetFiles = assetFiles
+        self.partFiles = partFiles
+        self.manifestFiles = manifestFiles
+        self.skippedEntries = skippedEntries
+        self.totalBytes = totalBytes
+    }
+}
+
+public enum ZipImportError: Error, Equatable, LocalizedError {
+    case invalidArchive(String)
+    case unsupported(String)
+    case corruptEntry(String)
+    case invalidPath(String)
+
+    public var errorDescription: String? {
+        switch self {
+        case .invalidArchive(let message):
+            return "ZIP 资源包无效：\(message)"
+        case .unsupported(let message):
+            return "ZIP 资源包不支持：\(message)"
+        case .corruptEntry(let message):
+            return "ZIP 条目损坏：\(message)"
+        case .invalidPath(let path):
+            return "ZIP 条目路径无效：\(path)"
+        }
+    }
+}
+
+public final class ZipResourceImporter {
+    public init() {}
+
+    public func importArchive(at zipURL: URL, into cache: AssetCacheStore,
+                              progress: ((String, Int, Int) -> Void)? = nil) throws -> ZipImportSummary {
+        let archiveData: Data
+        do {
+            archiveData = try Data(contentsOf: zipURL, options: [.mappedIfSafe])
+        } catch {
+            throw ZipImportError.invalidArchive(error.localizedDescription)
+        }
+        let entries = try ZipArchiveParser.entries(in: archiveData)
+        var assetFiles = 0
+        var partFiles = 0
+        var manifestFiles = 0
+        var skipped = 0
+        var totalBytes: Int64 = 0
+
+        for (index, entry) in entries.enumerated() {
+            progress?(entry.name, index + 1, entries.count)
+            if entry.isDirectory {
+                skipped += 1
+                continue
+            }
+            let normalized = try normalizeEntryPath(entry.name)
+            let data = try ZipArchiveParser.extract(entry, from: archiveData)
+            totalBytes += Int64(data.count)
+            let destination = classify(path: normalized)
+            switch destination {
+            case .manifest:
+                guard let text = String(data: data, encoding: .utf8) else {
+                    throw ZipImportError.corruptEntry(entry.name)
+                }
+                try cache.saveRootManifestText(text)
+                manifestFiles += 1
+            case .part(let file):
+                guard let text = String(data: data, encoding: .utf8) else {
+                    throw ZipImportError.corruptEntry(entry.name)
+                }
+                try cache.savePartText(text, file: file)
+                partFiles += 1
+            case .asset(let path):
+                _ = try cache.importAsset(path: path, data: data)
+                assetFiles += 1
+            case .skip:
+                skipped += 1
+            }
+        }
+        return ZipImportSummary(assetFiles: assetFiles, partFiles: partFiles,
+                                manifestFiles: manifestFiles, skippedEntries: skipped,
+                                totalBytes: totalBytes)
+    }
+
+    private enum Destination {
+        case manifest
+        case part(String)
+        case asset(String)
+        case skip
+    }
+
+    private func normalizeEntryPath(_ rawName: String) throws -> String {
+        var path = rawName.replacingOccurrences(of: "\\", with: "/")
+        while path.hasPrefix("./") { path.removeFirst(2) }
+        while path.hasPrefix("/") { path.removeFirst() }
+        if let range = path.range(of: "/assets/") {
+            path = String(path[range.upperBound...])
+        } else if path.hasPrefix("assets/") {
+            path = String(path.dropFirst("assets/".count))
+        } else if let range = path.range(of: "/files/") {
+            path = "files/" + String(path[range.upperBound...])
+        } else if path.hasPrefix("files/") {
+            // already relative to cache files root
+        }
+        guard !path.isEmpty else { throw ZipImportError.invalidPath(rawName) }
+        let parts = path.split(separator: "/", omittingEmptySubsequences: false)
+        guard parts.allSatisfy({ !$0.isEmpty && $0 != "." && $0 != ".." }) else {
+            throw ZipImportError.invalidPath(rawName)
+        }
+        return path
+    }
+
+    private func classify(path: String) -> Destination {
+        if path == "manifest.json" || path == "root-manifest.json" ||
+            path == "state/root-manifest.json" {
+            return .manifest
+        }
+        if path.hasPrefix("cache/") {
+            let file = String(path.dropFirst("cache/".count))
+            if !file.isEmpty && !file.contains("/") { return .part(file) }
+        }
+        if path.hasPrefix("state/parts/") {
+            let file = String(path.dropFirst("state/parts/".count))
+            if !file.isEmpty && !file.contains("/") { return .part(file) }
+        }
+        if path.hasPrefix("files/") {
+            let asset = String(path.dropFirst("files/".count))
+            if !asset.isEmpty { return .asset(asset) }
+        }
+        if path.hasPrefix("state/shards/") || path.hasPrefix("resource-cache/") {
+            return .skip
+        }
+        return .asset(path)
+    }
+}
+
+private struct ZipEntry {
+    let name: String
+    let method: UInt16
+    let crc32: UInt32
+    let compressedSize: UInt32
+    let uncompressedSize: UInt32
+    let localHeaderOffset: UInt32
+
+    var isDirectory: Bool {
+        name.hasSuffix("/")
+    }
+}
+
+private enum ZipArchiveParser {
+    static func entries(in data: Data) throws -> [ZipEntry] {
+        let eocdOffset = try findEOCD(in: data)
+        guard eocdOffset + 22 <= data.count else {
+            throw ZipImportError.invalidArchive("EOCD 不完整")
+        }
+        let totalEntries = Int(readU16(data, eocdOffset + 10))
+        let cdSize = Int(readU32(data, eocdOffset + 12))
+        let cdOffset = Int(readU32(data, eocdOffset + 16))
+        if totalEntries == 0xffff || cdSize == 0xffffffff || cdOffset == 0xffffffff {
+            throw ZipImportError.unsupported("暂不支持 ZIP64")
+        }
+        guard cdOffset >= 0, cdSize >= 0, cdOffset + cdSize <= data.count else {
+            throw ZipImportError.invalidArchive("中央目录越界")
+        }
+        var entries: [ZipEntry] = []
+        var offset = cdOffset
+        for _ in 0..<totalEntries {
+            guard offset + 46 <= data.count, readU32(data, offset) == 0x02014b50 else {
+                throw ZipImportError.invalidArchive("中央目录头无效")
+            }
+            let flags = readU16(data, offset + 8)
+            let method = readU16(data, offset + 10)
+            let crc = readU32(data, offset + 16)
+            let compressed = readU32(data, offset + 20)
+            let uncompressed = readU32(data, offset + 24)
+            let nameLen = Int(readU16(data, offset + 28))
+            let extraLen = Int(readU16(data, offset + 30))
+            let commentLen = Int(readU16(data, offset + 32))
+            let localOffset = readU32(data, offset + 42)
+            guard offset + 46 + nameLen + extraLen + commentLen <= data.count else {
+                throw ZipImportError.invalidArchive("中央目录条目越界")
+            }
+            let nameData = data.subdata(in: (offset + 46)..<(offset + 46 + nameLen))
+            let encoding: String.Encoding = (flags & 0x0800) != 0 ? .utf8 : .isoLatin1
+            guard let name = (String(data: nameData, encoding: encoding) ?? String(data: nameData, encoding: .utf8)) else {
+                throw ZipImportError.invalidArchive("文件名编码无效")
+            }
+            if compressed == 0xffffffff || uncompressed == 0xffffffff || localOffset == 0xffffffff {
+                throw ZipImportError.unsupported("暂不支持 ZIP64 条目：\(name)")
+            }
+            entries.append(ZipEntry(name: name, method: method, crc32: crc,
+                                    compressedSize: compressed,
+                                    uncompressedSize: uncompressed,
+                                    localHeaderOffset: localOffset))
+            offset += 46 + nameLen + extraLen + commentLen
+        }
+        return entries
+    }
+
+    static func extract(_ entry: ZipEntry, from data: Data) throws -> Data {
+        let offset = Int(entry.localHeaderOffset)
+        guard offset + 30 <= data.count, readU32(data, offset) == 0x04034b50 else {
+            throw ZipImportError.corruptEntry(entry.name)
+        }
+        let nameLen = Int(readU16(data, offset + 26))
+        let extraLen = Int(readU16(data, offset + 28))
+        let dataStart = offset + 30 + nameLen + extraLen
+        let compressedSize = Int(entry.compressedSize)
+        guard dataStart >= 0, compressedSize >= 0, dataStart + compressedSize <= data.count else {
+            throw ZipImportError.corruptEntry(entry.name)
+        }
+        let compressedData = data.subdata(in: dataStart..<(dataStart + compressedSize))
+        let output: Data
+        if entry.method == 0 {
+            output = compressedData
+        } else if entry.method == 8 {
+            output = try inflateRaw(compressedData, expectedLength: Int(entry.uncompressedSize))
+        } else {
+            throw ZipImportError.unsupported("不支持的压缩方式 \(entry.method)：\(entry.name)")
+        }
+        guard output.count == Int(entry.uncompressedSize) else {
+            throw ZipImportError.corruptEntry(entry.name)
+        }
+        return output
+    }
+
+    private static func inflateRaw(_ data: Data, expectedLength: Int) throws -> Data {
+        if expectedLength == 0 { return Data() }
+        var output = Data(count: expectedLength)
+        let decoded = output.withUnsafeMutableBytes { dstRaw -> Int in
+            let dst = dstRaw.bindMemory(to: UInt8.self).baseAddress!
+            return data.withUnsafeBytes { srcRaw -> Int in
+                let src = srcRaw.bindMemory(to: UInt8.self).baseAddress!
+                return compression_decode_buffer(dst, expectedLength, src, data.count,
+                                                 nil, COMPRESSION_ZLIB)
+            }
+        }
+        guard decoded == expectedLength else {
+            throw ZipImportError.corruptEntry("deflate 解压失败")
+        }
+        return output
+    }
+
+    private static func findEOCD(in data: Data) throws -> Int {
+        let minimum = 22
+        guard data.count >= minimum else {
+            throw ZipImportError.invalidArchive("文件太小")
+        }
+        let start = max(0, data.count - minimum - 65535)
+        var offset = data.count - minimum
+        while offset >= start {
+            if readU32(data, offset) == 0x06054b50 {
+                return offset
+            }
+            offset -= 1
+        }
+        throw ZipImportError.invalidArchive("找不到 EOCD")
+    }
+
+    private static func readU16(_ data: Data, _ offset: Int) -> UInt16 {
+        let i = data.startIndex + offset
+        return UInt16(data[i]) | (UInt16(data[i + 1]) << 8)
+    }
+
+    private static func readU32(_ data: Data, _ offset: Int) -> UInt32 {
+        let i = data.startIndex + offset
+        return UInt32(data[i]) | (UInt32(data[i + 1]) << 8) |
+            (UInt32(data[i + 2]) << 16) | (UInt32(data[i + 3]) << 24)
+    }
+}

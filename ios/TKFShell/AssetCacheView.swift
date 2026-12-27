@@ -1,9 +1,11 @@
 import Foundation
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct AssetCacheView: View {
     @StateObject private var model: AssetCacheViewModel
     @Environment(\.dismiss) private var dismiss
+    @State private var showImporter = false
 
     init(gateCookie: String?) {
         _model = StateObject(wrappedValue: AssetCacheViewModel(gateCookieProvider: { gateCookie }))
@@ -25,6 +27,12 @@ struct AssetCacheView: View {
                         HStack(spacing: 8) {
                             ProgressView()
                             Text("正在获取素材清单…")
+                        }
+                    }
+                    if model.isImporting {
+                        HStack(spacing: 8) {
+                            ProgressView()
+                            Text("正在导入 ZIP 资源包…")
                         }
                     }
 
@@ -123,15 +131,34 @@ struct AssetCacheView: View {
                                 model.startDownload()
                             }
                             .buttonStyle(.borderedProminent)
-                            .disabled(model.isRefreshing || !model.hasGate || model.manifest == nil || model.selectedSetId == nil)
+                            .disabled(model.isRefreshing || model.isImporting || !model.hasGate || model.manifest == nil || model.selectedSetId == nil)
                         }
                     }
+                    Button("导入 ZIP 资源包") {
+                        showImporter = true
+                    }
+                    .buttonStyle(.bordered)
+                    .disabled(model.isRefreshing || model.isDownloading || model.isImporting)
                 }
                 .padding(16)
             }
         }
         .task {
             await model.start()
+        }
+        .fileImporter(
+            isPresented: $showImporter,
+            allowedContentTypes: [.zip],
+            allowsMultipleSelection: false
+        ) { result in
+            switch result {
+            case .success(let urls):
+                if let url = urls.first {
+                    Task { await model.importZip(url) }
+                }
+            case .failure(let error):
+                print(error.localizedDescription)
+            }
         }
     }
 
