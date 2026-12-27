@@ -134,7 +134,7 @@ struct AssetCacheView: View {
                             .disabled(model.isRefreshing || model.isImporting || !model.hasGate || model.manifest == nil || model.selectedSetId == nil)
                         }
                     }
-                    Button("导入 ZIP 资源包") {
+                    Button("导入 ZIP / 分卷资源包") {
                         showImporter = true
                     }
                     .buttonStyle(.bordered)
@@ -148,14 +148,12 @@ struct AssetCacheView: View {
         }
         .fileImporter(
             isPresented: $showImporter,
-            allowedContentTypes: [.zip],
-            allowsMultipleSelection: false
+            allowedContentTypes: [.item],
+            allowsMultipleSelection: true
         ) { result in
             switch result {
             case .success(let urls):
-                if let url = urls.first {
-                    Task { await model.importZip(url) }
-                }
+                Task { await model.importZips(urls) }
             case .failure(let error):
                 print(error.localizedDescription)
             }

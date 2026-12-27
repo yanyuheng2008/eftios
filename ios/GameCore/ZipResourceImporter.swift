@@ -49,6 +49,60 @@ public final class ZipResourceImporter {
         } catch {
             throw ZipImportError.invalidArchive(error.localizedDescription)
         }
+        return try importArchiveData(archiveData, into: cache, progress: progress)
+    }
+
+    public func importArchives(at zipURLs: [URL], into cache: AssetCacheStore,
+                               progress: ((String, Int, Int) -> Void)? = nil) throws -> ZipImportSummary {
+        guard !zipURLs.isEmpty else {
+            return ZipImportSummary(assetFiles: 0, partFiles: 0, manifestFiles: 0,
+                                    skippedEntries: 0, totalBytes: 0)
+        }
+        let sorted = zipURLs.sorted {
+            $0.lastPathComponent.localizedStandardCompare($1.lastPathComponent) == .orderedAscending
+        }
+        if sorted.contains(where: { isSplitVolume($0.lastPathComponent) }) {
+            var combined = Data()
+            for url in sorted {
+                do {
+                    combined.append(try Data(contentsOf: url, options: [.mappedIfSafe]))
+                } catch {
+                    throw ZipImportError.invalidArchive(error.localizedDescription)
+                }
+            }
+            return try importArchiveData(combined, into: cache, progress: progress)
+        }
+        var summary = ZipImportSummary(assetFiles: 0, partFiles: 0, manifestFiles: 0,
+                                       skippedEntries: 0, totalBytes: 0)
+        for url in sorted {
+            let part = try importArchive(at: url, into: cache, progress: progress)
+            summary = ZipImportSummary(
+                assetFiles: summary.assetFiles + part.assetFiles,
+                partFiles: summary.partFiles + part.partFiles,
+                manifestFiles: summary.manifestFiles + part.manifestFiles,
+                skippedEntries: summary.skippedEntries + part.skippedEntries,
+                totalBytes: summary.totalBytes + part.totalBytes
+            )
+        }
+        return summary
+    }
+
+    private func isSplitVolume(_ name: String) -> Bool {
+        let lower = name.lowercased()
+        if lower.hasSuffix(".zip") { return false }
+        let parts = lower.split(separator: ".")
+        guard let last = parts.last else { return false }
+        if last.count >= 2 && last.first == "z" && last.dropFirst().allSatisfy({ $0.isNumber }) {
+            return true
+        }
+        if last.count == 3 && last.allSatisfy({ $0.isNumber }) {
+            return true
+        }
+        return false
+    }
+
+    private func importArchiveData(_ archiveData: Data, into cache: AssetCacheStore,
+                                   progress: ((String, Int, Int) -> Void)?) throws -> ZipImportSummary {
         let entries = try ZipArchiveParser.entries(in: archiveData)
         var assetFiles = 0
         var partFiles = 0

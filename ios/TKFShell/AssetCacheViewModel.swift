@@ -108,20 +108,32 @@ final class AssetCacheViewModel: ObservableObject {
         downloadTask?.cancel()
     }
 
-    func importZip(_ url: URL) async {
+    func importZips(_ urls: [URL]) async {
         guard !isImporting, !isDownloading, !isRefreshing else { return }
+        let accepted = urls.filter { isArchiveName($0.lastPathComponent) }
+        guard !accepted.isEmpty else {
+            errorMessage = "请选择 .zip 或分卷压缩包（.z01 / .zip.001 等）。"
+            return
+        }
         isImporting = true
         errorMessage = nil
-        message = "正在导入 ZIP 资源包…"
-        let scoped = url.startAccessingSecurityScopedResource()
+        message = "正在导入 \(accepted.count) 个资源包…"
+        var scopedURLs: [URL] = []
+        for url in accepted {
+            if url.startAccessingSecurityScopedResource() {
+                scopedURLs.append(url)
+            }
+        }
         defer {
-            if scoped { url.stopAccessingSecurityScopedResource() }
+            for url in scopedURLs {
+                url.stopAccessingSecurityScopedResource()
+            }
             isImporting = false
         }
         do {
             let importer = ZipResourceImporter()
-            let summary = try importer.importArchive(at: url, into: library.cache)
-            message = "导入完成：素材 \(summary.assetFiles) 个，分清单 \(summary.partFiles) 个，清单 \(summary.manifestFiles) 个，跳过 \(summary.skippedEntries) 个，共 \(summary.totalBytes) 字节"
+            let summary = try importer.importArchives(at: accepted, into: library.cache)
+            message = "导入完成：素材 \(summary.assetFiles) 个，分清单 \(summary.partFiles) 个，清单 \(summary.manifestFiles) 个，跳过 \(summary.skippedEntries) 个，共 \(summary.totalBytes) 字节（已合并到现有缓存）"
             if let cached = try? library.cachedManifest() {
                 apply(cached)
             }
@@ -130,6 +142,20 @@ final class AssetCacheViewModel: ObservableObject {
         } catch {
             errorMessage = error.localizedDescription
         }
+    }
+
+    private func isArchiveName(_ name: String) -> Bool {
+        let lower = name.lowercased()
+        if lower.hasSuffix(".zip") { return true }
+        if lower.contains(".zip.") { return true }
+        let ext = (lower as NSString).pathExtension
+        if ext.count >= 2 && ext.first == "z" && ext.dropFirst().allSatisfy({ $0.isNumber }) {
+            return true
+        }
+        if ext.count == 3 && ext.allSatisfy({ $0.isNumber }) {
+            return true
+        }
+        return false
     }
 
     private func performDownload(setName: String, manifest: AssetManifest,
